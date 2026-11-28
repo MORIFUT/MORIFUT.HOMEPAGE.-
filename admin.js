@@ -97,7 +97,7 @@ function publishAttendanceSummary(){
 function attachAll(){
   summaryEventsReady=false;summaryBookingsReady=false;
   setStatus('リアルタイム同期中 — 変更はすぐ公開ページに反映されます');
-  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();});
+  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();syncScheduleExport();});
   listen('seats',function(s){seats=s.val()||{};renderAdmEv();});
   listen('settings',function(s){settings=Object.assign({},DEFAULT_SETTINGS,s.val()||{});renderSettings();});
   listen('bookings',function(s){bookings=s.val()||{};summaryBookingsReady=true;publishAttendanceSummary();renderCupWaitlists();renderAdmBk();renderAlert();renderAdmEv();});
@@ -156,6 +156,68 @@ function renderAdmEv(){
     if(showPast)h+=past.map(evCard).join('');
   }
   document.getElementById('ev-adm-list').innerHTML=h;
+}
+var scheduleExportInitialized=false,scheduleExportTimer=null,scheduleExportToken=0,scheduleExportBlobs={list:null,calendar:null},scheduleExportUrls={list:'',calendar:''};
+function scheduleMonthTitle(month,period){const p=String(month||'').split('-'),suffix=period==='all'?'':period==='second-half'?'後半':'前半';return (Number(p[1])||new Date().getMonth()+1)+'月'+suffix+'開催スケジュール';}
+function scheduleMonthEvents(month,period){return evArr().filter(function(ev){if(String(ev.date||'').slice(0,7)!==month)return false;const day=Number(String(ev.date||'').slice(8,10));return period==='first-half'?day>=1&&day<=15:period==='second-half'?day>=16: true;});}
+function scheduleEventKind(ev){return isCupEvent(ev)||/(大会|カップ|CUP|TOURNAMENT)/i.test(String(ev&&ev.name||''))?'cup':ev.type==='soccer'?'soccer':'futsal';}
+function scheduleKindLabel(kind){return kind==='cup'?'大会':kind==='soccer'?'サッカー':'フットサル';}
+function scheduleMonthLabel(month){const p=String(month||'').split('-');return (p[0]||'')+'年 '+(Number(p[1])||'')+'月';}
+function scheduleDateParts(date){const p=String(date||'').split('-').map(Number),d=new Date(p[0],(p[1]||1)-1,p[2]||1);return{month:p[1]||1,day:p[2]||1,weekday:['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日'][d.getDay()]};}
+function syncScheduleExport(){
+  const month=document.getElementById('schedule-export-month'),period=document.getElementById('schedule-export-period'),title=document.getElementById('schedule-export-title');if(!month||!period||!title)return;
+  if(!scheduleExportInitialized){
+    let saved={};try{saved=JSON.parse(localStorage.getItem('morifut_schedule_export')||'{}')||{};}catch(e){}
+    const upcoming=evArr().find(function(ev){return ev.date>=todayStr();});
+    month.value=/^\d{4}-\d{2}$/.test(saved.month||'')?saved.month:(upcoming?upcoming.date.slice(0,7):todayStr().slice(0,7));
+    period.value=['first-half','second-half','all'].indexOf(saved.period)>=0?saved.period:'first-half';title.value=String(saved.title||'').slice(0,36)||scheduleMonthTitle(month.value,period.value);scheduleExportInitialized=true;
+  }
+  scheduleExportSoon();
+}
+function scheduleExportSavePrefs(){const month=document.getElementById('schedule-export-month'),period=document.getElementById('schedule-export-period'),title=document.getElementById('schedule-export-title');if(!month||!period||!title)return;try{localStorage.setItem('morifut_schedule_export',JSON.stringify({month:month.value,period:period.value,title:title.value}));}catch(e){}}
+function scheduleExportMonthChanged(){const month=document.getElementById('schedule-export-month'),period=document.getElementById('schedule-export-period'),title=document.getElementById('schedule-export-title');if(!month||!period||!title)return;title.value=scheduleMonthTitle(month.value,period.value);scheduleExportSavePrefs();scheduleExportSoon();}
+function scheduleExportPeriodChanged(){const month=document.getElementById('schedule-export-month'),period=document.getElementById('schedule-export-period'),title=document.getElementById('schedule-export-title');if(!month||!period||!title)return;title.value=scheduleMonthTitle(month.value,period.value);scheduleExportSavePrefs();scheduleExportSoon();}
+function scheduleExportTitleChanged(){scheduleExportSavePrefs();scheduleExportSoon();}
+function setScheduleExportReady(ready){document.querySelectorAll('[data-schedule-export-save]').forEach(function(button){button.disabled=!ready;});}
+function scheduleExportSoon(){scheduleExportToken++;setScheduleExportReady(false);clearTimeout(scheduleExportTimer);scheduleExportTimer=setTimeout(renderScheduleExport,250);}
+function scheduleArtHeader(title,month,count){return '<header class="schedule-art-head"><div class="schedule-art-brand">MORIFUT COMMUNITY · MONTHLY PROGRAM</div><div class="schedule-art-title">'+esc(title)+'</div><div class="schedule-art-month">'+esc(scheduleMonthLabel(month))+'</div><div class="schedule-art-count">'+String(count).padStart(2,'0')+' EVENTS</div></header>';}
+function scheduleArtLegend(){return '<div class="schedule-art-legend"><span><i style="background:#10a47a"></i>フットサル</span><span><i style="background:#136add"></i>サッカー</span><span><i style="background:#e9a322"></i>大会</span></div>';}
+function renderScheduleListArt(month,title,list){
+  const root=document.getElementById('schedule-art-list'),compact=list.length>7?' dense':'',micro=list.length>11?' micro':'';
+  const rows=list.map(function(ev){const kind=scheduleEventKind(ev),d=scheduleDateParts(ev.date),day=String(d.month)+'月'+String(d.day)+'日';return '<article class="schedule-art-row '+kind+'"><div class="schedule-art-date"><b>'+esc(day)+'</b><small>'+esc(d.weekday)+'</small></div><div class="schedule-art-copy"><div class="schedule-art-meta">'+esc(scheduleKindLabel(kind).toUpperCase()+' · '+(ev.time||''))+'</div><div class="schedule-art-name">'+esc(ev.name||'開催')+'</div><div class="schedule-art-venue">'+esc(ev.venue||'会場未設定')+'</div></div></article>';}).join('');
+  root.innerHTML=scheduleArtHeader(title,month,list.length)+scheduleArtLegend()+'<section class="schedule-art-list'+compact+micro+'">'+rows+'</section><footer class="schedule-art-foot"><span>開催内容は変更になる場合があります</span><strong>PLAY TOGETHER</strong></footer>';
+}
+function renderScheduleCalendarArt(month,title,list){
+  const root=document.getElementById('schedule-art-calendar'),p=month.split('-'),year=Number(p[0]),mon=Number(p[1]),first=new Date(year,mon-1,1),lastDay=new Date(year,mon,0).getDate(),weeks=Math.ceil((first.getDay()+lastDay)/7),byDay={};
+  list.forEach(function(ev){(byDay[ev.date]=byDay[ev.date]||[]).push(ev);});
+  const wds=['日','月','火','水','木','金','土'];let cells='';
+  for(let i=0;i<weeks*7;i++){const offset=i-first.getDay()+1,d=new Date(year,mon-1,offset),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),out=d.getMonth()!==mon-1,kindClass=d.getDay()===0?' sun':d.getDay()===6?' sat':'',evs=out?[]:(byDay[ds]||[]);const tags=evs.slice(0,2).map(function(ev){const kind=scheduleEventKind(ev);return '<div class="calendar-art-event '+kind+'" title="'+esc(ev.name||'開催')+'">'+esc(ev.name||'開催')+'</div>';}).join('');cells+='<div class="calendar-art-day'+(out?' out':'')+kindClass+'"><div class="calendar-art-day-num">'+d.getDate()+'</div><div class="calendar-art-events">'+tags+(evs.length>2?'<div class="calendar-art-more">+'+(evs.length-2)+'件</div>':'')+'</div></div>';}
+  root.innerHTML=scheduleArtHeader(title,month,list.length)+'<div class="calendar-art-wd">'+wds.map(function(w){return '<span>'+w+'</span>';}).join('')+'</div><section class="calendar-art-grid" style="grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat('+weeks+',minmax(0,1fr));">'+cells+'</section>'+scheduleArtLegend()+'<footer class="schedule-art-foot"><span>開催内容は変更になる場合があります</span><strong>PLAY TOGETHER</strong></footer>';
+}
+async function renderScheduleExport(){
+  const month=document.getElementById('schedule-export-month'),titleBox=document.getElementById('schedule-export-title'),status=document.getElementById('schedule-export-status'),previews=document.getElementById('schedule-export-previews');if(!month||!titleBox||!status||!previews)return;
+  const ym=month.value,period=document.getElementById('schedule-export-period').value,title=titleBox.value.trim()||scheduleMonthTitle(ym,period),list=scheduleMonthEvents(ym,period),token=++scheduleExportToken;
+  scheduleExportSavePrefs();
+  if(!ym){previews.style.display='none';scheduleExportBlobs={list:null,calendar:null};status.textContent='対象月を選択してください。';return;}
+  if(!list.length){previews.style.display='none';scheduleExportBlobs={list:null,calendar:null};status.textContent=scheduleMonthLabel(ym)+'の選択した範囲に開催はありません。先にイベントを登録してください。';return;}
+  renderScheduleListArt(ym,title,list);renderScheduleCalendarArt(ym,title,list);status.textContent=scheduleMonthLabel(ym)+'の開催 '+list.length+'件を画像プレビューに反映しています…';
+  if(!window.htmlToImage||!window.htmlToImage.toBlob){previews.style.display='none';scheduleExportBlobs={list:null,calendar:null};status.textContent='画像変換ライブラリを読み込めませんでした。通信を確認して再読み込みしてください。';return;}
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const options={pixelRatio:2,cacheBust:true,backgroundColor:'#e8f1ff'};
+    const outputs=await Promise.all([window.htmlToImage.toBlob(document.getElementById('schedule-art-list'),options),window.htmlToImage.toBlob(document.getElementById('schedule-art-calendar'),options)]);
+    if(token!==scheduleExportToken)return;
+    scheduleExportBlobs={list:outputs[0],calendar:outputs[1]};
+    ['list','calendar'].forEach(function(key){if(scheduleExportUrls[key])URL.revokeObjectURL(scheduleExportUrls[key]);scheduleExportUrls[key]=URL.createObjectURL(scheduleExportBlobs[key]);document.getElementById(key==='list'?'schedule-export-list-img':'schedule-export-calendar-img').src=scheduleExportUrls[key];});
+    previews.style.display='grid';status.textContent=scheduleMonthLabel(ym)+'の開催 '+list.length+'件を反映しました。タイトルを変更すると両方の画像に反映されます。';setScheduleExportReady(true);
+  }catch(e){console.error('Schedule image rendering failed',e);if(token===scheduleExportToken){previews.style.display='none';scheduleExportBlobs={list:null,calendar:null};status.textContent='画像を作成できませんでした。画面を再読み込みしてもう一度お試しください。';}}
+}
+async function downloadScheduleExport(kind){
+  const isCalendar=kind==='calendar',blob=scheduleExportBlobs[kind],title=document.getElementById('schedule-export-title').value.trim()||scheduleMonthTitle(document.getElementById('schedule-export-month').value,document.getElementById('schedule-export-period').value);if(!blob){toast('画像の作成が終わるまでお待ちください',true);return;}
+  const safeTitle=title.replace(/[\\/:*?"<>|]/g,'_').slice(0,48),fileName=safeTitle+'_'+(isCalendar?'カレンダー':'スケジュール')+'.png';
+  let file=null;try{if(typeof File==='function')file=new File([blob],fileName,{type:'image/png'});if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:title});return;}}catch(e){if(e&&e.name==='AbortError')return;console.warn('Image share unavailable; falling back to download',e);}
+  try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast('PNG画像を保存しました');}
+  catch(e){console.error(e);toast('画像を保存できませんでした。もう一度お試しください',true);}
 }
 function val(id){return document.getElementById(id).value;}
 function setVal(id,v){document.getElementById(id).value=(v==null?'':v);}
