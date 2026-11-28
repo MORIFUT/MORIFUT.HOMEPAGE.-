@@ -35,37 +35,45 @@
   .schedule-export-preview img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#e7edf6;border-radius:7px}
   .schedule-export-preview .btn-p,.schedule-export-preview .btn-s{margin-top:8px}
   .schedule-capture-root{position:fixed;left:-700px;top:0;width:540px;z-index:-1;pointer-events:none}
-  .schedule-art{width:540px;height:675px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;padding:22px 23px 16px;background:radial-gradient(circle at 95% 5%,rgba(27,117,229,.14),transparent 26%),linear-gradient(150deg,#f8fbff,#e8f1ff);color:#10213d;font-family:"Noto Sans CJK JP","Noto Sans JP",sans-serif}
+  .schedule-art{width:540px;height:675px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;padding:22px 23px 16px;background:radial-gradient(ellipse at 50% 0%,rgba(27,113,241,.42),transparent 34%),radial-gradient(ellipse at 50% 100%,rgba(6,127,74,.24),transparent 43%),repeating-linear-gradient(155deg,transparent 0 58px,rgba(31,100,218,.17) 58px 61px,transparent 61px 116px),linear-gradient(180deg,#030d22 0%,#071b3a 55%,#020916 100%);color:#fff;font-family:"Noto Sans CJK JP","Noto Sans JP",sans-serif}
   .schedule-art *{box-sizing:border-box}
-  .schedule-art-head{position:relative;flex:none;overflow:hidden;padding:13px 18px 14px;border-radius:12px;color:#fff;background:linear-gradient(112deg,#061b40 0%,#092c67 61%,#0758c8 61%,#0876e8 100%);box-shadow:0 8px 18px rgba(5,36,91,.2);border-bottom:3px solid #28a8ff}
-  .schedule-art-head:before{content:"";position:absolute;inset:0 0 0 auto;width:112px;opacity:.22;background:repeating-linear-gradient(125deg,transparent 0 12px,rgba(255,255,255,.5) 12px 15px);transform:skewX(-12deg)}
-  .schedule-art-head:after{content:"";position:absolute;width:190px;height:190px;right:-116px;top:-136px;border:1px solid rgba(255,255,255,.3);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.07),0 0 0 32px rgba(255,255,255,.04)}
-  .schedule-art-title{position:relative;z-index:1;margin:0;font-size:30px;line-height:1.08;font-weight:950;overflow-wrap:anywhere;word-break:normal}
-  .schedule-art-title.long{font-size:24px}.schedule-art-title.compact{font-size:20px}
-  .schedule-art-legend{display:flex;flex:none;justify-content:center;gap:9px;margin:11px 0 8px;font-size:10px;font-weight:900;color:#153d79}
-  .schedule-art-legend span{display:flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #d6e3f4;border-radius:99px;background:#fff}
+  .schedule-art-head{position:relative;flex:none;overflow:hidden;padding:13px 18px 14px;border-radius:10px;color:#fff;text-align:center;background:linear-gradient(112deg,#06142e 0%,#0b2b5e 54%,#0752b5 100%);box-shadow:0 8px 18px rgba(0,0,0,.3);border-bottom:3px solid #f7d52a}
+  .schedule-art-head:before{content:"";position:absolute;inset:0 0 0 auto;width:126px;opacity:.24;background:repeating-linear-gradient(125deg,transparent 0 12px,rgba(255,255,255,.68) 12px 15px);transform:skewX(-12deg)}
+  .schedule-art-head:after{content:"";position:absolute;width:190px;height:190px;right:-116px;top:-136px;border:1px solid rgba(255,255,255,.36);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.08),0 0 0 32px rgba(255,255,255,.05)}
+  .schedule-art-title{position:relative;z-index:1;margin:0;font-size:30px;line-height:1.08;font-weight:950;overflow-wrap:anywhere;word-break:normal;text-shadow:0 3px 9px rgba(0,0,0,.35)}
+  .schedule-art-title.long{font-size:24px}.schedule-art-title.compact{font-size:20px}.schedule-art-title-month{color:#ffe34b}
+  .schedule-art-legend{display:flex;flex:none;justify-content:center;gap:9px;margin:11px 0 8px;font-size:10px;font-weight:900;color:#fff}
+  .schedule-art-legend span{display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid rgba(125,177,255,.34);border-radius:99px;background:rgba(3,15,35,.9);box-shadow:0 3px 8px rgba(0,0,0,.2)}
   .schedule-art-legend i{width:8px;height:8px;border-radius:50%;display:block}
   .schedule-art-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
-  .schedule-art-row{flex:1;min-height:44px;display:grid;grid-template-columns:91px 1fr;align-items:center;gap:11px;padding:7px 10px;border:1px solid #cbdcf4;border-radius:7px;border-left:5px solid #136add;background:linear-gradient(105deg,#fff 0%,#fff 82%,#f5f9ff 100%);box-shadow:0 3px 8px rgba(11,50,112,.08);overflow:hidden}
-  .schedule-art-row.futsal{border-left-color:#10a47a}.schedule-art-row.soccer{border-left-color:#136add}.schedule-art-row.cup{border-left-color:#e9a322}
-  .schedule-art-date{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:0 5px 0 8px;border-radius:5px;color:#fff;background:linear-gradient(145deg,#0846ae,#197cf3);white-space:nowrap}
-  .schedule-art-row.futsal .schedule-art-date{background:linear-gradient(145deg,#087e65,#14b88b)}.schedule-art-row.cup .schedule-art-date{background:linear-gradient(145deg,#b86c00,#efa82a)}
-  .schedule-art-date b{font-size:17px;line-height:1.1;font-weight:950}.schedule-art-date small{margin-top:4px;font-size:10px;font-weight:850;color:#e2efff}
-  .schedule-art-copy{min-width:0}.schedule-art-meta{margin-bottom:3px;color:#1766bd;font-size:9px;line-height:1.1;letter-spacing:.35px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .schedule-art-row.futsal .schedule-art-meta{color:#078366}.schedule-art-row.cup .schedule-art-meta{color:#b87306}
-  .schedule-art-name{font-size:16px;line-height:1.12;font-weight:950;color:#071d42;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-  .schedule-art-venue{margin-top:3px;color:#526b8d;font-size:10px;line-height:1.12;font-weight:750;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-  .schedule-art-list.dense .schedule-art-row{min-height:36px;padding:4px 8px;grid-template-columns:80px 1fr;gap:8px}
-  .schedule-art-list.dense .schedule-art-date b{font-size:14px}.schedule-art-list.dense .schedule-art-date small{font-size:8px;margin-top:2px}
-  .schedule-art-list.dense .schedule-art-meta{font-size:8px}.schedule-art-list.dense .schedule-art-name{font-size:13px}.schedule-art-list.dense .schedule-art-venue{font-size:9px}
-  .schedule-art-list.micro .schedule-art-row{min-height:29px;padding:3px 6px;grid-template-columns:73px 1fr;gap:6px}
-  .schedule-art-list.micro .schedule-art-date b{font-size:12px}.schedule-art-list.micro .schedule-art-date small{font-size:7px}
-  .schedule-art-list.micro .schedule-art-meta{font-size:7px}.schedule-art-list.micro .schedule-art-name{font-size:11px}.schedule-art-list.micro .schedule-art-venue{font-size:8px}
-  .schedule-art-foot{flex:none;margin-top:9px;padding:7px 10px;border-radius:5px;background:#08295e;color:#d7e8ff;display:flex;justify-content:space-between;align-items:center;font-size:8px;font-weight:800}
-  .schedule-art-foot strong{color:#fff;font-size:9px;letter-spacing:1.3px}
+  .schedule-art-row{flex:1;min-height:44px;display:grid;grid-template-columns:82px minmax(0,1fr) 124px;align-items:stretch;gap:0;padding:0;border:1px solid rgba(178,203,239,.92);border-radius:7px;background:#f7faff;box-shadow:0 4px 11px rgba(0,0,0,.24);overflow:hidden}
+  .schedule-art-row.futsal{border-color:#87b9f5}.schedule-art-row.soccer{border-color:#83d39b}.schedule-art-row.cup{border-color:#f2c16e}
+  .schedule-art-date{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px;color:#fff;background:linear-gradient(145deg,#0745a1,#1679ed);white-space:nowrap}
+  .schedule-art-row.soccer .schedule-art-date{background:linear-gradient(145deg,#087b35,#13a84d)}.schedule-art-row.cup .schedule-art-date{background:linear-gradient(145deg,#b76700,#ee9b19)}
+  .schedule-art-date b{font-size:15px;line-height:1.1;font-weight:950}.schedule-art-date small{margin-top:4px;font-size:9px;font-weight:850;color:#eaf3ff}
+  .schedule-art-copy{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:6px 10px;background:#f9fbff}
+  .schedule-art-venue{display:flex;align-items:flex-start;gap:7px;min-width:0;color:#10284c;font-size:10px;line-height:1.12;font-weight:900;overflow-wrap:anywhere;word-break:normal}
+  .schedule-art-pin{position:relative;display:block;flex:none;width:9px;height:9px;margin:2px 2px 0 1px;border-radius:50% 50% 50% 0;background:#0c58ad;transform:rotate(-45deg)}
+  .schedule-art-pin:after{content:"";position:absolute;left:3px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}
+  .schedule-art-time{color:#1456a2;font-size:8px;line-height:1.05;font-weight:950;letter-spacing:.25px;overflow-wrap:anywhere}
+  .schedule-art-kind{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:5px 7px;color:#fff;text-align:left;background:linear-gradient(145deg,#0750aa,#1475e8)}
+  .schedule-art-row.soccer .schedule-art-kind{background:linear-gradient(145deg,#087b35,#13a84d)}.schedule-art-row.cup .schedule-art-kind{background:linear-gradient(145deg,#b76700,#ee9b19)}
+  .schedule-art-ball{position:relative;display:block;flex:none;width:22px;height:22px;border:1.5px solid rgba(255,255,255,.96);border-radius:50%;color:#fff}
+  .schedule-art-ball:before{content:"";position:absolute;left:6px;top:6px;width:8px;height:8px;background:currentColor;clip-path:polygon(50% 0,95% 38%,78% 100%,22% 100%,5% 38%)}
+  .schedule-art-ball:after{content:"";position:absolute;inset:2px;border:1px solid rgba(255,255,255,.67);border-radius:50%;background:linear-gradient(60deg,transparent 47%,currentColor 48% 51%,transparent 52%),linear-gradient(-60deg,transparent 47%,currentColor 48% 51%,transparent 52%)}
+  .schedule-art-kind-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .schedule-art-kind-copy small{font-size:7px;line-height:1.05;font-weight:900;letter-spacing:.4px;opacity:.9}
+  .schedule-art-kind-copy b{font-size:9px;line-height:1.08;font-weight:950;overflow-wrap:anywhere;word-break:normal}
+  .schedule-art-list.dense .schedule-art-row{min-height:36px;grid-template-columns:72px minmax(0,1fr) 108px}
+  .schedule-art-list.dense .schedule-art-date b{font-size:13px}.schedule-art-list.dense .schedule-art-date small{font-size:8px;margin-top:2px}
+  .schedule-art-list.dense .schedule-art-copy{gap:2px;padding:4px 7px}.schedule-art-list.dense .schedule-art-venue{font-size:8px}.schedule-art-list.dense .schedule-art-time{font-size:7px}.schedule-art-list.dense .schedule-art-kind{gap:4px;padding:3px 5px}.schedule-art-list.dense .schedule-art-ball{width:18px;height:18px}.schedule-art-list.dense .schedule-art-ball:before{left:5px;top:5px;width:7px;height:7px}.schedule-art-list.dense .schedule-art-kind-copy b{font-size:8px}
+  .schedule-art-list.micro .schedule-art-row{min-height:29px;grid-template-columns:63px minmax(0,1fr) 88px}
+  .schedule-art-list.micro .schedule-art-date b{font-size:11px}.schedule-art-list.micro .schedule-art-date small{font-size:7px;margin-top:2px}.schedule-art-list.micro .schedule-art-copy{gap:1px;padding:3px 5px}.schedule-art-list.micro .schedule-art-venue{font-size:6px}.schedule-art-list.micro .schedule-art-time{font-size:6px}.schedule-art-list.micro .schedule-art-kind{gap:3px;padding:2px 4px}.schedule-art-list.micro .schedule-art-ball{width:14px;height:14px}.schedule-art-list.micro .schedule-art-ball:before{left:4px;top:4px;width:5px;height:5px}.schedule-art-list.micro .schedule-art-kind-copy small{font-size:5px}.schedule-art-list.micro .schedule-art-kind-copy b{font-size:6px}
+  .schedule-art-foot{flex:none;margin-top:9px;padding:7px 10px;border:1px solid rgba(114,166,241,.35);border-radius:5px;background:rgba(2,13,31,.94);color:#d7e8ff;display:flex;justify-content:space-between;align-items:center;font-size:8px;font-weight:800}
+  .schedule-art-foot strong{color:#fff;font-size:10px;letter-spacing:1.5px}
   #schedule-art-calendar .schedule-art-head{padding:10px 18px 11px}
   .calendar-art-shell{flex:1;min-height:0;margin-top:7px}
-  .calendar-art-month-panel{width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;padding:5px;border:1px solid #cadcf4;border-radius:10px;background:linear-gradient(160deg,#f8fbff,#e6efff);box-shadow:0 4px 10px rgba(11,50,112,.08)}
+  .calendar-art-month-panel{width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;padding:6px;border:1px solid #65aaff;border-radius:10px;background:linear-gradient(160deg,#fff,#e8f1ff);box-shadow:0 5px 15px rgba(0,0,0,.3)}
   .calendar-art-grid{flex:1;min-height:0;display:grid;gap:3px;margin-top:4px}
   .calendar-art-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:none}
   .calendar-art-wd span{text-align:center;padding:4px 0;border-radius:4px;background:#08295e;color:#fff;font-size:10px;line-height:1;font-weight:950}
@@ -73,10 +81,10 @@
   .calendar-art-day{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:1px;padding:2px;border:1px solid #d4e0f0;border-radius:5px;background:#fff}
   .calendar-art-day.out{background:#f1f4f8;border-color:#e4eaf2}.calendar-art-day-num{flex:none;align-self:flex-start;min-width:15px;padding:2px 3px;border-radius:3px;background:#edf4ff;text-align:center;white-space:nowrap;font-size:10px;line-height:1;font-weight:950;color:#243c5c}
   .calendar-art-day.out .calendar-art-day-num{color:#a5afbd;background:transparent}.calendar-art-day.sun .calendar-art-day-num{color:#c33043}.calendar-art-day.sat .calendar-art-day-num{color:#1766bd}
-  .calendar-art-day.has-cup .calendar-art-day-num{color:#fff;background:#ad6900}.calendar-art-day.has-futsal .calendar-art-day-num{color:#fff;background:#087e65}.calendar-art-day.has-soccer .calendar-art-day-num{color:#fff;background:#0a55b0}
+  .calendar-art-day.has-cup .calendar-art-day-num{color:#fff;background:#c77a00}.calendar-art-day.has-futsal .calendar-art-day-num{color:#fff;background:#0967c8}.calendar-art-day.has-soccer .calendar-art-day-num{color:#fff;background:#0b913e}
   .calendar-art-events{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .calendar-art-event{display:block;min-width:0;padding:2px 2px 2px 3px;border-left:3px solid #136add;border-radius:3px;background:#f0f5ff}
-  .calendar-art-event.futsal{border-left-color:#10a47a;background:#ecf9f5}.calendar-art-event.cup{border-left-color:#e9a322;background:#fff7e5}
+  .calendar-art-event{display:block;min-width:0;padding:2px 2px 2px 3px;border-left:3px solid #0967c8;border-radius:3px;background:#eaf3ff}
+  .calendar-art-event.futsal{border-left-color:#0967c8;background:#eaf3ff}.calendar-art-event.soccer{border-left-color:#0b913e;background:#eaf8ee}.calendar-art-event.cup{border-left-color:#e98c12;background:#fff5e4}
   .calendar-art-event-name{display:block;color:#071d42;font-size:7px;line-height:1.03;font-weight:950;overflow-wrap:anywhere;word-break:normal}
   .calendar-art-event-info{display:flex;flex-direction:column;gap:0;margin-top:1px;color:#526b8d;font-size:6px;line-height:1.02;font-weight:800;overflow-wrap:anywhere;word-break:normal}
   .calendar-art-event-time,.calendar-art-event-venue{display:block;min-width:0}
@@ -84,7 +92,7 @@
   .calendar-art-grid.six-weeks .calendar-art-day{padding:2px}.calendar-art-grid.six-weeks .calendar-art-event-name{font-size:6px}.calendar-art-grid.six-weeks .calendar-art-event-info{font-size:5px}
   #schedule-art-calendar .schedule-art-legend{margin:5px 0 4px}
   #schedule-art-calendar .schedule-art-foot{margin-top:5px;padding:6px 10px}
-  .schedule-art-note{margin-top:6px;font-size:7px;color:#5a7090;text-align:center;font-weight:750}
+  .schedule-art-note{margin-top:6px;font-size:7px;color:#e0edff;text-align:center;font-weight:750}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -325,6 +333,6 @@
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
 <script src="assets/js/html-to-image.min.js?v=1.11.13"></script>
-<script src="admin.js?v=44"></script>
+<script src="admin.js?v=45"></script>
 </body>
 </html>
