@@ -313,6 +313,19 @@ async function pkSaveBracket(evId, bracket, successMessage) {
     renderPkTournament();
   }
 }
+async function pkResyncPublic() {
+  var select = document.getElementById('pk-event-select'), evId = select && select.value, bracket = evId && pkTournamentState(evId);
+  if (!bracket) { toast('再同期するトーナメント記録がありません', true); return; }
+  if (pkSaving[evId]) { toast('保存処理が終わってから再同期してください', true); return; }
+  try {
+    await db.ref('publicTournaments/' + evId).set(pkPublicSnapshot(bracket));
+    toast('保存済みのトーナメントを公開ページへ再同期しました');
+  } catch (publicError) {
+    console.error('Public tournament resync failed', publicError);
+    var code = String(publicError && (publicError.code || publicError.name) || 'unknown').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
+    toast('公開ページへの再同期に失敗しました（Firebase: ' + code + '）。ルールと接続先を確認してください。', true);
+  }
+}
 function pkSetResult(matchId, side, kickIndex, mark) {
   var select = document.getElementById('pk-event-select'), evId = select && select.value, current = evId && pkTournamentState(evId);
   if (!current || pkSaving[evId]) return;
@@ -386,7 +399,7 @@ function renderPkTournament() {
     '<p class="pk-public-note">公開サイトにはチーム表示名・組分け・順位・PK記録のみが表示されます。予約者の氏名・予約番号・連絡先は公開されません。チーム名欄に氏名や連絡先などの個人情報を入力しないでください。</p>' +
     '<div class="pk-overview"><strong>現在の確定参加枠 <b>' + currentTeams.length + ' / 12</b></strong>' + (bracket ? '<span>グループ戦 <b>' + (bracket.groupStageComplete ? '全試合完了' : '進行中') + '</b></span>' : '') + '</div>' +
     '<div class="pk-actions"><button type="button" class="btn-p" onclick="pkCreateTournament()">' + (bracket ? 'グループ抽選をやり直す' : '4グループに抽選する') + '</button>' +
-    (bracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">公開トーナメントサイト</a><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div></div>';
+    (bracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">公開トーナメントサイト</a><button type="button" class="btn-s" onclick="pkResyncPublic()">公開データを再同期</button><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div></div>';
   if (currentTeams.length !== PK_TEAM_COUNT) h += '<div class="warn-box">この方式は12チーム固定（4グループ×3チーム）です。確定予約の参加枠が12チームになるまで抽選できません。キャンセル待ちは含みません。</div>';
   if (oldBracket && !bracket) h += '<div class="warn-box">旧形式のトーナメント記録があります。4グループ方式に変更すると、旧形式の記録は新しい組分けへ引き継がれません。新しい抽選を行うと置き換わります。</div>';
   if (!bracket) { root.innerHTML = h; return; }

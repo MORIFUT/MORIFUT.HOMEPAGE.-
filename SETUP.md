@@ -68,7 +68,7 @@
 
 反映確認は、公開URLを開くだけでなく、`https://morifut-b033c-default-rtdb.asia-southeast1.firebasedatabase.app/publicTournaments.json?shallow=true` が匿名アクセスで `401 Permission denied` にならないことでも行えます。引き続き `PERMISSION_DENIED` が出る場合は、Firebase Consoleで選択中のプロジェクトと `common.js` の `databaseURL` が一致しているかを確認してください。管理画面の同期通知と公開ページの読み込み通知にはFirebaseエラーコードが表示されます。
 
-ルール反映後、運営画面でPK大会を開き、4グループの抽選またはPK結果の保存を行って公開スナップショットが作成・更新されることを確認してください。大会別URLは運営画面の「公開トーナメントサイト」から開けます。結果の変更はFirebase Realtime Databaseを介して観客ページへ反映されます。
+ルール反映後、運営画面でPK大会を開きます。既に運営記録を保存済みなのに公開同期だけ失敗していた場合は「公開データを再同期」を押してください。新規大会や通常のPK結果保存でも公開スナップショットが作成・更新されます。大会別URLは運営画面の「公開トーナメントサイト」から開けます。結果の変更はFirebase Realtime Databaseを介して観客ページへ反映されます。
 
 ---
 
