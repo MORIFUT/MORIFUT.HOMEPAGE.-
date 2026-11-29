@@ -4,56 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#061324">
-  <meta name="description" content="MORIFUT PK CUPのグループリーグ、敗者復活戦、決勝トーナメントをリアルタイムでお届けします。">
-  <meta property="og:title" content="MORIFUT PK CUP｜LIVE TOURNAMENT">
-  <meta property="og:description" content="グループリーグから決勝まで、PK CUPの全試合をリアルタイムで。">
+  <meta name="description" content="MORIFUT PK大会の対戦表と試合結果をリアルタイムでお届けします。">
+  <meta property="og:title" content="MORIFUT PK大会｜リアルタイム試合速報">
+  <meta property="og:description" content="グループリーグから決勝まで、大会の進行と試合結果をリアルタイムで確認できます。">
   <meta property="og:type" content="website">
-  <title>MORIFUT PK CUP｜LIVE TOURNAMENT</title>
+  <title>MORIFUT PK大会｜リアルタイム試合速報</title>
   <link rel="stylesheet" href="tournament.css?v=1">
+  <link rel="stylesheet" href="tournament-responsive.css?v=1">
 </head>
 <body>
   <header class="site-top">
     <a class="brand" href="index.html" aria-label="MORIFUT ホームへ">
       <span class="brand-mark">MF</span>
-      <span class="brand-copy"><b>MORIFUT</b><small>COMMUNITY FOOTBALL</small></span>
+      <span class="brand-copy"><b>MORIFUT</b><small>フットボールコミュニティ</small></span>
     </a>
-    <span class="top-label">OFFICIAL TOURNAMENT CENTER</span>
-    <span class="live-state" id="live-state"><i></i><b>CONNECTING</b></span>
+    <span class="top-label">大会リアルタイム表示</span>
+    <span class="live-state" id="live-state"><i></i><b>接続中</b></span>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-lines" aria-hidden="true"></div>
       <div class="hero-copy">
-        <div class="eyebrow"><span>PK CUP</span><i></i><span>GROUPS · REPECHAGE · FINAL</span></div>
-        <h1>MORIFUT<br><strong>PK CUP</strong></h1>
-        <p class="hero-sub">ONE SHOT. ONE MOMENT. ONE CHAMPION.</p>
+        <div class="eyebrow"><span>PK大会</span><i></i><span>グループリーグ・敗者復活戦・決勝</span></div>
+        <h1>MORIFUT<br><strong>PK大会</strong></h1>
+        <p class="hero-sub">大会の進行と試合結果をリアルタイムで表示します</p>
       </div>
       <div class="hero-number" aria-hidden="true">12</div>
       <div class="hero-footer">
-        <span class="event-meta" id="event-meta">TOURNAMENT INFORMATION LOADING</span>
-        <div class="event-picker"><span>LIVE EVENT</span><strong id="event-title">読み込み中...</strong></div>
+        <span class="event-meta" id="event-meta">大会情報を読み込んでいます</span>
+        <div class="event-picker"><span>開催大会</span><strong id="event-title">読み込み中...</strong></div>
       </div>
     </section>
 
-    <nav class="stage-rail" aria-label="大会進行">
-      <span class="is-active"><i>01</i>GROUP STAGE</span><b></b><span><i>02</i>REPECHAGE</span><b></b><span><i>03</i>PLAY-IN</span><b></b><span><i>04</i>SEMI-FINALS</span><b></b><span><i>05</i>FINAL</span>
+    <nav class="stage-rail" id="stage-rail" role="tablist" aria-label="大会ステージ">
+      <button class="stage-tab" type="button" role="tab" data-stage="0" aria-selected="false"><span>01</span><b>グループリーグ</b></button>
+      <button class="stage-tab" type="button" role="tab" data-stage="1" aria-selected="false"><span>02</span><b>敗者復活戦</b></button>
+      <button class="stage-tab" type="button" role="tab" data-stage="2" aria-selected="false"><span>03</span><b>プレーイン</b></button>
+      <button class="stage-tab" type="button" role="tab" data-stage="3" aria-selected="false"><span>04</span><b>準決勝</b></button>
+      <button class="stage-tab" type="button" role="tab" data-stage="4" aria-selected="false"><span>05</span><b>決勝</b></button>
     </nav>
 
     <div class="notice" id="tournament-notice" role="status">大会情報を読み込んでいます。</div>
+    <div class="progress-strip" id="progress-strip" aria-live="polite"><span>大会の進み具合</span><strong>—</strong><small>試合結果を読み込み中</small></div>
     <div id="tournament-content" aria-live="polite"></div>
 
     <section class="rules-bar">
       <span class="rules-icon">PK</span>
-      <div><b>SHOOTOUT RULES</b><p>各チーム5本。5本終了時に同点の場合はサドンデス。勝利数 → 得失点差 → 総ゴール数 → 抽選順でグループ順位を決定。</p></div>
+      <div><b>PKの試合ルール</b><p>各チーム5本。同点の場合はサドンデスです。グループ順位は勝点、得失点差、総ゴール数、抽選順で決まります。</p></div>
     </section>
   </main>
 
-  <footer class="site-footer"><span>MORIFUT</span><small>PLAY TOGETHER. COMPETE TOGETHER.</small><a href="index.html">OFFICIAL SITE</a></footer>
+  <footer class="site-footer"><span>MORIFUT</span><small>一緒に楽しみ、一緒に競う。</small><a href="index.html">公式サイト</a></footer>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="common.js?v=5"></script>
-  <script src="tournament-live.js?v=1"></script>
+  <script src="tournament-live.js?v=2"></script>
 </body>
 </html>
