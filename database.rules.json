@@ -86,6 +86,13 @@
       ".read": true,
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
     },
+    "publicTournaments": {
+      "$eventId": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
+        ".validate": "newData.hasChildren(['version','format','eventId','eventName','groups','repechage','finalTournament']) && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId"
+      }
+    },
     "teams": {
       ".read": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"

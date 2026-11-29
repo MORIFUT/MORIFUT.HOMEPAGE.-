@@ -27,6 +27,7 @@
 3. 受け取ったzipを解凍し、**中のファイル・フォルダをすべて**ドラッグ＆ドロップ
    - `index.html`（既存のものを上書き）
    - `style.css` / `common.js` / `app.js` / `admin.html` / `admin.js` / `reception.html` / `reception.js`
+   - `pk-tournament.js` / `pk-admin.css` / `tournament.html` / `tournament.css` / `tournament-live.js`
    - `database.rules.json` / `SETUP.md` / `gas` フォルダ（記録用。サイトの動作には使いません）
 4. 下の「**Commit changes**」を押す
 5. 1〜3分待ってから https://morifut.github.io/MORIFUT.HOMEPAGE.- を開いて表示を確認
@@ -58,6 +59,14 @@
 3. `database.rules.json` の中身をすべてコピーして貼り付け →「**公開**」
 4. 運営ページを再読み込みして、予約一覧が表示されれば完了
 5. 公開ページで、テスト予約 → 予約確認ページで取り消し、まで動くことを確認
+
+### PKトーナメント公開ページの追加設定
+
+運営画面の「PKトーナメント」で4グループの抽選を作成すると、イベント別URL（`tournament.html?event=イベントID`）が発行されます。公開ページは `publicTournaments/{イベントID}` の匿名化済みスナップショットのみを読み取り、予約データ・予約番号・参加者氏名・連絡先は参照しません。`teams/{イベントID}` は引き続き運営アカウント専用です。公開スナップショットには表示用チーム名が含まれるため、チーム名には個人名・電話番号・メールアドレスなどを入力しないでください。
+
+この公開ページを稼働させるには、この手順の `database.rules.json` 全体をFirebase Consoleへ再度公開してください。追加ルールではイベント別の `publicTournaments/{イベントID}` のみ一般読み取り可能で、書き込みはメール確認済み運営アカウントに限定します。ルールを公開する前は観客ページで結果を取得できず、管理画面に公開同期エラーが表示されます。
+
+ルール反映後、運営画面でPK大会を開き、4グループの抽選またはPK結果の保存を行って公開スナップショットが作成・更新されることを確認してください。大会別URLは運営画面の「公開トーナメントサイト」から開けます。結果の変更はFirebase Realtime Databaseを介して観客ページへ反映されます。
 
 ---
 
