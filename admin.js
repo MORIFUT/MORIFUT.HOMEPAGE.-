@@ -97,11 +97,11 @@ function publishAttendanceSummary(){
 function attachAll(){
   summaryEventsReady=false;summaryBookingsReady=false;
   setStatus('リアルタイム同期中 — 変更はすぐ公開ページに反映されます');
-  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();syncScheduleExport();});
+  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();syncScheduleExport();if(typeof renderPkTournament==='function')renderPkTournament();});
   listen('seats',function(s){seats=s.val()||{};renderAdmEv();});
   listen('settings',function(s){settings=Object.assign({},DEFAULT_SETTINGS,s.val()||{});renderSettings();});
   listen('bookings',function(s){bookings=s.val()||{};summaryBookingsReady=true;publishAttendanceSummary();renderCupWaitlists();renderAdmBk();renderAlert();renderAdmEv();});
-  listen('teams',function(s){teamsData=s.val()||{};});
+  listen('teams',function(s){teamsData=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
   listen('gallery',function(s){gallery=objToList(s.val()).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);});renderAdmGal();});
   checkLegacy();
 }
@@ -110,6 +110,7 @@ function switchTab(secId){
   document.querySelectorAll('.adm-tab').forEach(function(t){t.classList.toggle('on',t.dataset.sec===secId);});
   document.querySelectorAll('.adm-sec').forEach(function(s){s.classList.toggle('on',s.id===secId);});
   if(secId==='sec-bk'){renderAdmBk();markSeen();}
+  if(secId==='sec-pk'&&typeof renderPkTournament==='function')renderPkTournament();
 }
 
 // ===== イベント管理 =====
@@ -140,6 +141,7 @@ function evCard(ev){
     '<div class="ev-adm-meta">'+fmtDate(ev.date)+' '+esc(ev.time)+'  |  '+esc(ev.venue)+'</div>'+
     '<div class="ev-adm-meta" style="margin-top:3px;">'+eventMeta+'</div></div>'+
     '<div class="ev-adm-btns" style="flex-wrap:wrap;">'+
+      (cup&&/PK|PENALTY/i.test(String(ev.name||''))?'<button class="btn-ed" onclick="openPkTournament(\''+id+'\')">PKトーナメント</button>':'')+
       '<button class="btn-ed" onclick="openEvForm(\''+id+'\')">編集</button>'+
       '<button class="btn-ed" onclick="dupEv(\''+id+'\')">複製</button>'+
       '<button class="btn-mini" onclick="toggleClosed(\''+id+'\')">'+(ev.closed?'受付再開':'受付停止')+'</button>'+
@@ -999,7 +1001,7 @@ async function tmSave(){
   const result=tmBuild();
   if(result.un.length){alert('未割当の参加者がいます。全員をチームに割り当ててから確定してください。');return;}
   const bibByTeam=tm.sizes.map(function(_,i){return TM_BIBS[i%TM_BIBS.length];});
-  const data={sizes:tm.sizes,assign:tm.assign||{},bibByTeam:bibByTeam,extra:document.getElementById('tm-extra').value,bundleSolo:document.getElementById('tm-bundle-solo').checked,manualGroups:tm.manualGroups||[],individualTeamKeys:tm.individualTeamKeys||[],savedAt:Date.now()};
+  const data={sizes:tm.sizes,assign:tm.assign||{},bibByTeam:bibByTeam,extra:document.getElementById('tm-extra').value,bundleSolo:document.getElementById('tm-bundle-solo').checked,manualGroups:tm.manualGroups||[],individualTeamKeys:tm.individualTeamKeys||[],pkTournament:(teamsData[tm.evId]||{}).pkTournament||null,savedAt:Date.now()};
   const updates={};updates['teams/'+tm.evId]=data;
   tm.groups.forEach(function(g){
     const teamIndex=tm.assign&&tm.assign[g.key];if(teamIndex===undefined||teamIndex===null)return;
