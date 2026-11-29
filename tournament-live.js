@@ -49,8 +49,7 @@
     if (match.status === 'complete') return { text: '終了', cls: 'is-complete' };
     if (match.status === 'sudden-death') return { text: 'サドンデス', cls: 'is-live' };
     if (match.status === 'shootout') return { text: '試合中', cls: 'is-live' };
-    if (!match.teamAId || !match.teamBId) return { text: '対戦待ち', cls: '' };
-    return { text: '開始前', cls: '' };
+    return { text: '', cls: '' };
   }
   function teamLine(name, winner, right) {
     var safeName = name || '対戦相手待ち';
@@ -77,7 +76,8 @@
     var scoreClassA = 'score-number' + (scoreChanged && scoreChanged.scoreA ? ' is-score-updated' : '');
     var scoreClassB = 'score-number' + (scoreChanged && scoreChanged.scoreB ? ' is-score-updated' : '');
     var label = [match.teamA || '対戦相手待ち', scoreA, '対', scoreB, match.teamB || '対戦相手待ち'].join(' ');
-    var html = '<article class="' + cardClass + '" aria-label="' + esc(label) + '"><div class="match-top"><span class="match-status ' + status.cls + '">' + status.text + '</span></div>';
+    var statusHtml = status.text ? '<div class="match-top"><span class="match-status ' + status.cls + '">' + status.text + '</span></div>' : '';
+    var html = '<article class="' + cardClass + '" aria-label="' + esc(label) + '">' + statusHtml;
     html += '<div class="match-teams">' + teamLine(match.teamA, winnerA, false) +
       '<div class="match-score"><span class="' + scoreClassA + '">' + scoreA + '</span><em>—</em><span class="' + scoreClassB + '">' + scoreB + '</span></div>' +
       teamLine(match.teamB, winnerB, true) + '</div>';
