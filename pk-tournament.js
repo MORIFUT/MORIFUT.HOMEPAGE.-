@@ -358,7 +358,7 @@ function pkMatchHTML(bracket, match) {
   if (ready) {
     h += pkKickRow(bracket, match, 'A') + pkKickRow(bracket, match, 'B');
     if (match.status === 'sudden-death') h += '<p class="pk-sudden-hint">5本終了で同点です。以降は1本ずつサドンデスを記録してください。</p>';
-    if (match.status !== 'pending' || match.shotsA.length || match.shotsB.length) h += '<button type="button" class="pk-reset-result" onclick="pkResetMatch(\'' + esc(match.id) + '\')">この試合の記録をリセット</button>';
+    if (match.status !== 'pending' || (match.shotsA || []).length || (match.shotsB || []).length) h += '<button type="button" class="pk-reset-result" onclick="pkResetMatch(\'' + esc(match.id) + '\')">この試合の記録をリセット</button>';
   } else h += '<div class="pk-pending">' + (match.aId || match.bId ? 'もう一方のチームの進出を待っています' : '前段階の結果が確定すると対戦相手が決まります') + '</div>';
   if (match.winnerId) h += '<div class="pk-advance-message">' + esc(pkTeamName(bracket, match.winnerId)) + ' が勝利</div>';
   return h + '</article>';
