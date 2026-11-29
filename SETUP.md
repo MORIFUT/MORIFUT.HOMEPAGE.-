@@ -64,7 +64,9 @@
 
 運営画面の「PKトーナメント」で4グループの抽選を作成すると、イベント別URL（`tournament.html?event=イベントID`）が発行されます。公開ページは `publicTournaments/{イベントID}` の匿名化済みスナップショットのみを読み取り、予約データ・予約番号・参加者氏名・連絡先は参照しません。`teams/{イベントID}` は引き続き運営アカウント専用です。公開スナップショットには表示用チーム名が含まれるため、チーム名には個人名・電話番号・メールアドレスなどを入力しないでください。
 
-この公開ページを稼働させるには、この手順の `database.rules.json` 全体をFirebase Consoleへ再度公開してください。追加ルールではイベント別の `publicTournaments/{イベントID}` のみ一般読み取り可能で、書き込みはメール確認済み運営アカウントに限定します。ルールを公開する前は観客ページで結果を取得できず、管理画面に公開同期エラーが表示されます。
+この公開ページを稼働させるには、Realtime Databaseのルールに `database.rules.json` の `publicTournaments` ブロックを反映してください。既に運用中のルールと内容が異なる場合は、ルール全体を置き換えず、このブロックだけを既存ルールに追加してから公開します。イベント別の `publicTournaments/{イベントID}` のみ匿名読み取り可能で、書き込みはメール確認済みの `morifut20252026@gmail.com` に限定します。`teams/{イベントID}` や予約データの読み取り権限は広げません。
+
+反映確認は、公開URLを開くだけでなく、`https://morifut-b033c-default-rtdb.asia-southeast1.firebasedatabase.app/publicTournaments.json?shallow=true` が匿名アクセスで `401 Permission denied` にならないことでも行えます。引き続き `PERMISSION_DENIED` が出る場合は、Firebase Consoleで選択中のプロジェクトと `common.js` の `databaseURL` が一致しているかを確認してください。管理画面の同期通知と公開ページの読み込み通知にはFirebaseエラーコードが表示されます。
 
 ルール反映後、運営画面でPK大会を開き、4グループの抽選またはPK結果の保存を行って公開スナップショットが作成・更新されることを確認してください。大会別URLは運営画面の「公開トーナメントサイト」から開けます。結果の変更はFirebase Realtime Databaseを介して観客ページへ反映されます。
 

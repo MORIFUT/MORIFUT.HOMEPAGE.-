@@ -302,7 +302,8 @@ async function pkSaveBracket(evId, bracket, successMessage) {
       toast(successMessage || 'PK結果を保存し、公開ページへ同期しました');
     } catch (publicError) {
       console.error('Public tournament sync failed', publicError);
-      toast('運営記録は保存しましたが、公開ページへの同期に失敗しました。Firebaseルールで publicTournaments の公開読取・運営書込を有効にしてください。', true);
+      var code = String(publicError && (publicError.code || publicError.name) || 'unknown').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
+      toast('運営記録は保存しましたが、公開ページへの同期に失敗しました（Firebase: ' + code + '）。publicTournaments のルールと接続先を確認してください。', true);
     }
   } catch (e) {
     console.error('PK tournament save failed', e);

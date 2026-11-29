@@ -180,7 +180,8 @@
     render(snapshot.val());
   }, function (error) {
     console.error('Public tournament read failed', error);
+    var code = String(error && (error.code || error.name) || 'unknown').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
     setState('ACCESS ERROR', 'is-error');
-    setNotice('公開データを読み込めませんでした。運営側でFirebase Database Rulesの公開トーナメント設定を確認してください。', true);
+    setNotice('公開データを読み込めませんでした（Firebase: ' + code + '）。運営側でDatabase Rulesと接続先を確認してください。', true);
   });
 })();
