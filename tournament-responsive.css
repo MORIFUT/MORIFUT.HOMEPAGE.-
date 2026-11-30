@@ -314,3 +314,84 @@ main#tournament-content {
   .result-match-card.is-score-changed,
   .score-number.is-score-updated { animation: none; }
 }
+
+/* スマートフォンでは横幅を確保し、結果を縦に読み進める */
+@media (max-width: 680px) {
+  main#tournament-content {
+    padding: 8px 10px calc(24px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .results-group-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .results-stage { width: 100%; min-width: 0; }
+  .results-stage > .results-group-grid,
+  .results-stage > .result-column {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .result-group {
+    min-height: 0;
+    padding: 7px 8px 9px;
+  }
+  .result-group-heading {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .result-group-heading > span { font-size: 20px; }
+  .result-group .group-games {
+    grid-template-rows: repeat(3, minmax(54px, auto));
+    gap: 6px;
+  }
+  .result-match-card { padding: 7px 8px; }
+  .result-match-card .match-teams {
+    grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .result-match-card .match-team {
+    gap: 5px;
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+  .result-match-card .match-score { gap: 5px; font-size: 23px; }
+  .result-match-card .match-score em { font-size: 11px; }
+
+  .results-knockout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 10px;
+  }
+  .result-column {
+    min-height: 0;
+    gap: 7px;
+    padding: 9px;
+    overflow: visible;
+  }
+  .result-column > h2 { padding: 1px 2px 6px; font-size: 12px; }
+  .result-match-list {
+    grid-auto-rows: minmax(64px, auto);
+    gap: 7px;
+  }
+  .result-column .result-match-card { padding: 7px 8px; }
+  .result-column .result-match-card .match-teams {
+    grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .result-column .result-match-card .match-team {
+    gap: 5px;
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+  .result-column .result-match-card .match-score { gap: 5px; font-size: 23px; }
+  .result-column .result-match-card .match-score em { font-size: 11px; }
+  .empty-match { min-height: 56px; font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .results-topbar { gap: 5px; padding-inline: 6px; }
+  .results-topbar .live-state b { font-size: 9px; }
+  .results-topbar .progress-strip { gap: 5px; }
+  .results-topbar .progress-strip > span,
+  .results-topbar .progress-strip small { font-size: 7px; }
+  .results-topbar .progress-strip strong { font-size: 15px; }
+}
