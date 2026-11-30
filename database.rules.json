@@ -35,7 +35,7 @@
         "$secret": {
           ".read": true,
           ".write": "(!data.exists() && newData.exists() && !root.child('bookings').child($pubId).exists()) || (data.exists() && !newData.exists() && now < data.child('cancelBefore').val())",
-          ".validate": "$pubId.length >= 4 && $secret.length >= 8 && newData.hasChildren(['evId','cnt','people','cancelBefore','createdAt','total']) && (data.exists() || (root.child('events').child(newData.child('evId').val()).exists() && root.child('events').child(newData.child('evId').val()).child('closed').val() != true))",
+          ".validate": "$pubId.length >= 4 && $secret.length >= 8 && newData.hasChildren(['evId','cnt','people','cancelBefore','createdAt','total']) && ((newData.child('cupWaitlist').val() != true && newData.child('waitlist').val() != true) || (newData.child('igId').isString() && newData.child('igId').val().length > 0) || (root.child('privateContacts').child($pubId).child($secret).child('email').isString() && root.child('privateContacts').child($pubId).child($secret).child('email').val().length > 0 && root.child('privateContacts').child($pubId).child($secret).child('evId').val() == newData.child('evId').val())) && (data.exists() || (root.child('events').child(newData.child('evId').val()).exists() && root.child('events').child(newData.child('evId').val()).child('closed').val() != true))",
           "cnt": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
           },
@@ -52,13 +52,16 @@
             ".validate": "newData.isString() && newData.val().length <= 500"
           },
           "email": {
-            ".validate": "newData.isString() && newData.val().length <= 254"
+            ".validate": "!newData.exists() || (auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true && newData.isString() && newData.val().length <= 254)"
           },
           "lineId": {
             ".validate": "newData.isString() && newData.val().length <= 60"
           },
           "igId": {
             ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "waitlist": {
+            ".validate": "newData.isBoolean()"
           },
           "cupTeamName": {
             ".validate": "newData.isString() && newData.val().length <= 40"
@@ -74,6 +77,21 @@
           "checkedInBy": {
             ".write": "(auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true) || (auth == null && data.parent().child('checkedIn').val() != true && newData.parent().child('checkedIn').val() == true && newData.parent().child('checkedInAt').val() >= now - 300000 && newData.parent().child('checkedInAt').val() <= now && newData.val() == 'self-service')",
             ".validate": "newData.isString() && ((auth != null && newData.val() == auth.token.email && auth.token.email_verified == true) || (auth == null && newData.val() == 'self-service'))"
+          }
+        }
+      }
+    },
+    "privateContacts": {
+      ".read": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
+      "$pubId": {
+        "$secret": {
+          ".write": "(auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true) || (!data.exists() && newData.exists() && newData.child('evId').isString() && root.child('events').child(newData.child('evId').val()).exists() && root.child('events').child(newData.child('evId').val()).child('closed').val() != true) || (data.exists() && !newData.exists() && now < root.child('bookings').child($pubId).child($secret).child('cancelBefore').val())",
+          ".validate": "newData.hasChildren(['evId','email'])",
+          "evId": {
+            ".validate": "newData.isString()"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 254"
           }
         }
       }

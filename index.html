@@ -352,6 +352,7 @@
       <button class="sub-back" onclick="navToPage('booking-list-pg');renderEvList()">← イベント一覧に戻る</button>
       <h2 id="bf-title">参加予約</h2>
       <p id="bf-meta"></p>
+      <div id="bk-waitlist-note" class="fi-hint" style="display:none;margin-top:10px;">定員に達しました。キャンセル待ちとして受け付けます。</div>
       <div id="bk-cup-info" class="cup-booking-info" style="display:none;"></div>
     </div>
     <div class="bk-body">
@@ -389,12 +390,13 @@
         </div>
         <div class="fc"><div class="fc-ttl">参加者情報</div><div id="prows"></div></div>
         <div class="fc">
-          <div class="fc-ttl">連絡先（任意）</div>
-          <p class="fc-sub">開催内容の変更などをご連絡する場合があります。連絡を受け取りやすいLINEまたはInstagramのアカウント名をご入力ください（任意）。</p>
+          <div class="fc-ttl" id="bk-contact-title">連絡先（任意）</div>
+          <p class="fc-sub" id="bk-contact-help">開催内容の変更などをご連絡する場合があります。キャンセル待ちの場合は、Instagram IDまたはメールアドレスのどちらかが必須です。</p>
           <div class="fg2">
             <div class="fg"><label class="fl">LINE ID</label><input class="fi" id="bk-line" autocomplete="off" placeholder="例：morifut_line" maxlength="60"></div>
             <div class="fg"><label class="fl">Instagram ID</label><input class="fi" id="bk-ig" autocomplete="off" placeholder="例：@mori_fut" maxlength="60"></div>
           </div>
+          <div class="fg" style="margin-top:12px;"><label class="fl" for="bk-email">メールアドレス <span id="bk-email-required" style="display:none;color:#dc2626;">（キャンセル待ちの場合は必須）</span></label><input class="fi" id="bk-email" type="email" autocomplete="email" inputmode="email" placeholder="例：name@example.com" maxlength="254"></div>
           <div class="fi-hint">入力いただいた連絡先は運営のみが確認でき、予約に関するご連絡以外には使用しません。</div>
         </div>
         <div class="fc">
@@ -513,7 +515,7 @@
 
 <script src="common.js?v=4"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <!-- Script versions are updated to refresh browser caches after site changes. -->
 </body>
 </html>
