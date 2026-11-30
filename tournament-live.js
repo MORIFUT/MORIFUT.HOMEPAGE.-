@@ -7,6 +7,8 @@
   var liveState = document.getElementById('live-state');
   var progressStrip = document.getElementById('progress-strip');
   var previousMatches = null;
+  var currentData = null;
+  var currentStageIndex = 0;
   var groupColors = { A: '#d9ff3f', B: '#58d7ee', C: '#ffbf37', D: '#ff8290' };
 
   function setState(text, stateClass) {
@@ -99,23 +101,52 @@
     var content = matches.length ? matches.map(function (match) { return matchCard(match, changed); }).join('') : '<div class="empty-match">対戦待ち</div>';
     return '<section class="knockout-column result-column"><h2>' + title + '</h2><div class="result-match-list">' + content + '</div></section>';
   }
-  function renderOverview(data, changed) {
+  function getStages(data) {
     var groups = data.groups || [];
     var finals = data.finalTournament || {};
     var rounds = ((data.repechage || {}).rounds) || [];
     var repechage = (rounds[0] || []).concat((rounds[1] || []).slice(0, 1));
-    var playIn = finals.playIn ? [finals.playIn] : [];
-    var semifinals = finals.semifinals || [];
-    var final = finals.final ? [finals.final] : [];
-    var html = '<div class="results-group-grid">' + groups.map(function (group) { return renderGroup(group, changed); }).join('') + '</div>';
-    html += '<div class="results-knockout-grid">';
-    html += renderKnockoutColumn('敗者復活', repechage, changed);
-    html += renderKnockoutColumn('プレーイン', playIn, changed);
-    html += renderKnockoutColumn('準決勝', semifinals, changed);
-    html += renderKnockoutColumn('決勝', final, changed);
-    html += '</div>';
-    return html;
+    return [
+      { id: 'groups', label: 'グループステージ', matches: groups.reduce(function (all, group) { return all.concat(group.matches || []); }, []), content: function (changed) {
+        return '<div class="results-group-grid">' + groups.map(function (group) { return renderGroup(group, changed); }).join('') + '</div>';
+      } },
+      { id: 'repechage', label: '敗者復活戦', matches: repechage, content: function (changed) { return renderKnockoutColumn('敗者復活戦', repechage, changed); } },
+      { id: 'playin', label: 'プレーイン', matches: finals.playIn ? [finals.playIn] : [], content: function (changed) { return renderKnockoutColumn('プレーイン', finals.playIn ? [finals.playIn] : [], changed); } },
+      { id: 'semifinals', label: '準決勝', matches: finals.semifinals || [], content: function (changed) { return renderKnockoutColumn('準決勝', finals.semifinals || [], changed); } },
+      { id: 'final', label: '決勝', matches: finals.final ? [finals.final] : [], content: function (changed) { return renderKnockoutColumn('決勝', finals.final ? [finals.final] : [], changed); } }
+    ];
   }
+  function renderStageNavigation(stages, selectedIndex) {
+    var tabs = stages.map(function (stage, index) {
+      var selected = index === selectedIndex;
+      var complete = stage.matches.length > 0 && stage.matches.every(function (match) { return match.status === 'complete'; });
+      return '<button type="button" class="stage-step' + (selected ? ' is-active' : '') + (complete ? ' is-complete' : '') + '" data-stage-index="' + index + '" aria-current="' + (selected ? 'step' : 'false') + '"><span class="stage-step-number">' + String(index + 1).padStart(2, '0') + '</span><span class="stage-step-label">' + esc(stage.label) + '</span></button>';
+    }).join('');
+    var previousDisabled = selectedIndex === 0 ? ' disabled' : '';
+    var nextDisabled = selectedIndex === stages.length - 1 ? ' disabled' : '';
+    return '<nav class="stage-navigation" aria-label="大会の段階を選択">' +
+      '<button type="button" class="stage-arrow" data-stage-index="' + (selectedIndex - 1) + '" aria-label="前の段階"' + previousDisabled + '>‹ <span>前へ</span></button>' +
+      '<div class="stage-steps">' + tabs + '</div>' +
+      '<button type="button" class="stage-arrow" data-stage-index="' + (selectedIndex + 1) + '" aria-label="次の段階"' + nextDisabled + '><span>次へ</span> ›</button>' +
+      '</nav>';
+  }
+  function renderStageView(data, changed) {
+    var stages = getStages(data);
+    currentStageIndex = Math.max(0, Math.min(currentStageIndex, stages.length - 1));
+    var stage = stages[currentStageIndex];
+    root.innerHTML = renderStageNavigation(stages, currentStageIndex) +
+      '<section class="results-stage" aria-label="' + esc(stage.label) + 'の試合結果">' + stage.content(changed || {}) + '</section>';
+  }
+  root.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-stage-index]');
+    if (!button || button.disabled) return;
+    var nextIndex = Number(button.getAttribute('data-stage-index'));
+    if (!Number.isInteger(nextIndex)) return;
+    var stages = currentData ? getStages(currentData) : [];
+    if (nextIndex < 0 || nextIndex >= stages.length || nextIndex === currentStageIndex) return;
+    currentStageIndex = nextIndex;
+    renderStageView(currentData, {});
+  });
   function render(data) {
     if (!data || data.format !== 'groups-repechage-playin' || Number(data.version) !== 1) {
       setState('未公開', 'is-error');
@@ -135,7 +166,8 @@
     else setState('公開中', '');
     setNotice(completed + '試合終了');
     progressStrip.innerHTML = '<span>試合終了</span><strong>' + completed + '<i>／</i>' + matches.length + '</strong><small>試合</small>';
-    root.innerHTML = renderOverview(data, changed);
+    currentData = data;
+    renderStageView(data, changed);
   }
 
   if (!/^[A-Za-z0-9_-]{4,128}$/.test(eventId)) {
