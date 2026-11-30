@@ -1011,7 +1011,7 @@ async function tmSave(){
   const result=tmBuild();
   if(result.un.length){alert('未割当の参加者がいます。全員をチームに割り当ててから確定してください。');return;}
   const bibByTeam=tm.sizes.map(function(_,i){return TM_BIBS[i%TM_BIBS.length];});
-  const data={sizes:tm.sizes,assign:tm.assign||{},bibByTeam:bibByTeam,extra:document.getElementById('tm-extra').value,bundleSolo:document.getElementById('tm-bundle-solo').checked,manualGroups:tm.manualGroups||[],individualTeamKeys:tm.individualTeamKeys||[],pkTournament:(teamsData[tm.evId]||{}).pkTournament||null,savedAt:Date.now()};
+  const data={sizes:tm.sizes,assign:tm.assign||{},bibByTeam:bibByTeam,extra:document.getElementById('tm-extra').value,bundleSolo:document.getElementById('tm-bundle-solo').checked,manualGroups:tm.manualGroups||[],individualTeamKeys:tm.individualTeamKeys||[],pkTournament:(teamsData[tm.evId]||{}).pkTournament||null,pkTournamentDraft:(teamsData[tm.evId]||{}).pkTournamentDraft||null,savedAt:Date.now()};
   const updates={};updates['teams/'+tm.evId]=data;
   tm.groups.forEach(function(g){
     const teamIndex=tm.assign&&tm.assign[g.key];if(teamIndex===undefined||teamIndex===null)return;

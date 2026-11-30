@@ -9,6 +9,9 @@
   var previousMatches = null;
   var currentData = null;
   var currentStageIndex = 0;
+  var stageSelectionMade = false;
+  var manualHoldUntil = 0;
+  var autoStageTimer = null;
   var groupColors = { A: '#d9ff3f', B: '#58d7ee', C: '#ffbf37', D: '#ff8290' };
 
   function setState(text, stateClass) {
@@ -145,8 +148,44 @@
     var stages = currentData ? getStages(currentData) : [];
     if (nextIndex < 0 || nextIndex >= stages.length || nextIndex === currentStageIndex) return;
     currentStageIndex = nextIndex;
+    stageSelectionMade = true;
+    manualHoldUntil = Date.now() + 12000;
     renderStageView(currentData, {});
+    scheduleAutoAdvance(getStages(currentData));
   });
+  function stageComplete(stage) {
+    return !!stage && stage.matches.length > 0 && stage.matches.every(function (match) { return match.status === 'complete'; });
+  }
+  function stageHasParticipants(stage) {
+    return !!stage && stage.matches.some(function (match) { return !!(match && match.teamAId && match.teamBId); });
+  }
+  function scheduleAutoAdvance(stages) {
+    if (autoStageTimer) clearTimeout(autoStageTimer);
+    autoStageTimer = null;
+    var current = stages[currentStageIndex];
+    if (!stageComplete(current) || currentStageIndex >= stages.length - 1) return;
+    var nextIndex = currentStageIndex + 1;
+    while (nextIndex < stages.length && !stageHasParticipants(stages[nextIndex])) nextIndex++;
+    if (nextIndex >= stages.length) return;
+    var delay = Math.max(7000, manualHoldUntil - Date.now() + 3500);
+    autoStageTimer = setTimeout(function () {
+      if (!currentData) return;
+      var latest = getStages(currentData);
+      if (stageComplete(latest[currentStageIndex])) {
+        currentStageIndex = nextIndex;
+        renderStageView(currentData, {});
+        scheduleAutoAdvance(latest);
+      }
+    }, delay);
+  }
+  function initialStageIndex(stages) {
+    for (var i = 0; i < stages.length; i++) {
+      var stage = stages[i];
+      if (stageHasParticipants(stage) && !stageComplete(stage)) return i;
+    }
+    for (var j = 0; j < stages.length; j++) if (stageHasParticipants(stages[j])) return j;
+    return 0;
+  }
   function render(data) {
     if (!data || data.format !== 'groups-repechage-playin' || Number(data.version) !== 1) {
       setState('未公開', 'is-error');
@@ -167,7 +206,10 @@
     setNotice(completed + '試合終了');
     progressStrip.innerHTML = '<span>試合終了</span><strong>' + completed + '<i>／</i>' + matches.length + '</strong><small>試合</small>';
     currentData = data;
+    var stages = getStages(data);
+    if (!stageSelectionMade) currentStageIndex = initialStageIndex(stages);
     renderStageView(data, changed);
+    scheduleAutoAdvance(stages);
   }
 
   if (!/^[A-Za-z0-9_-]{4,128}$/.test(eventId)) {
