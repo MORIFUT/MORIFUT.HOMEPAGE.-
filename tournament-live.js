@@ -228,13 +228,21 @@
   }
 
   setState('接続中', '');
+  var baseTournament = null, scoreInputs = null;
   db.ref('publicTournaments/' + eventId).on('value', function (snapshot) {
-    render(snapshot.val());
+    baseTournament = snapshot.val();
+    render(baseTournament ? pkApplyPublicScoreInputs(baseTournament, scoreInputs) : null);
   }, function (error) {
     console.error('Public tournament read failed', error);
     var code = String(error && (error.code || error.name) || 'unknown').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
     setState('読込エラー', 'is-error');
     setNotice('公開データを読み込めませんでした。');
     progressStrip.innerHTML = '<span>試合終了</span><strong>—</strong><small>読込エラー ' + esc(code) + '</small>';
+  });
+  db.ref('publicTournamentScoreInputs/' + eventId).on('value', function (snapshot) {
+    scoreInputs = snapshot.val() || {};
+    render(baseTournament ? pkApplyPublicScoreInputs(baseTournament, scoreInputs) : null);
+  }, function (error) {
+    console.error('Public tournament score read failed', error);
   });
 })();

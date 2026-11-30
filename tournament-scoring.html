@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061324">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="PK大会のスコア入力画面です。入力内容は大会確認画面へリアルタイム反映されます。">
+  <title>PKスコア入力 | MORIFUT</title>
+  <link rel="stylesheet" href="tournament-scoring.css?v=1">
+</head>
+<body>
+  <header class="score-topbar"><a href="tournament.html" class="brand">MORIFUT <span>PK CUP</span></a><span id="connection-state" class="connection-state">接続中</span></header>
+  <main class="score-main">
+    <section class="score-heading"><div><p class="eyebrow">LIVE SCORE CONTROL</p><h1 id="event-title">PKスコア入力</h1><p id="event-meta" class="event-meta">大会データを読み込んでいます</p></div><a id="public-link" class="public-link" href="#" target="_blank" rel="noopener">大会確認画面</a></section>
+    <p class="open-access-note">この入力ページはログイン不要です。このURLを知っている人は誰でもスコアを変更でき、変更は大会確認画面にすぐ反映されます。組合せや予約・参加者情報はこのページから変更できません。</p>
+    <div id="score-message" class="score-message">大会データを読み込んでいます。</div>
+    <div id="score-content"></div>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="common.js?v=5"></script>
+  <script src="pk-tournament.js?v=7"></script>
+  <script src="tournament-scoring.js?v=3"></script>
+</body>
+</html>

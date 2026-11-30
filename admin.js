@@ -4,7 +4,7 @@
 // database.rules.json で「運営アカウントのみ」に制限しています。
 // =============================================================
 var auth=firebase.auth();
-var events={},seats={},settings=Object.assign({},DEFAULT_SETTINGS),bookings={},privateContacts={},gallery=[];
+var events={},seats={},settings=Object.assign({},DEFAULT_SETTINGS),bookings={},privateContacts={},publicTournamentScoreInputs={},gallery=[];
 var editingId=null,showPast=false,listeners=[],venuePhotoData='',adminCheckinBusy={};
 var SEEN_KEY='morifut_adm_seen';
 var summaryEventsReady=false,summaryBookingsReady=false,attendanceSummaryTimer=null;
@@ -45,7 +45,7 @@ async function recheckVerify(){
 }
 
 auth.onAuthStateChanged(onUser);
-function onUser(u){
+async function onUser(u){
   detachAll();
   if(!u){
     document.getElementById('l-form').style.display='block';
@@ -66,6 +66,14 @@ function onUser(u){
     }
     navToPage('adm-login');return;
   }
+  try { await u.getIdToken(true); } catch (tokenError) { console.error('Admin token refresh failed', tokenError); }
+  u=auth.currentUser||u;
+  if(!isAdminUser(u)){
+    document.getElementById('l-form').style.display='none';
+    document.getElementById('l-noadmin').style.display='block';
+    document.getElementById('l-desc').textContent='このアカウントには運営権限がありません';
+    navToPage('adm-login');return;
+  }
   navToPage('adm-panel');
   document.getElementById('acct-info').innerHTML=esc(u.email)+'<br>他の端末からも、このアカウントでログインすれば同じ内容を編集できます。';
   attachAll();
@@ -75,7 +83,13 @@ function onUser(u){
 // ===== データ受信 =====
 function listen(path,cb){
   const r=db.ref(path);
-  const fn=r.on('value',cb,function(e){console.error(path,e);setStatus('読み込みエラー：'+path+'（ルール設定を確認してください）',true);});
+  const fn=r.on('value',cb,function(e){
+    console.error(path,e);
+    const code=(e&&e.code)||'UNKNOWN';
+    if(path==='privateContacts'){
+      setStatus('読み込みエラー：privateContacts（'+code+'）。運営ログインが '+ADMIN_EMAIL+' であることと、Firebaseに最新のDatabase Rulesが適用済みか確認してください。',true);
+    }else setStatus('読み込みエラー：'+path+'（'+code+'／Database Rulesを確認）',true);
+  });
   listeners.push(function(){r.off('value',fn);});
 }
 function detachAll(){listeners.forEach(function(f){f();});listeners=[];summaryEventsReady=false;summaryBookingsReady=false;if(attendanceSummaryTimer){clearTimeout(attendanceSummaryTimer);attendanceSummaryTimer=null;}}
@@ -103,6 +117,7 @@ function attachAll(){
   listen('bookings',function(s){bookings=s.val()||{};summaryBookingsReady=true;publishAttendanceSummary();syncWaitlistCounts();renderCupWaitlists();renderAdmBk();renderAlert();renderAdmEv();});
   listen('privateContacts',function(s){privateContacts=s.val()||{};renderCupWaitlists();renderAdmBk();});
   listen('teams',function(s){teamsData=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
+  listen('publicTournamentScoreInputs',function(s){publicTournamentScoreInputs=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
   listen('gallery',function(s){gallery=objToList(s.val()).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);});renderAdmGal();});
   checkLegacy();
 }

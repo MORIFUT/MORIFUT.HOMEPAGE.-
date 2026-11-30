@@ -111,6 +111,22 @@
         ".validate": "newData.hasChildren(['version','format','eventId','eventName','groups','repechage','finalTournament']) && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId"
       }
     },
+    "publicTournamentScoreInputs": {
+      ".read": true,
+      "$eventId": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
+        "$matchId": {
+          ".read": true,
+          ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-3]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|final)$/)",
+          ".validate": "newData.hasChildren(['shotsA','shotsB','updatedAt'])",
+          "shotsA": { ".validate": "newData.isString() && newData.val().length <= 20 && newData.val().matches(/^[OX]*$/)" },
+          "shotsB": { ".validate": "newData.isString() && newData.val().length <= 20 && newData.val().matches(/^[OX]*$/)" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "teams": {
       ".read": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
