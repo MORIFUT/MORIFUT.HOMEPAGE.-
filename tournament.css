@@ -65,3 +65,12 @@
 @keyframes championTrophy{0%{opacity:0;transform:translateY(28px) scale(.6) rotate(-12deg)}72%{opacity:1;transform:translateY(-5px) scale(1.08) rotate(4deg)}100%{transform:none}}
 @keyframes confettiFall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}100%{opacity:.8;transform:translate3d(7vw,115vh,0) rotate(var(--turn))}}
 @media(prefers-reduced-motion:reduce){.champion-celebration,.champion-celebration-content{transition:none}.champion-trophy,.confetti-piece{animation:none}.confetti-piece{display:none}}
+
+.results-topbar .instagram-live-button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:30px;padding:5px 10px;border:1px solid rgba(217,255,63,.82);border-radius:4px;background:var(--lime);color:#081629;font-size:10px;font-weight:950;line-height:1;white-space:nowrap;box-shadow:0 2px 10px rgba(217,255,63,.18);transition:transform .16s ease,box-shadow .16s ease}
+.results-topbar .instagram-live-button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(217,255,63,.32)}
+.results-topbar .instagram-live-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.instagram-live-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#ed334b;box-shadow:0 0 0 3px rgba(237,51,75,.16);animation:instagramLivePulse 1.5s ease-out infinite}
+.instagram-live-arrow{font:900 13px/1 var(--display)}
+@keyframes instagramLivePulse{50%{box-shadow:0 0 0 5px rgba(237,51,75,.08)}}
+@media(max-width:360px){.results-topbar .instagram-live-button{gap:5px;padding-inline:7px;font-size:8px}.instagram-live-arrow{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.instagram-live-dot{animation:none}}
