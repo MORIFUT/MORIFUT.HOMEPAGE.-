@@ -14,3 +14,6 @@
 
 /* 全ステージで同じキック枠を直接タップできるよう、スマホ向けの押下領域を確保する。 */
 button.kick-button{width:44px;height:44px;min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+
+/* 次に入力できる枠にも色のガイドを付けず、通常の入力枠と同じ表示にする。 */
+.kick-button.is-next:not(.is-goal):not(.is-miss){background:#f5f8fb;color:#27384b;border:1px solid #cbd6e1;box-shadow:none;transform:none}
