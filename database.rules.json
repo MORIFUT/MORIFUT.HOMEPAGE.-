@@ -106,6 +106,7 @@
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
     },
     "publicTournaments": {
+      ".read": true,
       "$eventId": {
         ".read": true,
         ".write": "(auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true) || (data.exists() && newData.exists() && newData.child('version').val() == 1 && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId && newData.child('eventName').val() == data.child('eventName').val() && newData.child('eventDate').val() == data.child('eventDate').val() && newData.child('eventVenue').val() == data.child('eventVenue').val())",

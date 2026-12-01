@@ -444,7 +444,8 @@ async function doSubmit(){
     if(isWaitlist)showCupWaitlistSuccess(ev,rec,ct.email);else showSuccess(ev,rec);
   }catch(e){
     console.error(e);
-    alert('予約を保存できませんでした。通信状況をご確認のうえ、もう一度お試しください。\n解決しない場合はLINEからご連絡ください。');
+    const errorCode=e&&e.code?e.code:'UNKNOWN';
+    alert('予約を保存できませんでした（'+errorCode+'）。通信状況をご確認のうえ、もう一度お試しください。\n解決しない場合はLINEからご連絡ください。');
   }finally{
     submitting=false;btn.disabled=false;btn.textContent=waitlistActive()?'キャンセル待ちに登録':'予約を確定する';
   }
