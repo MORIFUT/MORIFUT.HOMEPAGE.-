@@ -531,7 +531,6 @@
       ".read": true,
       "$eventId": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
         "$matchId": {
           ".read": true,
           ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-3]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|final)$/) && newData.exists() && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('publicTournaments').child($eventId).child('drawVersion').val()",
