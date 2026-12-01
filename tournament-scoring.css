@@ -12,3 +12,5 @@
 .kick-result-button:active:not(:disabled){transform:scale(.97)}
 .kick-result-button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.kick-result-button{min-height:46px;font-size:14px}}
+
+.match-save-status{margin:8px 0 0;padding:7px 9px;border-radius:7px;background:#e8f6ee;color:#087344;font-size:12px;font-weight:800}.match-save-status.is-error{background:#fff0f0;color:#a92727}

@@ -127,7 +127,7 @@ function pkApplyPublicScoreInputs(snapshot, scoreInputs) {
   if (!bracket) return snapshot;
   Object.keys(scoreInputs || {}).forEach(function (matchId) {
     var input = scoreInputs[matchId], match = pkFindMatch(bracket, matchId);
-    if (!match || !input || (input.drawVersion || 'legacy') !== (snapshot.drawVersion || 'legacy')) return;
+    if (!match || !input || input.drawVersion !== (snapshot.drawVersion || 'legacy')) return;
     if (typeof input.shotsA === 'string') match.shotsA = input.shotsA.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
     if (typeof input.shotsB === 'string') match.shotsB = input.shotsB.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
     if (Array.isArray(input.shotsA)) match.shotsA = input.shotsA.slice();

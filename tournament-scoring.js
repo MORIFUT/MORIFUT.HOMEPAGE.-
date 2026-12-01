@@ -4,7 +4,7 @@
   var root = document.getElementById('score-content');
   var message = document.getElementById('score-message');
   var state = document.getElementById('connection-state');
-  var baseSnapshot = null, scoreInputs = {}, busyMatch = {};
+  var baseSnapshot = null, scoreInputs = {}, busyMatch = {}, saveFeedback = {};
   var validEventId = /^[A-Za-z0-9_-]{4,128}$/.test(eventId);
   var publicLink = document.getElementById('public-link');
   if (validEventId) publicLink.href = 'tournament.html?event=' + encodeURIComponent(eventId);
@@ -71,6 +71,7 @@
       if (match.status === 'sudden-death') html += '<p class="sudden-note">5本終了で同点です。以降は1本ずつサドンデスを記録します。</p>';
       if ((match.shotsA || []).length || (match.shotsB || []).length) html += '<button class="reset-button" type="button" onclick="scoreReset(\'' + safeText(match.id) + '\')"' + (busyMatch[match.id] ? ' disabled' : '') + '>この試合をリセット</button>';
     } else html += '<p class="waiting">前段階の結果が確定すると対戦相手が決まります。</p>';
+    if (saveFeedback[match.id]) html += '<p class="match-save-status' + (saveFeedback[match.id].error ? ' is-error' : '') + '" role="status">' + safeText(saveFeedback[match.id].text) + '</p>';
     return html + '</article>';
   }
   function render(data) {
@@ -107,8 +108,9 @@
     if (!match || !match.teamAId || !match.teamBId) return;
     var oldInput = scoreInputs[matchId] || {};
     var expectedVersion = baseSnapshot.drawVersion || 'legacy';
-    var shotsA = toShots(oldInput.shotsA, match.shotsA);
-    var shotsB = toShots(oldInput.shotsB, match.shotsB);
+    var inputMatchesVersion = oldInput.drawVersion === expectedVersion;
+    var shotsA = inputMatchesVersion ? toShots(oldInput.shotsA, match.shotsA) : toShots(null, match.shotsA);
+    var shotsB = inputMatchesVersion ? toShots(oldInput.shotsB, match.shotsB) : toShots(null, match.shotsB);
     var expectedResetA = shotsA.join(''), expectedResetB = shotsB.join(''), conflict = false;
     if (reset) { shotsA = []; shotsB = []; }
     else {
@@ -116,9 +118,9 @@
       if ((match.winnerId && kickIndex >= shots.length) || kickIndex > shots.length || (kickIndex === shots.length && !(kickIndex < 5 || (shots.length >= 5 && opponent.length >= kickIndex)))) return;
       shots[kickIndex] = mark;
     }
-    busyMatch[matchId] = true; render(latest);
+    busyMatch[matchId] = true; saveFeedback[matchId] = { text: '保存中…', error: false }; render(latest);
     db.ref('publicTournamentScoreInputs/' + eventId + '/' + matchId).transaction(function (current) {
-      var currentVersion = current && current.drawVersion || 'legacy';
+      var currentVersion = current && current.drawVersion || '';
       var sameVersion = currentVersion === expectedVersion;
       var currentA = sameVersion ? toShots(current && current.shotsA, match.shotsA) : toShots(null, match.shotsA);
       var currentB = sameVersion ? toShots(current && current.shotsB, match.shotsB) : toShots(null, match.shotsB);
@@ -145,10 +147,12 @@
         if (snapshot && snapshot.val()) scoreInputs[matchId] = snapshot.val();
         resultMessage = conflict ? '別の端末で先に更新されました。最新の記録を確認してから操作してください。' : '入力を反映できませんでした。最新データを確認してください。';
       } else scoreInputs[matchId] = snapshot.val();
+      saveFeedback[matchId] = { text: resultMessage || '保存しました', error: resultError || !committed };
       render(currentSnapshot());
       if (resultMessage) message.textContent = resultMessage;
       if (resultError) setStatus('保存エラー', true);
       else if (!committed) setStatus(conflict ? '入力競合' : '未反映', true);
+      else setTimeout(function () { delete saveFeedback[matchId]; render(currentSnapshot()); }, 2200);
     }, false);
   }
   window.scoreKick = function (matchId, side, kickIndex, mark, expectedMark) { saveMatch(matchId, side, kickIndex, mark, false, expectedMark); };
