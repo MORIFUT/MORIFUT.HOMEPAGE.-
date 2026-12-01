@@ -3,3 +3,12 @@
 /* 次に記録するキックを明確に表示。操作サイトで無効な枠と区別しやすくする。 */
 .kick-button.is-next:not(:disabled){background:#0b6d50;color:#fff;border:2px solid #0b6d50;box-shadow:0 0 0 3px rgba(11,109,80,.16);transform:scale(1.06);font-size:17px}
 .kick-button.is-next:not(:disabled):hover,.kick-button.is-next:not(:disabled):focus-visible{background:#084f3b;outline:3px solid #8be2bf;outline-offset:2px}
+
+/* 成功・失敗を押し分ける直接入力ボタン。ノックアウト戦でも確実にタップできるサイズを確保。 */
+.kick-result-actions{display:flex;gap:6px;margin-top:7px}
+.kick-result-button{flex:1;min-height:42px;border:2px solid;border-radius:8px;font:800 13px system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kick-result-button.is-goal{background:#e3f8ec;color:#087344;border-color:#58ba82}
+.kick-result-button.is-miss{background:#fff0f0;color:#a92727;border-color:#df8181}
+.kick-result-button:active:not(:disabled){transform:scale(.97)}
+.kick-result-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.kick-result-button{min-height:46px;font-size:14px}}
