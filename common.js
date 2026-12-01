@@ -77,7 +77,7 @@ function calcPrice(pr,people){
 }
 
 // ---- 予約番号 ----
-// 形式: MF-XXXX-XXXXXXXX （前半4桁=公開ID、後半8桁=本人だけが知る鍵）
+// 形式: MF-XXXXXX-XXXXXXXX （新形式は前半6桁=公開ID、後半8桁=本人だけが知る鍵。旧4桁も照合可能）
 const RID_CHARS='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function rid(n){
   const a=new Uint8Array(n);crypto.getRandomValues(a);
@@ -86,8 +86,9 @@ function rid(n){
 function parseResvNo(input){
   let s=String(input||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
   if(s.indexOf('MF')===0)s=s.slice(2);
-  if(s.length<12)return null;
-  return{pub:s.slice(0,4),sec:s.slice(4),no:'MF-'+s.slice(0,4)+'-'+s.slice(4)};
+  if(s.length!==12&&s.length!==14)return null;
+  const pubLength=s.length===14?6:4,pub=s.slice(0,pubLength),sec=s.slice(pubLength);
+  return{pub:pub,sec:sec,no:'MF-'+pub+'-'+sec};
 }
 
 function objToList(o){

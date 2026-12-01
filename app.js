@@ -420,12 +420,10 @@ async function doSubmit(){
     if(ct.igId)rec.igId=ct.igId.slice(0,60);
     if(ct.email)rec.emailOnFile=true;
 
-    // 予約番号を発行して保存（まれに番号が重複したら作り直す）
+    // bookings親は公開読取不可。事前照会せず、重複時は書込ルールで判定して再試行する。
     let ok=false,pub,sec;
     for(let t=0;t<4&&!ok;t++){
-      pub=rid(4);sec=rid(8);
-      const existingPub=await db.ref('bookings/'+pub).once('value');
-      if(existingPub.exists()){if(t===3)throw new Error('予約番号を発行できませんでした。もう一度お試しください。');continue;}
+      pub=rid(6);sec=rid(8);
       const contactRef=ct.email?db.ref('privateContacts/'+pub+'/'+sec):null;
       if(contactRef)await contactRef.set({evId:ev.id,email:ct.email.slice(0,254)});
       const up={};up['bookings/'+pub+'/'+sec]=rec;if(!isWaitlist)up['seats/'+ev.id+'/'+pub]=pCnt;

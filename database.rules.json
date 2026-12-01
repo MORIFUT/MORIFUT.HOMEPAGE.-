@@ -23,7 +23,7 @@
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
       "$evId": {
         "$pubId": {
-          ".write": "(!data.exists() && newData.exists() && root.child('events').child($evId).exists() && !root.child('bookings').child($pubId).exists() && newData.parent().parent().parent().child('bookings').child($pubId).exists()) || (data.exists() && !newData.exists() && root.child('bookings').child($pubId).exists() && !newData.parent().parent().parent().child('bookings').child($pubId).exists())",
+          ".write": "(!data.exists() && newData.exists() && root.child('events').child($evId).exists() && root.child('events').child($evId).child('closed').val() != true && newData.parent().parent().parent().child('bookings').child($pubId).exists()) || (data.exists() && !newData.exists() && root.child('bookings').child($pubId).exists() && !newData.parent().parent().parent().child('bookings').child($pubId).exists())",
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
         }
       }

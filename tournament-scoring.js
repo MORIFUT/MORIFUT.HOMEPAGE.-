@@ -81,7 +81,10 @@
     if (final.final) html += '<section class="score-stage"><h2>決勝</h2><div class="score-grid">' + renderMatch(final.final) + '</div></section>';
     root.innerHTML = html || '<div class="empty">表示できる試合がありません。</div>';
     var matches = flattenMatches(data), completed = matches.filter(function (match) { return match.status === 'complete'; }).length;
-    message.textContent = '終了 ' + completed + ' / ' + matches.length + ' 試合 ・ スコア変更は自動保存され、大会確認画面へ反映されます。';
+    var groupMatches = (data.groups || []).reduce(function (all, group) { return all.concat(group.matches || []); }, []);
+    var groupCompleted = groupMatches.filter(function (match) { return match.status === 'complete'; }).length;
+    message.textContent = '終了 ' + completed + ' / ' + matches.length + ' 試合 ・ スコア変更は自動保存され、大会確認画面へ反映されます。' +
+      (data.groupStageComplete ? '' : ' グループステージ ' + groupCompleted + ' / ' + groupMatches.length + ' 試合確定。全試合の勝敗が決まると、敗者復活準決勝など最初の対戦相手と入力ボタンが表示されます。');
     setStatus(Object.keys(busyMatch).some(function (id) { return busyMatch[id]; }) ? '保存中' : 'リアルタイム接続中', false);
   }
   function findMatch(data, matchId) {
