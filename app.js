@@ -618,7 +618,7 @@ function handleDeepLink(){
 
 renderRankPage();renderHomeGrid();renderMailHelp();
 if(db){
-  db.ref('events').on('value',function(s){events=s.val()||{};loaded.events=true;refreshAll();handleDeepLink();},function(e){console.error(e);loaded.events=true;refreshAll();});
+  db.ref('events').orderByChild('date').startAt(todayStr()).on('value',function(s){events=s.val()||{};loaded.events=true;refreshAll();handleDeepLink();},function(e){console.error(e);loaded.events=true;refreshAll();});
   db.ref('seats').on('value',function(s){seats=s.val()||{};loaded.seats=true;refreshAll();});
   db.ref('settings').on('value',function(s){settings=Object.assign({},DEFAULT_SETTINGS,s.val()||{});renderPriceSec();renderMailHelp();refreshAll();});
   db.ref('gallery').on('value',function(s){

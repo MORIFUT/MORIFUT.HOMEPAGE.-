@@ -4,7 +4,8 @@
     ".write": false,
     "events": {
       ".read": true,
-      ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
+      ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
+      ".indexOn": ["date"]
     },
     "settings": {
       ".read": true,
