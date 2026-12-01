@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="MORIFUT PK大会のチーム表示名・組分け・PK結果をリアルタイムで操作します。">
   <title>PK大会 操作サイト | MORIFUT</title>
-  <link rel="stylesheet" href="tournament-scoring.css?v=1">
+  <link rel="stylesheet" href="tournament-scoring.css?v=2">
   <link rel="stylesheet" href="tournament-control.css?v=1">
 </head>
 <body>
@@ -32,7 +32,7 @@
       <div class="control-access-note"><strong>ログイン不要・リアルタイム共有</strong><br>このURLを知っている人は、チーム表示名・組分け・PK結果を変更できます。変更は運営管理画面と大会状況ページにもすぐ反映されます。氏名・電話番号・メールアドレスなどの個人情報は入力しないでください。</div>
       <section class="control-card control-guide">
         <h2>操作の流れ</h2>
-        <ol><li>大会名と対戦チームを確認</li><li>必要な場合だけチーム名・組分けを調整</li><li>各キッカーの結果をタップ：成功＝○、失敗＝×</li><li>「リアルタイム接続中」になれば保存完了。勝敗と次の対戦は自動で更新</li></ol>
+        <ol><li>大会名と対戦チームを確認</li><li>次のキック枠を1回タップすると成功＝○で記録</li><li>記録済みの枠をもう一度タップすると×に変更（さらにタップで○に戻ります）</li><li>「保存しました」と表示されれば完了。勝敗と次の対戦は自動で更新</li></ol>
       </section>
       <div id="control-status" class="control-status" aria-live="polite">チーム情報を読み込んでいます。</div>
       <section class="control-card">
@@ -49,7 +49,7 @@
       </section>
       <section class="control-card score-entry-card">
         <div class="control-section-heading"><div><p class="eyebrow">03 / LIVE SCORE</p><h2>試合結果を入力</h2></div><span>入力内容は自動保存</span></div>
-        <p class="control-explainer">各チームの「○ 成功」または「× 失敗」を直接タップしてください。グループ戦から敗者復活戦・準決勝・決勝まで、同じ操作で1本ずつ自動保存されます。誤入力は記録済みの枠をタップして修正できます。</p>
+        <p class="control-explainer">グループ戦と同じく、各チームの次のキック枠を直接タップしてください。1回タップで○成功を記録し、記録済みの枠をタップすると×失敗に切り替わります。敗者復活戦・準決勝・決勝も同じ操作で1本ずつ自動保存されます。</p>
         <div id="score-message" class="score-message">試合データを読み込んでいます。</div>
         <div id="score-content"></div>
       </section>
@@ -61,6 +61,6 @@
   <script src="common.js?v=5"></script>
   <script src="pk-tournament.js?v=10"></script>
   <script src="tournament-control.js?v=2"></script>
-  <script src="tournament-scoring.js?v=8"></script>
+  <script src="tournament-scoring.js?v=9"></script>
 </body>
 </html>

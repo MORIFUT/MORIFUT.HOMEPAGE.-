@@ -43,25 +43,18 @@
     var count = Math.min(20, Math.max(5, Math.max((match.shotsA || []).length, (match.shotsB || []).length) + (match.status === 'sudden-death' ? 1 : 0)));
     var teamId = side === 'A' ? match.teamAId : match.teamBId;
     var teamName = side === 'A' ? match.teamA : match.teamB;
-    var out = '', nextActions = '';
+    var out = '';
     for (var i = 0; i < count; i++) {
       var mark = shots[i];
       var enabled = i < shots.length || (!match.winnerId && i === shots.length && (i < 5 || (shots.length >= 5 && opponent.length >= i)));
       var isNext = enabled && i === shots.length && !mark && !match.winnerId;
-      var cls = 'kick-button' + (mark === 'O' ? ' is-goal' : mark === 'X' ? ' is-miss' : '');
+      var cls = 'kick-button' + (mark === 'O' ? ' is-goal' : mark === 'X' ? ' is-miss' : '') + (isNext ? ' is-next' : '');
       var buttonLabel = safeText(teamName) + ' ' + (i + 1) + '本目' + (isNext ? '、次に入力' : '');
       var buttonTitle = (i + 1) + '本目' + (isNext ? '：次に入力できます' : enabled ? '：タップで結果を修正' : '：前のキックを入力すると有効になります');
       var disabled = !enabled || busyMatch[match.id] ? ' disabled' : '';
-      if (isNext) {
-        var expectedMark = mark || '';
-        nextActions = '<div class="kick-result-actions" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目の結果を選択">' +
-          '<button type="button" class="kick-result-button is-goal" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目 成功" onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'O\',\'' + expectedMark + '\')"' + disabled + '>○ 成功</button>' +
-          '<button type="button" class="kick-result-button is-miss" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目 失敗" onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'X\',\'' + expectedMark + '\')"' + disabled + '>× 失敗</button></div>';
-      } else {
-        out += '<button type="button" class="' + cls + '" aria-label="' + buttonLabel + '" title="' + buttonTitle + '"' + disabled + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\',\'' + (mark || '') + '\')">' + (mark || '·') + '</button>';
-      }
+      out += '<button type="button" class="' + cls + '" aria-label="' + buttonLabel + '" title="' + buttonTitle + '"' + disabled + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\',\'' + (mark || '') + '\')">' + (mark === 'O' ? '○' : mark === 'X' ? '×' : '·') + '</button>';
     }
-    return '<div class="score-team' + (match.winnerId === teamId ? ' is-winner' : '') + '"><div class="team-name"><b>' + safeText(teamName || '未決定') + '</b><small>' + score(shots) + '点' + (match.winnerId === teamId ? ' ・勝者' : '') + '</small></div><div class="kick-list">' + out + '</div>' + nextActions + '</div>';
+    return '<div class="score-team' + (match.winnerId === teamId ? ' is-winner' : '') + '"><div class="team-name"><b>' + safeText(teamName || '未決定') + '</b><small>' + score(shots) + '点' + (match.winnerId === teamId ? ' ・勝者' : '') + '</small></div><div class="kick-list">' + out + '</div></div>';
   }
   function renderMatch(match) {
     var ready = !!(match.teamAId && match.teamBId);
