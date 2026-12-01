@@ -48,7 +48,7 @@
       var mark = shots[i];
       var enabled = i < shots.length || (!match.winnerId && i === shots.length && (i < 5 || (shots.length >= 5 && opponent.length >= i)));
       var cls = 'kick-button' + (mark === 'O' ? ' is-goal' : mark === 'X' ? ' is-miss' : '');
-      out += '<button type="button" class="' + cls + '" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目" title="' + (i + 1) + '本目"' + (!enabled || busyMatch[match.id] ? ' disabled' : '') + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\')">' + (mark || '·') + '</button>';
+      out += '<button type="button" class="' + cls + '" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目" title="' + (i + 1) + '本目"' + (!enabled || busyMatch[match.id] ? ' disabled' : '') + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\',\'' + (mark || '') + '\')">' + (mark || '·') + '</button>';
     }
     return '<div class="score-team' + (match.winnerId === teamId ? ' is-winner' : '') + '"><div class="team-name"><b>' + safeText(teamName || '未決定') + '</b><small>' + score(shots) + '点' + (match.winnerId === teamId ? ' ・勝者' : '') + '</small></div><div class="kick-list">' + out + '</div></div>';
   }
@@ -87,13 +87,15 @@
   function findMatch(data, matchId) {
     return flattenMatches(data).find(function (match) { return match.id === matchId; }) || null;
   }
-  function saveMatch(matchId, side, kickIndex, mark, reset) {
+  function saveMatch(matchId, side, kickIndex, mark, reset, expectedMark) {
     if (busyMatch[matchId] || !baseSnapshot || !window.db) return;
     var latest = currentSnapshot(), match = latest && findMatch(latest, matchId);
     if (!match || !match.teamAId || !match.teamBId) return;
     var oldInput = scoreInputs[matchId] || {};
+    var expectedVersion = baseSnapshot.drawVersion || 'legacy';
     var shotsA = toShots(oldInput.shotsA, match.shotsA);
     var shotsB = toShots(oldInput.shotsB, match.shotsB);
+    var expectedResetA = shotsA.join(''), expectedResetB = shotsB.join(''), conflict = false;
     if (reset) { shotsA = []; shotsB = []; }
     else {
       var shots = side === 'A' ? shotsA : shotsB, opponent = side === 'A' ? shotsB : shotsA;
@@ -102,30 +104,40 @@
     }
     busyMatch[matchId] = true; render(latest);
     db.ref('publicTournamentScoreInputs/' + eventId + '/' + matchId).transaction(function (current) {
-      var currentA = toShots(current && current.shotsA, match.shotsA);
-      var currentB = toShots(current && current.shotsB, match.shotsB);
-      if (reset) { currentA = []; currentB = []; }
+      var currentVersion = current && current.drawVersion || 'legacy';
+      var sameVersion = currentVersion === expectedVersion;
+      var currentA = sameVersion ? toShots(current && current.shotsA, match.shotsA) : toShots(null, match.shotsA);
+      var currentB = sameVersion ? toShots(current && current.shotsB, match.shotsB) : toShots(null, match.shotsB);
+      if (reset) {
+        if (sameVersion && (currentA.join('') !== expectedResetA || currentB.join('') !== expectedResetB)) { conflict = true; return; }
+        currentA = []; currentB = [];
+      }
       else {
         var currentShots = side === 'A' ? currentA : currentB;
         var transactionMatch = { aId: match.teamAId, bId: match.teamBId, shotsA: currentA, shotsB: currentB };
         pkResolveMatch(transactionMatch);
-        if ((transactionMatch.winnerId && kickIndex >= currentShots.length) || kickIndex > currentShots.length) return;
+        if ((currentShots[kickIndex] || '') !== (expectedMark || '') || (transactionMatch.winnerId && kickIndex >= currentShots.length) || kickIndex > currentShots.length) { conflict = true; return; }
         currentShots[kickIndex] = mark;
       }
-      return { shotsA: currentA.join(''), shotsB: currentB.join(''), updatedAt: Date.now() };
+      return { shotsA: currentA.join(''), shotsB: currentB.join(''), drawVersion: expectedVersion, updatedAt: Date.now() };
     }, function (error, committed, snapshot) {
       delete busyMatch[matchId];
+      var resultMessage = '', resultError = false;
       if (error) {
         console.error('PK score write failed', error);
-        message.textContent = '保存に失敗しました。Firebaseの publicTournamentScoreInputs ルールを適用してください。';
-        setStatus('保存エラー', true);
+        resultMessage = '保存に失敗しました。Firebaseの publicTournamentScoreInputs ルールを適用してください。';
+        resultError = true;
       } else if (!committed) {
-        message.textContent = '入力を反映できませんでした。最新データを確認してください。';
+        if (snapshot && snapshot.val()) scoreInputs[matchId] = snapshot.val();
+        resultMessage = conflict ? '別の端末で先に更新されました。最新の記録を確認してから操作してください。' : '入力を反映できませんでした。最新データを確認してください。';
       } else scoreInputs[matchId] = snapshot.val();
       render(currentSnapshot());
+      if (resultMessage) message.textContent = resultMessage;
+      if (resultError) setStatus('保存エラー', true);
+      else if (!committed) setStatus(conflict ? '入力競合' : '未反映', true);
     }, false);
   }
-  window.scoreKick = function (matchId, side, kickIndex, mark) { saveMatch(matchId, side, kickIndex, mark, false); };
+  window.scoreKick = function (matchId, side, kickIndex, mark, expectedMark) { saveMatch(matchId, side, kickIndex, mark, false, expectedMark); };
   window.scoreReset = function (matchId) {
     if (window.confirm('この試合のPK記録を消去しますか？勝ち上がり先が変わる場合、その後の記録も自動で更新されます。')) saveMatch(matchId, 'A', 0, '', true);
   };

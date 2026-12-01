@@ -4,7 +4,7 @@
 // database.rules.json で「運営アカウントのみ」に制限しています。
 // =============================================================
 var auth=firebase.auth();
-var events={},seats={},settings=Object.assign({},DEFAULT_SETTINGS),bookings={},privateContacts={},publicTournamentScoreInputs={},gallery=[];
+var events={},seats={},settings=Object.assign({},DEFAULT_SETTINGS),bookings={},privateContacts={},publicTournamentsData={},publicTournamentScoreInputs={},gallery=[];
 var editingId=null,showPast=false,listeners=[],venuePhotoData='',adminCheckinBusy={};
 var SEEN_KEY='morifut_adm_seen';
 var summaryEventsReady=false,summaryBookingsReady=false,attendanceSummaryTimer=null;
@@ -117,6 +117,7 @@ function attachAll(){
   listen('bookings',function(s){bookings=s.val()||{};summaryBookingsReady=true;publishAttendanceSummary();syncWaitlistCounts();renderCupWaitlists();renderAdmBk();renderAlert();renderAdmEv();});
   listen('privateContacts',function(s){privateContacts=s.val()||{};renderCupWaitlists();renderAdmBk();});
   listen('teams',function(s){teamsData=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
+  listen('publicTournaments',function(s){publicTournamentsData=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
   listen('publicTournamentScoreInputs',function(s){publicTournamentScoreInputs=s.val()||{};if(typeof renderPkTournament==='function')renderPkTournament();});
   listen('gallery',function(s){gallery=objToList(s.val()).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);});renderAdmGal();});
   checkLegacy();

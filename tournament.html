@@ -10,12 +10,13 @@
   <meta property="og:type" content="website">
   <title>MORIFUT 大会結果</title>
   <link rel="stylesheet" href="tournament.css?v=1">
-  <link rel="stylesheet" href="tournament-responsive.css?v=5">
+  <link rel="stylesheet" href="tournament-responsive.css?v=6">
 </head>
 <body class="results-only">
   <header class="results-topbar">
     <span class="live-state" id="live-state"><i></i><b>接続中</b></span>
     <div class="progress-strip" id="progress-strip" aria-live="polite"><span>試合終了</span><strong>—</strong><small>結果を読み込み中</small></div>
+    <a id="control-page-link" class="control-page-link" href="#" target="_blank" rel="noopener">運営入力</a>
   </header>
 
   <main id="tournament-content" aria-live="polite" aria-label="大会の試合結果">
@@ -26,7 +27,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="common.js?v=5"></script>
-  <script src="pk-tournament.js?v=7"></script>
-  <script src="tournament-live.js?v=7"></script>
+  <script src="pk-tournament.js?v=9"></script>
+  <script src="tournament-live.js?v=8"></script>
 </body>
 </html>

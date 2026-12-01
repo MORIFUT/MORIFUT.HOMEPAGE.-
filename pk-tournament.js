@@ -61,9 +61,13 @@ function pkCurrentTeams(evId) {
   return result;
 }
 function pkClone(value) { return JSON.parse(JSON.stringify(value)); }
+function pkNewDrawVersion() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
 function pkTournamentState(evId) {
   var data = teamsData[evId] || {};
-  return data.pkTournament && data.pkTournament.version === 2 ? data.pkTournament : null;
+  var privateBracket = data.pkTournament && data.pkTournament.version === 2 ? data.pkTournament : null;
+  var snapshot = typeof publicTournamentsData !== 'undefined' && publicTournamentsData[evId] ? publicTournamentsData[evId] : null;
+  if (snapshot) return pkMergePublicSnapshot(privateBracket, snapshot);
+  return privateBracket;
 }
 function pkTournamentDraftState(evId) {
   var data = teamsData[evId] || {};
@@ -85,14 +89,45 @@ function pkBracketFromPublicSnapshot(snapshot) {
       matches: (group.matches || []).map(toMatch), standings: group.standings || [], complete: !!group.complete }; }),
     repechage: { rounds: ((repechage.rounds || []).map(function (round) { return (round || []).map(toMatch); })), championId: repechage.championId || null },
     finalTournament: { playIn: toMatch(final.playIn), semifinals: (final.semifinals || []).map(toMatch), final: toMatch(final.final), championId: final.championId || null },
-    groupWinnerSeeds: (final.groupWinnerSeeds || []).slice(), championId: snapshot.championId || null, regularKicks: 5, drawConfirmed: true };
+    groupWinnerSeeds: (final.groupWinnerSeeds || []).slice(), groupStageComplete: !!snapshot.groupStageComplete,
+    championId: snapshot.championId || null, updatedAt: snapshot.updatedAt || Date.now(), drawVersion: snapshot.drawVersion || 'legacy', regularKicks: 5, drawConfirmed: true };
+}
+function pkMergePublicSnapshot(privateBracket, snapshot) {
+  var shared = pkBracketFromPublicSnapshot(snapshot);
+  if (!shared || !privateBracket || privateBracket.teams.length !== shared.teams.length) return shared;
+  var merged = pkClone(privateBracket), ids = {};
+  shared.teams.forEach(function (sharedTeam, index) {
+    var localTeam = merged.teams[index];
+    if (!localTeam) return;
+    ids[sharedTeam.id] = localTeam.id;
+    localTeam.name = sharedTeam.name;
+    localTeam.publicName = true;
+  });
+  function mapId(id) { return id ? (ids[id] || null) : null; }
+  function mapMatch(match) {
+    return { id: match.id, title: match.title || '', aId: mapId(match.aId), bId: mapId(match.bId),
+      shotsA: (match.shotsA || []).slice(), shotsB: (match.shotsB || []).slice(), winnerId: mapId(match.winnerId),
+      status: match.status || 'waiting', advanceAt: match.advanceAt || null };
+  }
+  merged.eventName = shared.eventName; merged.eventDate = shared.eventDate; merged.eventVenue = shared.eventVenue;
+  merged.groups = shared.groups.map(function (group) {
+    return { id: group.id, teamIds: group.teamIds.map(mapId), matches: group.matches.map(mapMatch),
+      standings: (group.standings || []).map(function (row) { return Object.assign({}, row, { teamId: mapId(row.teamId) }); }), complete: !!group.complete };
+  });
+  merged.repechage = { rounds: shared.repechage.rounds.map(function (round) { return round.map(mapMatch); }), championId: mapId(shared.repechage.championId) };
+  merged.finalTournament = { playIn: mapMatch(shared.finalTournament.playIn),
+    semifinals: shared.finalTournament.semifinals.map(mapMatch), final: mapMatch(shared.finalTournament.final), championId: mapId(shared.finalTournament.championId) };
+  merged.groupWinnerSeeds = (shared.groupWinnerSeeds || []).map(mapId);
+  merged.groupStageComplete = !!shared.groupStageComplete; merged.championId = mapId(shared.championId);
+  merged.updatedAt = shared.updatedAt || merged.updatedAt; merged.drawVersion = shared.drawVersion || 'legacy'; merged.drawConfirmed = true;
+  return merged;
 }
 function pkApplyPublicScoreInputs(snapshot, scoreInputs) {
   var bracket = pkBracketFromPublicSnapshot(snapshot);
   if (!bracket) return snapshot;
   Object.keys(scoreInputs || {}).forEach(function (matchId) {
     var input = scoreInputs[matchId], match = pkFindMatch(bracket, matchId);
-    if (!match || !input) return;
+    if (!match || !input || (input.drawVersion || 'legacy') !== (snapshot.drawVersion || 'legacy')) return;
     if (typeof input.shotsA === 'string') match.shotsA = input.shotsA.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
     if (typeof input.shotsB === 'string') match.shotsB = input.shotsB.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
     if (Array.isArray(input.shotsA)) match.shotsA = input.shotsA.slice();
@@ -266,7 +301,7 @@ function pkMakeBracket(ev, teams) {
     ], standings: [], complete: false };
   });
   var bracket = {
-    version: 2, format: 'groups-repechage-playin', eventId: ev.id,
+    version: 2, format: 'groups-repechage-playin', eventId: ev.id, drawVersion: pkNewDrawVersion(),
     eventName: ev.name || 'PK大会', eventDate: ev.date || '', eventVenue: ev.venue || '',
     teams: snapshots, groups: groups,
     repechage: { rounds: [
@@ -343,7 +378,7 @@ function pkConfirmDraw() {
   if (ids.length !== PK_TEAM_COUNT || new Set(ids).size !== PK_TEAM_COUNT || ids.some(function (id) { return !(current.teams || []).some(function (team) { return team.id === id; }); })) { alert('12チームを重複なく4グループに配置してください。'); return; }
   if (!confirm('この組合せを確定して保存します。新しい組合せを確定すると以前のPK記録は置き換わります。よろしいですか？')) return;
   var bracket = pkDraftPreview(current, draft);
-  bracket.drawConfirmed = true; bracket.drawConfirmedAt = Date.now();
+  bracket.drawConfirmed = true; bracket.drawConfirmedAt = Date.now(); bracket.drawVersion = pkNewDrawVersion();
   bracket.repechage.rounds.forEach(function (round) { round.forEach(function (match) { pkSetParticipants(match, null, null); }); });
   bracket.repechage.championId = null; pkSetParticipants(bracket.finalTournament.playIn, null, null);
   bracket.finalTournament.semifinals.forEach(function (match) { pkSetParticipants(match, null, null); }); pkSetParticipants(bracket.finalTournament.final, null, null);
@@ -375,7 +410,7 @@ function pkStartDrawEdit() {
 function pkPublicName(bracket, teamId) {
   var team = (bracket.teams || []).find(function (item) { return item.id === teamId; });
   if (!team) return '未決定';
-  if (team.kind === 'individual') return '個人参加チーム';
+  if (team.kind === 'individual' && !team.publicName) return '個人参加チーム';
   if (!team.publicName) return 'チーム ' + String((bracket.teams || []).indexOf(team) + 1).padStart(2, '0');
   return team.name || 'チーム ' + String((bracket.teams || []).indexOf(team) + 1).padStart(2, '0');
 }
@@ -392,7 +427,7 @@ function pkPublicSnapshot(bracket) {
   return {
     version: 1, format: 'groups-repechage-playin', eventId: bracket.eventId,
     eventName: bracket.eventName, eventDate: bracket.eventDate, eventVenue: bracket.eventVenue,
-    updatedAt: bracket.updatedAt || Date.now(), groupStageComplete: !!bracket.groupStageComplete,
+    updatedAt: bracket.updatedAt || Date.now(), drawVersion: bracket.drawVersion || 'legacy', groupStageComplete: !!bracket.groupStageComplete,
     teams: bracket.teams.map(function (team) { return { id: ids[team.id], name: pkPublicName(bracket, team.id), groupId: (bracket.groups.find(function (group) { return group.teamIds.indexOf(team.id) >= 0; }) || {}).id || '' }; }),
     groups: bracket.groups.map(function (group) { return { id: group.id, complete: !!group.complete,
       teams: group.teamIds.map(function (id) { return ids[id]; }),
@@ -420,6 +455,7 @@ async function pkSaveBracket(evId, bracket, successMessage, clearDraft) {
       pkTournament: bracket,
       pkTournamentDraft: clearDraft ? null : pkTournamentDraftState(evId)
     });
+    if (pkDrawConfirmed(bracket) && typeof publicTournamentsData !== 'undefined') publicTournamentsData[evId] = pkPublicSnapshot(bracket);
     toast(successMessage || (pkDrawConfirmed(bracket) ? 'PK結果を保存し、公開ページへ同期しました' : 'ドラフトを運営用に保存しました。確定までは公開されません。'));
   } catch (e) {
     console.error('PK tournament save failed', e);
@@ -434,7 +470,10 @@ async function pkResyncPublic() {
   if (!bracket || !pkDrawConfirmed(bracket)) { toast('組合せを確定してから公開できます', true); return; }
   if (pkSaving[evId]) { toast('保存処理が終わってから再同期してください', true); return; }
   try {
-    await db.ref('publicTournaments/' + evId).set(pkPublicSnapshot(bracket));
+    var snapshot = pkPublicSnapshot(bracket);
+    await db.ref('publicTournaments/' + evId).set(snapshot);
+    if (typeof publicTournamentsData !== 'undefined') publicTournamentsData[evId] = snapshot;
+    renderPkTournament();
     toast('保存済みのトーナメントを公開ページへ再同期しました');
   } catch (publicError) {
     console.error('Public tournament resync failed', publicError);
@@ -502,7 +541,7 @@ function renderPkTournament() {
     '<p class="pk-public-note">公開サイトにはチーム表示名・組分け・順位・PK記録のみが表示されます。予約者の氏名・予約番号・連絡先は公開されません。チーム名欄に氏名や連絡先などの個人情報を入力しないでください。</p>' +
     '<div class="pk-overview"><strong>現在の確定参加枠 <b>' + currentTeams.length + ' / 12</b></strong>' + (activeBracket ? '<span>グループ戦 <b>' + (activeBracket.groupStageComplete ? '全試合完了' : '進行中') + '</b></span>' : '') + '</div>' +
     '<div class="pk-actions">' + drawActions +
-    (activeBracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">大会確認画面を開く</a><a class="btn-s" target="_blank" rel="noopener" href="tournament-scoring.html?event=' + encodeURIComponent(evId) + '">別ページでPKスコア入力</a><button type="button" class="btn-s" onclick="pkResyncPublic()">公開データを再同期</button><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div>' + (activeBracket ? '<section class="pk-share-card"><div id="pk-public-qr" aria-label="大会確認画面のQRコード"></div><div><b>参加者・保護者向け 大会確認QR</b><p>読み取ると公開の大会確認画面が開き、試合結果をリアルタイムで確認できます。</p><code>' + esc(new URL('tournament.html?event=' + encodeURIComponent(evId), window.location.href).href) + '</code><button type="button" class="btn-s" onclick="pkDownloadPublicQr()">QRコード画像を保存</button></div></section>' : '') + (draftBracket ? '<div class="pk-draw-state">編集中の組合せです。確定するまでは現在の公開組合せ・得点記録を維持します。</div>' : activeBracket ? '<div class="pk-draw-state is-confirmed">組合せ確定済み' + (activeBracket.drawConfirmedAt ? ' ・ ' + esc(new Date(activeBracket.drawConfirmedAt).toLocaleString('ja-JP')) : '') + '。変更する場合は新しいドラフトを作成してください。</div>' : '') + '</div>';
+    (activeBracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">大会状況ページ</a><a class="btn-p" target="_blank" rel="noopener" href="tournament-control.html?event=' + encodeURIComponent(evId) + '">PK大会操作サイト</a><a class="btn-s" target="_blank" rel="noopener" href="tournament-scoring.html?event=' + encodeURIComponent(evId) + '">旧スコア入力画面</a><button type="button" class="btn-s" onclick="pkResyncPublic()">公開データを再同期</button><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div>' + (activeBracket ? '<section class="pk-share-card"><div id="pk-public-qr" aria-label="大会確認画面のQRコード"></div><div><b>参加者・保護者向け 大会確認QR</b><p>読み取ると公開の大会確認画面が開き、試合結果をリアルタイムで確認できます。</p><code>' + esc(new URL('tournament.html?event=' + encodeURIComponent(evId), window.location.href).href) + '</code><button type="button" class="btn-s" onclick="pkDownloadPublicQr()">QRコード画像を保存</button></div></section>' : '') + (draftBracket ? '<div class="pk-draw-state">編集中の組合せです。確定するまでは現在の公開組合せ・得点記録を維持します。</div>' : activeBracket ? '<div class="pk-draw-state is-confirmed">組合せ確定済み' + (activeBracket.drawConfirmedAt ? ' ・ ' + esc(new Date(activeBracket.drawConfirmedAt).toLocaleString('ja-JP')) : '') + '。変更する場合は新しいドラフトを作成してください。</div>' : '') + '</div>';
   if (currentTeams.length !== PK_TEAM_COUNT) h += '<div class="warn-box">この方式は12チーム固定（4グループ×3チーム）です。確定予約の参加枠が12チームになるまで抽選できません。キャンセル待ちは含みません。</div>';
   if (oldBracket && !bracket) h += '<div class="warn-box">旧形式のトーナメント記録があります。4グループ方式に変更すると、旧形式の記録は新しい組分けへ引き継がれません。新しい抽選を行うと置き換わります。</div>';
   if (!bracket) { root.innerHTML = h; return; }

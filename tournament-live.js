@@ -3,6 +3,11 @@
 
   var eventId = new URLSearchParams(window.location.search).get('event') || '';
   var root = document.getElementById('tournament-content');
+  var controlPageLink = document.getElementById('control-page-link');
+  if (controlPageLink) {
+    if (eventId) controlPageLink.href = 'tournament-control.html?event=' + encodeURIComponent(eventId);
+    else controlPageLink.style.display = 'none';
+  }
   var notice = document.getElementById('tournament-notice');
   var liveState = document.getElementById('live-state');
   var progressStrip = document.getElementById('progress-strip');
