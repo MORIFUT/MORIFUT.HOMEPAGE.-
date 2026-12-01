@@ -125,14 +125,26 @@ function pkMergePublicSnapshot(privateBracket, snapshot) {
 function pkApplyPublicScoreInputs(snapshot, scoreInputs) {
   var bracket = pkBracketFromPublicSnapshot(snapshot);
   if (!bracket) return snapshot;
-  Object.keys(scoreInputs || {}).forEach(function (matchId) {
-    var input = scoreInputs[matchId], match = pkFindMatch(bracket, matchId);
-    if (!match || !input || input.drawVersion !== (snapshot.drawVersion || 'legacy')) return;
+  var drawVersion = snapshot.drawVersion || 'legacy';
+  function applyInput(match) {
+    var input = match && scoreInputs && scoreInputs[match.id];
+    if (!match || !match.aId || !match.bId || !input || input.drawVersion !== drawVersion) return;
     if (typeof input.shotsA === 'string') match.shotsA = input.shotsA.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
+    else if (Array.isArray(input.shotsA)) match.shotsA = input.shotsA.filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
     if (typeof input.shotsB === 'string') match.shotsB = input.shotsB.split('').filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
-    if (Array.isArray(input.shotsA)) match.shotsA = input.shotsA.slice();
-    if (Array.isArray(input.shotsB)) match.shotsB = input.shotsB.slice();
-  });
+    else if (Array.isArray(input.shotsB)) match.shotsB = input.shotsB.filter(function (mark) { return mark === 'O' || mark === 'X'; }).slice(0, 20);
+  }
+  function applyInputs(matches) { (matches || []).forEach(applyInput); }
+
+  // Group-stage inputs determine standings and therefore the later rounds' team IDs.
+  applyInputs((bracket.groups || []).reduce(function (all, group) { return all.concat(group.matches || []); }, []));
+  pkRecompute(bracket);
+  (bracket.repechage.rounds || []).forEach(function (round) { applyInputs(round); pkRecompute(bracket); });
+  applyInputs([bracket.finalTournament.playIn]);
+  pkRecompute(bracket);
+  applyInputs(bracket.finalTournament.semifinals);
+  pkRecompute(bracket);
+  applyInputs([bracket.finalTournament.final]);
   pkRecompute(bracket);
   return pkPublicSnapshot(bracket);
 }
