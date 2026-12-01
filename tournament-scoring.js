@@ -95,7 +95,7 @@
   function findMatch(data, matchId) {
     return flattenMatches(data).find(function (match) { return match.id === matchId; }) || null;
   }
-  function saveMatch(matchId, side, kickIndex, mark, reset, expectedMark) {
+  function saveMatch(matchId, side, kickIndex, mark, reset) {
     if (busyMatch[matchId] || !baseSnapshot || !window.db) return;
     var latest = currentSnapshot(), match = latest && findMatch(latest, matchId);
     if (!match || !match.teamAId || !match.teamBId) return;
@@ -123,9 +123,13 @@
       }
       else {
         var currentShots = side === 'A' ? currentA : currentB;
+        var currentOpponentShots = side === 'A' ? currentB : currentA;
         var transactionMatch = { aId: match.teamAId, bId: match.teamBId, shotsA: currentA, shotsB: currentB };
         pkResolveMatch(transactionMatch);
-        if ((currentShots[kickIndex] || '') !== (expectedMark || '') || (transactionMatch.winnerId && kickIndex >= currentShots.length) || kickIndex > currentShots.length) { conflict = true; return; }
+        var addingNextShot = kickIndex === currentShots.length;
+        var nextShotAllowed = kickIndex < 5 || (currentShots.length >= 5 && currentOpponentShots.length >= kickIndex);
+        if (kickIndex > currentShots.length || (addingNextShot && (transactionMatch.winnerId || !nextShotAllowed))) { conflict = true; return; }
+        // 別端末の更新が先に届いても、最新の配列をベースに今回の指定結果を反映する。
         currentShots[kickIndex] = mark;
       }
       return { shotsA: currentA.join(''), shotsB: currentB.join(''), drawVersion: expectedVersion, updatedAt: Date.now() };
@@ -137,8 +141,10 @@
         resultMessage = '保存に失敗しました。Firebaseの publicTournamentScoreInputs ルールを適用してください。';
         resultError = true;
       } else if (!committed) {
-        if (snapshot && snapshot.val()) scoreInputs[matchId] = snapshot.val();
-        resultMessage = conflict ? '別の端末で先に更新されました。最新の記録を確認してから操作してください。' : '入力を反映できませんでした。最新データを確認してください。';
+        var latestInput = snapshot && snapshot.val();
+        if (latestInput) scoreInputs[matchId] = latestInput;
+        else delete scoreInputs[matchId];
+        resultMessage = conflict ? '試合状況が更新されました。最新の記録を表示しました。次のキック枠を確認してください。' : '入力を反映できませんでした。最新データを表示しました。';
       } else scoreInputs[matchId] = snapshot.val();
       saveFeedback[matchId] = { text: resultMessage || '保存しました', error: resultError || !committed };
       render(currentSnapshot());
@@ -148,7 +154,7 @@
       else setTimeout(function () { delete saveFeedback[matchId]; render(currentSnapshot()); }, 2200);
     }, false);
   }
-  window.scoreKick = function (matchId, side, kickIndex, mark, expectedMark) { saveMatch(matchId, side, kickIndex, mark, false, expectedMark); };
+  window.scoreKick = function (matchId, side, kickIndex, mark) { saveMatch(matchId, side, kickIndex, mark, false); };
   window.scoreReset = function (matchId) {
     if (window.confirm('この試合のPK記録を消去しますか？勝ち上がり先が変わる場合、その後の記録も自動で更新されます。')) saveMatch(matchId, 'A', 0, '', true);
   };
