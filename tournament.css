@@ -8,3 +8,40 @@
 
 .event-picker strong{max-width:360px;color:#fff;font-size:12px;font-weight:850;text-align:right}.progress-strip{display:flex;align-items:center;gap:9px;margin:0 0 22px;padding:11px 14px;background:#0b2035;color:#fff}.progress-strip>span{color:#9db4c7;font:800 9px var(--display);letter-spacing:1.5px}.progress-strip strong{margin-left:auto;color:var(--lime);font:900 20px var(--display)}.progress-strip strong i{color:#7890a6;font-style:normal;font-size:13px}.progress-strip small{color:#adc0d0;font-size:9px}.match-kicks em{align-self:center}.empty-state{line-height:1.7}
 @media(max-width:680px){.event-picker strong{max-width:72%;font-size:11px}.progress-strip{gap:6px}.progress-strip>span{font-size:8px}.progress-strip strong{font-size:17px}.progress-strip small{font-size:8px}.hero-footer{align-items:flex-start;flex-direction:column}.event-picker{width:100%;justify-content:space-between}}
+
+
+/* スコア入力の結果が得点変化のない×でも見えるよう、カード自体をライブ強調する。 */
+.match-card.is-score-changed{animation:scoreFlash .8s cubic-bezier(.15,.85,.22,1) both}
+.score-number.is-score-updated{animation:rankNumber .55s cubic-bezier(.16,.84,.24,1) both}
+.match-winner{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:8px 10px;background:#eff7dc;color:#29460a;text-align:center;font-size:11px;font-weight:900;animation:none}
+.match-winner span{flex:none;padding:3px 6px;background:#d9ff3f;color:#17240a;font:900 9px var(--display);letter-spacing:.7px}
+.match-winner b{font-size:13px;font-weight:950}
+.match-winner small{color:#58732b;font-size:9px;font-weight:800}
+.match-winner.is-revealed{animation:advanceIn .68s cubic-bezier(.16,.84,.24,1) both}
+.group-rank-board{margin:0 0 18px;padding:15px 16px;background:#0b2035;color:#fff;box-shadow:0 10px 24px rgba(8,24,40,.13)}
+.group-rank-board>header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.group-rank-board>header small{color:#d9ff3f;font:800 9px var(--display);letter-spacing:1.7px}
+.group-rank-board>header h2{margin:0;color:#fff;font-size:19px;font-weight:950}
+.group-rank-board>header p{margin:0;color:#a9bfd0;font-size:10px;font-weight:700}
+.group-rank-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.group-rank-card{min-width:0;padding:10px;background:#fff;color:#102a43;border-top:3px solid var(--group-color,#58d7ee)}
+.group-rank-card h3{display:flex;align-items:center;gap:7px;margin:0 0 5px;font-size:11px;font-weight:950}
+.group-rank-card h3 i{display:grid;place-items:center;width:23px;height:23px;background:var(--group-color,#58d7ee);color:#061324;font:900 14px var(--display);font-style:normal;transform:skew(-6deg)}
+.group-rank-card ol{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.group-rank-row{display:grid;grid-template-columns:21px minmax(0,1fr);align-items:center;column-gap:7px;padding:5px 6px;border-bottom:1px solid #edf1f3}
+.group-rank-row:last-child{border-bottom:0}
+.group-rank-number{grid-row:span 2;display:grid;place-items:center;width:20px;height:20px;background:#eef2f4;color:#65798a;font:900 10px var(--display)}
+.group-rank-row.rank-1 .group-rank-number{background:#d9ff3f;color:#17240a}
+.group-rank-row.rank-2 .group-rank-number{background:#dce8f0;color:#284c67}
+.group-rank-row b{min-width:0;overflow-wrap:anywhere;color:#203a51;font-size:10px;font-weight:900}
+.group-rank-row small{color:#74899b;font-size:8px;font-weight:750}
+.group-rank-board.is-rank-reveal .group-rank-card{animation:rankCardIn .55s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--group-index,0)*90ms)}
+.group-rank-board.is-rank-reveal .group-rank-row{animation:rankRowIn .45s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--rank-index,0)*120ms + var(--group-index,0)*90ms)}
+.group-rank-card:nth-child(1){--group-index:0}.group-rank-card:nth-child(2){--group-index:1}.group-rank-card:nth-child(3){--group-index:2}.group-rank-card:nth-child(4){--group-index:3}
+@keyframes rankCardIn{0%{opacity:0;transform:translateY(12px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes rankRowIn{0%{opacity:0;transform:translateX(-9px)}100%{opacity:1;transform:none}}
+@keyframes rankNumber{0%{transform:scale(.75);color:#8caf18}70%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media(max-width:900px){.group-rank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.group-rank-board{padding:12px}.group-rank-grid{grid-template-columns:1fr}.group-rank-board>header{gap:6px}.group-rank-board>header h2{font-size:17px}.match-winner{flex-wrap:wrap;gap:5px}}
+
+.kick-mark.is-updated{position:relative;z-index:1;animation:rankNumber .55s cubic-bezier(.16,.84,.24,1) both;box-shadow:0 0 0 3px rgba(217,255,63,.68)}

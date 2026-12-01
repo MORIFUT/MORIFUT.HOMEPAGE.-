@@ -12,6 +12,8 @@
   var stageSelectionMade = false;
   var manualHoldUntil = 0;
   var autoStageTimer = null;
+  var groupRanksRevealed = false;
+  var groupRanksRevealTimer = null;
   var groupColors = { A: '#d9ff3f', B: '#58d7ee', C: '#ffbf37', D: '#ff8290' };
 
   function setState(text, stateClass) {
@@ -20,6 +22,12 @@
   }
   function setNotice(text) {
     if (notice) notice.textContent = text;
+  }
+  function changedShotIndex(before, after) {
+    var changedIndex = -1;
+    var count = Math.max(before.length, after.length);
+    for (var i = 0; i < count; i++) if ((before.charAt(i) || '') !== (after.charAt(i) || '')) changedIndex = i;
+    return changedIndex;
   }
   function allMatches(data) {
     var matches = [];
@@ -38,12 +46,22 @@
       if (!match || !match.id) return;
       var scoreA = Number(match.scoreA) || 0;
       var scoreB = Number(match.scoreB) || 0;
+      var shotsA = (match.shotsA || []).join('');
+      var shotsB = (match.shotsB || []).join('');
       var previous = previousMatches && previousMatches[match.id];
-      current[match.id] = { scoreA: scoreA, scoreB: scoreB };
+      current[match.id] = { scoreA: scoreA, scoreB: scoreB, shotsA: shotsA, shotsB: shotsB,
+        status: match.status || '', winnerId: match.winnerId || null };
       if (previous) {
+        var scoreChangedA = previous.scoreA !== scoreA;
+        var scoreChangedB = previous.scoreB !== scoreB;
+        var winnerChanged = !!match.winnerId && previous.winnerId !== match.winnerId;
         changed[match.id] = {
-          scoreA: previous.scoreA !== scoreA,
-          scoreB: previous.scoreB !== scoreB
+          scoreA: scoreChangedA,
+          scoreB: scoreChangedB,
+          updated: scoreChangedA || scoreChangedB || previous.shotsA !== shotsA || previous.shotsB !== shotsB || previous.status !== (match.status || '') || previous.winnerId !== (match.winnerId || null),
+          shotAIndex: changedShotIndex(previous.shotsA, shotsA),
+          shotBIndex: changedShotIndex(previous.shotsB, shotsB),
+          winnerChanged: winnerChanged
         };
       }
     });
@@ -61,12 +79,12 @@
     var cls = 'match-team' + (winner ? ' is-winner' : '') + (right ? ' is-right' : '');
     return '<div class="' + cls + '"><i class="team-dot" aria-hidden="true"></i><span title="' + esc(safeName) + '">' + esc(safeName) + '</span></div>';
   }
-  function kickMarks(shots) {
-    return (shots || []).map(function (mark) {
-      return '<i class="kick-mark ' + (mark === 'O' ? 'is-goal' : mark === 'X' ? 'is-miss' : '') + '" aria-label="' + (mark === 'O' ? '成功' : '失敗') + '">' + (mark === 'O' ? '○' : '×') + '</i>';
+  function kickMarks(shots, updatedIndex) {
+    return (shots || []).map(function (mark, index) {
+      return '<i class="kick-mark ' + (mark === 'O' ? 'is-goal' : mark === 'X' ? 'is-miss' : '') + (index === updatedIndex ? ' is-updated' : '') + '" aria-label="' + (mark === 'O' ? '成功' : '失敗') + '">' + (mark === 'O' ? '○' : '×') + '</i>';
     }).join('');
   }
-  function matchCard(match, changed) {
+  function matchCard(match, changed, knockout) {
     match = match || {};
     var status = matchStatus(match);
     var hasTeams = !!(match.teamAId && match.teamBId);
@@ -77,7 +95,7 @@
     var winnerB = complete && match.winnerId === match.teamBId;
     var scoreChanged = changed && changed[match.id];
     var cardClass = 'match-card result-match-card' + (complete ? ' is-complete' : '') +
-      (scoreChanged && (scoreChanged.scoreA || scoreChanged.scoreB) ? ' is-score-changed' : '');
+      (scoreChanged && scoreChanged.updated ? ' is-score-changed' : '');
     var scoreClassA = 'score-number' + (scoreChanged && scoreChanged.scoreA ? ' is-score-updated' : '');
     var scoreClassB = 'score-number' + (scoreChanged && scoreChanged.scoreB ? ' is-score-updated' : '');
     var label = [match.teamA || '対戦相手待ち', scoreA, '対', scoreB, match.teamB || '対戦相手待ち'].join(' ');
@@ -86,8 +104,13 @@
     html += '<div class="match-teams">' + teamLine(match.teamA, winnerA, false) +
       '<div class="match-score"><span class="' + scoreClassA + '">' + scoreA + '</span><em>—</em><span class="' + scoreClassB + '">' + scoreB + '</span></div>' +
       teamLine(match.teamB, winnerB, true) + '</div>';
+    if (knockout && complete && (winnerA || winnerB)) {
+      var winnerName = winnerA ? match.teamA : match.teamB;
+      var winnerLabel = match.id === 'final' ? '大会優勝' : '勝ち上がり決定';
+      html += '<div class="match-winner' + (scoreChanged && scoreChanged.winnerChanged ? ' is-revealed' : '') + '"><span>' + winnerLabel + '</span><b>' + esc(winnerName) + '</b>' + (match.id === 'final' ? '' : '<small>次のステージへ進出</small>') + '</div>';
+    }
     if (hasTeams && ((match.shotsA || []).length || (match.shotsB || []).length)) {
-      html += '<div class="match-kicks" aria-label="PK結果">' + kickMarks(match.shotsA) + '<em>／</em>' + kickMarks(match.shotsB) + '</div>';
+      html += '<div class="match-kicks" aria-label="PK結果">' + kickMarks(match.shotsA, scoreChanged ? scoreChanged.shotAIndex : -1) + '<em>／</em>' + kickMarks(match.shotsB, scoreChanged ? scoreChanged.shotBIndex : -1) + '</div>';
     }
     return html + '</article>';
   }
@@ -96,13 +119,28 @@
     var games = group.matches || [];
     var html = '<section class="group-card result-group" style="--group-color:' + (groupColors[groupId] || '#58d7ee') + '" aria-label="' + esc(groupId) + '組の試合結果">';
     html += '<h2 class="result-group-heading"><span>' + esc(groupId) + '</span>組</h2><div class="group-games">';
-    if (games.length) html += games.map(function (match) { return matchCard(match, changed); }).join('');
+    if (games.length) html += games.map(function (match) { return matchCard(match, changed, false); }).join('');
     else html += '<div class="empty-match">試合結果なし</div>';
     return html + '</div></section>';
   }
   function renderKnockoutColumn(title, matches, changed) {
-    var content = matches.length ? matches.map(function (match) { return matchCard(match, changed); }).join('') : '<div class="empty-match">対戦待ち</div>';
+    var content = matches.length ? matches.map(function (match) { return matchCard(match, changed, true); }).join('') : '<div class="empty-match">対戦待ち</div>';
     return '<section class="knockout-column result-column"><h2>' + title + '</h2><div class="result-match-list">' + content + '</div></section>';
+  }
+  function renderGroupRanks(data, animate) {
+    if (!data.groupStageComplete) return '';
+    var teamNames = {};
+    (data.teams || []).forEach(function (team) { teamNames[team.id] = team.name || '参加チーム'; });
+    var cards = (data.groups || []).map(function (group) {
+      var groupId = String(group.id || '').toUpperCase();
+      var rows = (group.standings || []).map(function (row, index) {
+        var goalDiff = Number(row.goalDiff) || 0;
+        var diff = goalDiff > 0 ? '+' + goalDiff : String(goalDiff);
+        return '<li class="group-rank-row rank-' + (index + 1) + '" style="--rank-index:' + index + '"><span class="group-rank-number">' + (row.rank || index + 1) + '</span><b>' + esc(teamNames[row.teamId] || row.name || '参加チーム') + '</b><small>勝点 ' + (Number(row.points) || 0) + ' ・ 得失 ' + diff + '</small></li>';
+      }).join('');
+      return '<article class="group-rank-card" style="--group-color:' + (groupColors[groupId] || '#58d7ee') + '"><h3><i>' + esc(groupId) + '</i>組 順位</h3><ol>' + rows + '</ol></article>';
+    }).join('');
+    return '<section class="group-rank-board' + (animate ? ' is-rank-reveal' : '') + '" aria-label="グループステージ最終順位"><header><small>GROUP STAGE COMPLETE</small><h2>グループ順位</h2><p>各グループの全試合が終了しました</p></header><div class="group-rank-grid">' + cards + '</div></section>';
   }
   function getStages(data) {
     var groups = data.groups || [];
@@ -137,7 +175,11 @@
     var stages = getStages(data);
     currentStageIndex = Math.max(0, Math.min(currentStageIndex, stages.length - 1));
     var stage = stages[currentStageIndex];
-    root.innerHTML = renderStageNavigation(stages, currentStageIndex) +
+    var animateRanks = !!data.groupStageComplete && !groupRanksRevealed;
+    if (animateRanks && !groupRanksRevealTimer) {
+      groupRanksRevealTimer = setTimeout(function () { groupRanksRevealed = true; }, 2200);
+    }
+    root.innerHTML = renderGroupRanks(data, animateRanks) + renderStageNavigation(stages, currentStageIndex) +
       '<section class="results-stage" aria-label="' + esc(stage.label) + 'の試合結果">' + stage.content(changed || {}) + '</section>';
   }
   root.addEventListener('click', function (event) {
