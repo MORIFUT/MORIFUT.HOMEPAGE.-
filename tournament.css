@@ -45,3 +45,23 @@
 @media(max-width:680px){.group-rank-board{padding:12px}.group-rank-grid{grid-template-columns:1fr}.group-rank-board>header{gap:6px}.group-rank-board>header h2{font-size:17px}.match-winner{flex-wrap:wrap;gap:5px}}
 
 .kick-mark.is-updated{position:relative;z-index:1;animation:rankNumber .55s cubic-bezier(.16,.84,.24,1) both;box-shadow:0 0 0 3px rgba(217,255,63,.68)}
+
+.champion-celebration{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 43%,rgba(38,106,155,.7),transparent 42%),linear-gradient(145deg,#020914 0%,#071a30 58%,#102b45 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+.champion-celebration::before,.champion-celebration::after{position:absolute;content:"";width:min(86vw,780px);height:min(86vw,780px);border:1px solid rgba(217,255,63,.2);border-radius:50%;box-shadow:0 0 0 28px rgba(217,255,63,.035),0 0 0 72px rgba(217,255,63,.025),0 0 0 120px rgba(217,255,63,.018);pointer-events:none}
+.champion-celebration::after{width:min(110vw,1050px);height:min(110vw,1050px);opacity:.55}
+.champion-celebration.is-visible{opacity:1;visibility:visible}
+.champion-celebration-content{position:relative;z-index:2;width:min(100%,760px);text-align:center;transform:translateY(20px) scale(.94);transition:transform .7s cubic-bezier(.16,.84,.24,1)}
+.champion-celebration.is-visible .champion-celebration-content{transform:none}
+.champion-eyebrow{margin:0;color:var(--lime);font:800 12px var(--display);letter-spacing:3px}
+.champion-trophy{margin:12px 0 2px;font-size:clamp(76px,16vw,144px);line-height:1;filter:drop-shadow(0 0 28px rgba(255,191,55,.45));animation:championTrophy .9s cubic-bezier(.16,.84,.24,1) both}
+.champion-celebration-content h1{margin:0;color:#fff;font:900 clamp(48px,11vw,92px)/.95 var(--display);letter-spacing:2px;text-shadow:0 5px 28px rgba(0,0,0,.36)}
+.champion-team-name{max-width:100%;margin:18px auto 0;padding:0 8px;color:var(--lime);font-size:clamp(25px,6vw,48px);font-weight:950;line-height:1.25;overflow-wrap:anywhere;text-shadow:0 0 30px rgba(217,255,63,.25)}
+.champion-subtitle{margin:10px 0 24px;color:#dbe7f0;font-size:clamp(14px,3vw,20px);font-weight:800}
+.champion-return{padding:12px 22px;border:1px solid rgba(255,255,255,.42);border-radius:3px;background:rgba(255,255,255,.08);color:#fff;font-weight:850;cursor:pointer;backdrop-filter:blur(8px)}
+.champion-return:hover,.champion-return:focus-visible{border-color:var(--lime);outline:2px solid var(--lime);outline-offset:3px}
+.champion-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti-piece{position:absolute;top:-12vh;left:var(--x);width:9px;height:16px;border-radius:2px;background:var(--lime);opacity:0;animation:confettiFall var(--duration) linear var(--delay) infinite}
+.confetti-piece.color-1{background:#fff}.confetti-piece.color-2{background:#ffbf37}.confetti-piece.color-3{background:#58d7ee}.confetti-piece.color-4{width:7px;height:7px;border-radius:50%;background:#ff8290}
+@keyframes championTrophy{0%{opacity:0;transform:translateY(28px) scale(.6) rotate(-12deg)}72%{opacity:1;transform:translateY(-5px) scale(1.08) rotate(4deg)}100%{transform:none}}
+@keyframes confettiFall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:.95}100%{opacity:.8;transform:translate3d(7vw,115vh,0) rotate(var(--turn))}}
+@media(prefers-reduced-motion:reduce){.champion-celebration,.champion-celebration-content{transition:none}.champion-trophy,.confetti-piece{animation:none}.confetti-piece{display:none}}

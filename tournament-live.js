@@ -14,6 +14,9 @@
   var autoStageTimer = null;
   var groupRanksRevealed = false;
   var groupRanksRevealTimer = null;
+  var championOverlay = null;
+  var championReturnTimer = null;
+  var celebratedChampions = {};
   var groupColors = { A: '#d9ff3f', B: '#58d7ee', C: '#ffbf37', D: '#ff8290' };
 
   function setState(text, stateClass) {
@@ -228,6 +231,80 @@
     for (var j = 0; j < stages.length; j++) if (stageHasParticipants(stages[j])) return j;
     return 0;
   }
+  function showChampionCelebration(data, championId) {
+    var championKey = 'morifut-champion-celebrated:' + eventId + ':' + championId;
+    var alreadyShown = celebratedChampions[championKey];
+    try { alreadyShown = alreadyShown || window.sessionStorage.getItem(championKey) === '1'; } catch (error) { /* storage may be unavailable */ }
+    if (alreadyShown || !championId) return;
+    celebratedChampions[championKey] = true;
+    try { window.sessionStorage.setItem(championKey, '1'); } catch (error) { /* in-memory guard remains */ }
+
+    var teams = data.teams || [];
+    var champion = teams.find(function (team) { return team && String(team.id) === String(championId); });
+    var finalMatch = (data.finalTournament || {}).final || {};
+    var championIsA = String(finalMatch.teamAId) === String(championId);
+    var championName = champion && champion.name || (championIsA ? finalMatch.teamA : finalMatch.teamB) || '優勝チーム';
+    var overlay = document.createElement('section');
+    overlay.className = 'champion-celebration';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '大会優勝のお祝い');
+    var confetti = document.createElement('div');
+    confetti.className = 'champion-confetti';
+    confetti.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 64; i++) {
+      var piece = document.createElement('i');
+      piece.style.setProperty('--x', Math.round(Math.random() * 100) + 'vw');
+      piece.style.setProperty('--delay', (Math.random() * 2.5).toFixed(2) + 's');
+      piece.style.setProperty('--duration', (3.1 + Math.random() * 2.5).toFixed(2) + 's');
+      piece.style.setProperty('--turn', Math.round(180 + Math.random() * 720) + 'deg');
+      piece.className = 'confetti-piece color-' + (i % 5);
+      confetti.appendChild(piece);
+    }
+    var content = document.createElement('div');
+    content.className = 'champion-celebration-content';
+    var eyebrow = document.createElement('p');
+    eyebrow.className = 'champion-eyebrow';
+    eyebrow.textContent = 'MORIFUT PK CUP · FINAL';
+    var trophy = document.createElement('div');
+    trophy.className = 'champion-trophy';
+    trophy.setAttribute('aria-hidden', 'true');
+    trophy.textContent = '🏆';
+    var title = document.createElement('h1');
+    title.textContent = 'CHAMPIONS';
+    var name = document.createElement('p');
+    name.className = 'champion-team-name';
+    name.textContent = championName;
+    var subtitle = document.createElement('p');
+    subtitle.className = 'champion-subtitle';
+    subtitle.textContent = '優勝おめでとうございます！';
+    var back = document.createElement('button');
+    back.className = 'champion-return';
+    back.type = 'button';
+    back.textContent = '試合結果に戻る';
+    back.addEventListener('click', dismissChampionCelebration);
+    content.appendChild(eyebrow);
+    content.appendChild(trophy);
+    content.appendChild(title);
+    content.appendChild(name);
+    content.appendChild(subtitle);
+    content.appendChild(back);
+    overlay.appendChild(confetti);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    championOverlay = overlay;
+    window.setTimeout(function () { if (championOverlay === overlay) overlay.classList.add('is-visible'); }, 30);
+    championReturnTimer = window.setTimeout(dismissChampionCelebration, 18000);
+  }
+  function dismissChampionCelebration() {
+    if (championReturnTimer) window.clearTimeout(championReturnTimer);
+    championReturnTimer = null;
+    if (!championOverlay) return;
+    var overlay = championOverlay;
+    championOverlay = null;
+    overlay.classList.remove('is-visible');
+    window.setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 350);
+  }
   function render(data) {
     if (!data || data.format !== 'groups-repechage-playin' || Number(data.version) !== 1) {
       setState('未公開', 'is-error');
@@ -241,6 +318,7 @@
     var completed = matches.filter(function (match) { return match.status === 'complete'; }).length;
     var active = matches.some(function (match) { return match.status === 'shootout' || match.status === 'sudden-death'; });
     var championId = data.championId || (data.finalTournament || {}).championId;
+    if (championId) showChampionCelebration(data, championId);
     if (championId) setState('終了', 'is-live');
     else if (active) setState('試合中', 'is-live');
     else if (completed) setState('進行中', 'is-live');
