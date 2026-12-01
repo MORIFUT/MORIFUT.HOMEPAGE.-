@@ -47,8 +47,11 @@
     for (var i = 0; i < count; i++) {
       var mark = shots[i];
       var enabled = i < shots.length || (!match.winnerId && i === shots.length && (i < 5 || (shots.length >= 5 && opponent.length >= i)));
-      var cls = 'kick-button' + (mark === 'O' ? ' is-goal' : mark === 'X' ? ' is-miss' : '');
-      out += '<button type="button" class="' + cls + '" aria-label="' + safeText(teamName) + ' ' + (i + 1) + '本目" title="' + (i + 1) + '本目"' + (!enabled || busyMatch[match.id] ? ' disabled' : '') + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\',\'' + (mark || '') + '\')">' + (mark || '·') + '</button>';
+      var isNext = enabled && i === shots.length && !mark && !match.winnerId;
+      var cls = 'kick-button' + (isNext ? ' is-next' : '') + (mark === 'O' ? ' is-goal' : mark === 'X' ? ' is-miss' : '');
+      var buttonLabel = safeText(teamName) + ' ' + (i + 1) + '本目' + (isNext ? '、次に入力' : '');
+      var buttonTitle = (i + 1) + '本目' + (isNext ? '：次に入力できます' : enabled ? '：タップで結果を修正' : '：前のキックを入力すると有効になります');
+      out += '<button type="button" class="' + cls + '" aria-label="' + buttonLabel + '" title="' + buttonTitle + '"' + (!enabled || busyMatch[match.id] ? ' disabled' : '') + ' onclick="scoreKick(\'' + safeText(match.id) + '\',\'' + side + '\',' + i + ',\'' + (mark === 'O' ? 'X' : 'O') + '\',\'' + (mark || '') + '\')">' + (mark || '·') + '</button>';
     }
     return '<div class="score-team' + (match.winnerId === teamId ? ' is-winner' : '') + '"><div class="team-name"><b>' + safeText(teamName || '未決定') + '</b><small>' + score(shots) + '点' + (match.winnerId === teamId ? ' ・勝者' : '') + '</small></div><div class="kick-list">' + out + '</div></div>';
   }
