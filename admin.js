@@ -431,6 +431,44 @@ async function adminSetPersonFee(pub,sec,index,current){
   try{await db.ref('bookings/'+pub+'/'+sec).update({people:people,sub:sub,disc:disc,total:total});toast('個人参加費を更新しました');renderAdmBk();}
   catch(e){console.error(e);alert('参加費を保存できませんでした。通信状態をご確認ください。');}
 }
+async function adminAddPerson(pub,sec){
+  const initial=bookings[pub]&&bookings[pub][sec];if(!initial)return;
+  if(isWaitlistBookingAdmin(initial)){toast('キャンセル待ち予約には参加者を追加できません',true);return;}
+  if(initial.checkedIn){toast('受付済み予約には追加できません。受付記録との不整合を防ぐための制限です',true);return;}
+  const nameRaw=prompt('追加する参加者のお名前（フルネーム）');if(nameRaw===null)return;
+  const name=nameRaw.trim();if(!name||name.length>40){alert('お名前を1〜40文字で入力してください');return;}
+  const genderRaw=prompt('性別を入力してください（男性／女性）','男性');if(genderRaw===null)return;
+  const gender=genderRaw.trim();if(['男性','女性'].indexOf(gender)<0){alert('性別は「男性」または「女性」で入力してください');return;}
+  const statusRaw=prompt('区分を入力してください（社会人／学生）','社会人');if(statusRaw===null)return;
+  const status=statusRaw.trim();if(['社会人','学生'].indexOf(status)<0){alert('区分は「社会人」または「学生」で入力してください');return;}
+  const areaRaw=prompt('居住地を入力してください（盛岡市内／盛岡市外）','盛岡市内');if(areaRaw===null)return;
+  const area=areaRaw.trim();if(['盛岡市内','盛岡市外'].indexOf(area)<0){alert('居住地は「盛岡市内」または「盛岡市外」で入力してください');return;}
+  const rankRaw=prompt('ランクを1〜5で入力してください（1：エントリー〜5：エリート）','3');if(rankRaw===null)return;
+  const rank=Number(rankRaw);if(!Number.isInteger(rank)||rank<1||rank>5){alert('ランクは1〜5の整数で入力してください');return;}
+  if(!confirm('参加者「'+name+'」を予約番号 MF-'+pub+'-'+sec+' に追加しますか？\n参加費は通常の料金設定から計算します。'))return;
+  try{
+    const bookingRef=db.ref('bookings/'+pub+'/'+sec),snap=await bookingRef.once('value'),latest=snap.val();
+    if(!latest||isWaitlistBookingAdmin(latest))throw new Error('予約内容が変更されたか、予約が見つかりません');
+    if(latest.checkedIn)throw new Error('この予約は受付済みです。受付済み予約には追加できません');
+    const raw=latest.people||{},people=(Array.isArray(raw)?raw.filter(Boolean):Object.keys(raw).sort(function(a,b){return Number(a)-Number(b);}).map(function(k){return raw[k];}).filter(Boolean)).map(function(p){return Object.assign({},p);});
+    if(people.length!==objToList(initial.people).length)throw new Error('予約内容が更新されています。画面を更新して再度お試しください');
+    const ev=events[latest.evId]||{},cup=isCupEvent(ev),individualOnly=cup&&!!ev.cupIndividualOnly,entry=latest.cupEntryType||'';
+    const seatSnap=await db.ref('seats/'+latest.evId).once('value'),seatMap=seatSnap.val()||{},currentSeat=Number(seatMap[pub])||Number(latest.cnt)||people.length;
+    if(cup&&!individualOnly){
+      const maxPlayers=Math.max(1,Number(ev.cupMaxPlayers)||10);
+      if(people.length+1>maxPlayers)throw new Error('参加者の最多人数（'+maxPlayers+'名）を超えるため追加できません');
+    }else{
+      const cap=getCap(ev),seatState={};seatState[latest.evId]=seatMap;const used=seatCount(seatState,ev);
+      if(used+1>cap)throw new Error('開催定員に空きがありません（'+used+' / '+cap+'名）');
+    }
+    const pr=evPricing(ev,settings),newPerson={name:name,gender:gender,status:status,area:area,rank:rank,fee:feeFor(pr,status)};
+    people.push(newPerson);
+    const sub=people.reduce(function(sum,p){return sum+(Number(p.fee)||0);},0),disc=pr.discOn&&people.length>=pr.discMin?Math.min(pr.discAmt,sub):0,total=Math.max(0,sub-disc);
+    const updates={};updates['bookings/'+pub+'/'+sec+'/people']=people;updates['bookings/'+pub+'/'+sec+'/cnt']=people.length;updates['bookings/'+pub+'/'+sec+'/sub']=sub;updates['bookings/'+pub+'/'+sec+'/disc']=disc;updates['bookings/'+pub+'/'+sec+'/total']=total;
+    updates['seats/'+latest.evId+'/'+pub]=currentSeat+1;
+    await db.ref().update(updates);toast('参加者を1人追加しました（参加費 '+yen(newPerson.fee)+'、予約合計 '+yen(total)+'）');
+  }catch(e){console.error(e);toast('参加者を追加できませんでした：'+(e.message||'通信状態をご確認ください'),true);}
+}
 function contactHTML(b){
   const l=[];
   if(b.email)l.push('<div class="contact-line"><b>メール</b><a href="mailto:'+esc(b.email)+'" style="color:var(--mid);">'+esc(b.email)+'</a></div>');
@@ -527,7 +565,7 @@ function renderAdmBk(){
         const checked=!!b.checkedIn;
         const checkLabel=checked?'☑ 受付済み':'☐ 未受付';
         const checkStyle=checked?'background:#d1fae5;color:#047857;border-color:#86efac;':'background:#f1f5f9;color:#64748b;border-color:#cbd5e1;';
-        return '<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;"><div style="flex:1;min-width:160px;"><div style="display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy);font-size:14px;margin-bottom:5px;"><span aria-label="'+(checked?'受付済み':'未受付')+'" style="display:inline-block;border:1px solid;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800;white-space:nowrap;'+checkStyle+'">'+checkLabel+'</span><span>'+esc(p.name)+'</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;">'+personTags(p)+'</div></div><div style="font-size:14px;font-weight:900;color:var(--mid);">'+yen(p.fee)+'</div><button class="btn-mini" onclick="adminSetPersonFee(\''+esc(b.pub)+'\',\''+esc(b.sec)+'\','+i+','+(Number(p.fee)||0)+')">参加費変更</button><button class="btn-mini" style="background:#fff5f5;color:#dc2626;border:1px solid #fecaca;" onclick="adminCancelPerson(\''+esc(b.pub)+'\',\''+esc(b.sec)+'\','+i+')">この人をキャンセル</button></div>';
+        return '<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;"><div style="flex:1;min-width:160px;"><div style="display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy);font-size:14px;margin-bottom:5px;"><span aria-label="'+(checked?'受付済み':'未受付')+'" style="display:inline-block;border:1px solid;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800;white-space:nowrap;'+checkStyle+'">'+checkLabel+'</span><span>'+esc(p.name)+'</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;">'+personTags(p)+'</div></div><div style="font-size:14px;font-weight:900;color:var(--mid);">'+yen(p.fee)+'</div><button class="btn-mini" onclick="adminSetPersonFee(\''+esc(b.pub)+'\',\''+esc(b.sec)+'\','+i+','+(Number(p.fee)||0)+')">参加費変更</button>'+(i===0&&!checked?'<button class="btn-mini" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" onclick="adminAddPerson(\''+esc(b.pub)+'\',\''+esc(b.sec)+'\')">＋ 参加者を1人追加</button>':'')+'<button class="btn-mini" style="background:#fff5f5;color:#dc2626;border:1px solid #fecaca;" onclick="adminCancelPerson(\''+esc(b.pub)+'\',\''+esc(b.sec)+'\','+i+')">この人をキャンセル</button></div>';
       }).join('');
       return '<div style="background:'+(isNew?'#f0fdf4':'var(--bg)')+';border:1px solid '+(isNew?'#86efac':'var(--border)')+';border-radius:10px;padding:14px;margin-bottom:12px;">'+
         '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+
