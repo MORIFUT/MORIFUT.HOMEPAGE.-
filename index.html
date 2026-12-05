@@ -338,6 +338,15 @@
       <p>参加したい日程を選んで予約してください</p>
     </div>
     <div class="sub-body">
+      <div style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px 16px;margin-bottom:14px;background:#f4f8fd;border:1px solid var(--border);border-radius:12px;">
+        <div style="flex:1;min-width:190px;">
+          <label for="booking-date-search" style="display:block;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px;">参加したい開催日から探す</label>
+          <input id="booking-date-search" type="date" class="fi" style="margin:0;background:#fff;" onchange="applyEventDateFilter()">
+        </div>
+        <button class="btn-p" style="width:auto;padding:11px 18px;" onclick="applyEventDateFilter()">この日程を検索</button>
+        <button class="btn-s" style="width:auto;padding:10px 16px;margin:0;" onclick="clearEventDateFilter()">日付を解除</button>
+        <div id="booking-date-result" style="width:100%;font-size:12px;color:var(--text2);">日付を選ぶと、その日に開催されるイベントを表示します。</div>
+      </div>
       <div class="view-tg"><button id="vt-list" class="on" onclick="setView('list')">リスト</button><button id="vt-cal" onclick="setView('cal')">カレンダー</button></div>
       <div class="ev-grid" id="ev-list-grid"></div>
       <div id="ev-cal" style="display:none;"></div>
@@ -520,7 +529,7 @@
 
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 <!-- Script versions are updated to refresh browser caches after site changes. -->
 </body>
 </html>

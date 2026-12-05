@@ -149,12 +149,38 @@ function renderHomeCalendar(){
 function renderEvList(){
   const g=document.getElementById('ev-list-grid');if(!g)return;
   if(calMode){renderCalendar();return;}
-  const l=visibleEvents();
-  g.innerHTML=l.length?l.map(evCardHTML).join(''):emptyHTML();
+  const l=visibleEvents().filter(function(ev){return !bookingDateFilter||ev.date===bookingDateFilter;});
+  if(l.length)g.innerHTML=l.map(evCardHTML).join('');
+  else if(bookingDateFilter)g.innerHTML='<div class="ev-empty">'+fmtDateLong(bookingDateFilter)+'の開催は見つかりませんでした。<br>別の日付を選ぶか、「日付を解除」を押してください。</div>';
+  else g.innerHTML=emptyHTML();
+  updateBookingDateResult(l.length);
 }
 
 // ===== カレンダー =====
 var calMode=false,calYM=null,calSel=null;
+var bookingDateFilter='';
+function updateBookingDateResult(count){
+  const el=document.getElementById('booking-date-result'),input=document.getElementById('booking-date-search');
+  if(input&&bookingDateFilter&&input.value!==bookingDateFilter)input.value=bookingDateFilter;
+  if(!el)return;
+  el.textContent=bookingDateFilter?fmtDateLong(bookingDateFilter)+'の開催：'+count+'件表示中':'日付を選ぶと、その日に開催されるイベントを表示します。';
+}
+function applyEventDateFilter(){
+  const input=document.getElementById('booking-date-search'),date=input?input.value:'';
+  if(!date){clearEventDateFilter();return;}
+  if(date<todayStr()){alert('過去の日付は検索できません。未来の日付を選択してください。');return;}
+  bookingDateFilter=date;calYM=date.slice(0,7);calSel=date;
+  const box=document.getElementById('booking-list-pg');
+  if(box&&box.classList.contains('on')){
+    if(calMode)renderEvList();
+    else renderEvList();
+  }else{setView('list');navToPage('booking-list-pg');renderEvList();}
+}
+function clearEventDateFilter(){
+  bookingDateFilter='';calSel=null;
+  const input=document.getElementById('booking-date-search');if(input)input.value='';
+  renderEvList();
+}
 function setView(mode){
   calMode=mode==='cal';
   document.getElementById('vt-list').classList.toggle('on',!calMode);
@@ -165,14 +191,15 @@ function setView(mode){
   renderEvList();
 }
 function ymAdd(ym,n){const y=+ym.slice(0,4),m=+ym.slice(5,7)-1+n;const d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
-function calMove(n,targetId){calYM=ymAdd(calYM,n);calSel=null;renderCalendar(targetId);}
-function calPick(ds,targetId){calSel=calSel===ds?null:ds;renderCalendar(targetId);if(calSel){const box=document.getElementById(targetId==='home-ev-cal'?'home-ev-cal':'ev-cal'),el=box&&box.querySelector('#cal-day');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function calMove(n,targetId){calYM=ymAdd(calYM,n);calSel=null;if(targetId!=='home-ev-cal'){bookingDateFilter='';const input=document.getElementById('booking-date-search');if(input)input.value='';}renderCalendar(targetId);}
+function calPick(ds,targetId){calSel=calSel===ds?null:ds;if(targetId!=='home-ev-cal'){bookingDateFilter=calSel||'';const input=document.getElementById('booking-date-search');if(input)input.value=bookingDateFilter;}renderCalendar(targetId);if(calSel){const box=document.getElementById(targetId==='home-ev-cal'?'home-ev-cal':'ev-cal'),el=box&&box.querySelector('#cal-day');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});}}
 function renderCalendar(targetId){
   const target=targetId==='home-ev-cal'?'home-ev-cal':'ev-cal';
   const box=document.getElementById(target);if(!box)return;
   if(!calYM)calYM=todayStr().slice(0,7);
   const t=todayStr(),y=+calYM.slice(0,4),m=+calYM.slice(5,7)-1;
   const byDay={};visibleEvents().forEach(function(e){(byDay[e.date]=byDay[e.date]||[]).push(e);});
+  if(target==='ev-cal')updateBookingDateResult(bookingDateFilter?(byDay[bookingDateFilter]||[]).length:0);
   const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
   const last=new Date(y,m+1,0),weeks=Math.ceil((first.getDay()+last.getDate())/7);
   const wd=['日','月','火','水','木','金','土'];
