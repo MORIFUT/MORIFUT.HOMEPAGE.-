@@ -91,7 +91,7 @@ function updateWaitlistFormHint(){
   if(required)required.style.display=waiting?'inline':'none';
 }
 function cupTeamLimits(ev){const min=Math.max(1,Number(ev&&ev.cupMinPlayers)||1),max=Math.max(min,Number(ev&&ev.cupMaxPlayers)||10);return{min:min,max:max};}
-function cupTeamCountLabel(ev){if(!isCupEvent(ev))return '';if(isCupIndividualOnly(ev)){const count=seatCount(seats,ev),cap=getCap(ev);return '<div class="cup-team-count"><span>個人参加者</span><b>'+count+' / '+cap+'名</b><small>個人参加のみ・1〜10名で通常予約できます。</small></div>';}const n=cupTeamCount(ev),max=Number(ev.cupMaxTeams)||0,limits=cupTeamLimits(ev),individualMin=cupIndividualTeamMin(ev);return '<div class="cup-team-count"><span>参加チーム</span><b>'+n+(max?' / '+max:'')+'チーム</b><small>募集条件：1チーム '+limits.min+'〜'+limits.max+'名。チーム予約は1予約＝1チーム、個人参加は'+individualMin+'名以上で1チームとして表示</small></div>';}
+function cupTeamCountLabel(ev){if(!isCupEvent(ev))return '';if(isCupIndividualOnly(ev)){const count=seatCount(seats,ev),cap=getCap(ev);return '<div class="cup-team-count"><span>予約済み人数</span><b>'+count+' / '+cap+'名</b><small>個人参加のみ・1〜10名で通常予約できます。</small></div>';}const n=cupTeamCount(ev),max=Number(ev.cupMaxTeams)||0,limits=cupTeamLimits(ev),individualMin=cupIndividualTeamMin(ev);return '<div class="cup-team-count"><span>参加チーム</span><b>'+n+(max?' / '+max:'')+'チーム</b><small>募集条件：1チーム '+limits.min+'〜'+limits.max+'名。チーム予約は1予約＝1チーム、個人参加は'+individualMin+'名以上で1チームとして表示</small></div>';}
 function evState(ev){
   const p=seatCount(seats,ev);
   if(isCupEvent(ev)&&!isCupIndividualOnly(ev))return{cap:0,p:p,rem:0,ratio:0,full:false,closed:!!ev.closed};
@@ -121,7 +121,7 @@ function evCardHTML(ev){
       '</div>'+
       (cup&&ev.cupPhoto?'<img class="cup-card-photo" src="'+esc(ev.cupPhoto)+'" alt="大会画像" loading="lazy">':(!cup&&ev.venuePhoto&&String(ev.venuePhoto).indexOf('data:image/')===0?'<img class="event-card-photo" src="'+esc(ev.venuePhoto)+'" alt="'+esc(ev.venue)+'の会場写真" loading="lazy">':''))+
       priceChips(ev)+cupTeamCountLabel(ev)+
-      (cup?'':'<div class="cap-area"><div class="cap-top"><span>参加者数</span><strong>'+s.p+' / '+s.cap+'名</strong></div>'+
+      (cup&&!individualOnly?'<div class="cap-area"><div class="cap-top"><span>予約済み人数</span><strong>'+s.p+'名</strong></div></div>':cup?'':'<div class="cap-area"><div class="cap-top"><span>予約済み人数</span><strong>'+s.p+' / '+s.cap+'名</strong></div>'+
       '<div class="cap-track"><div class="cap-fill '+fc+'" style="width:'+Math.min(s.ratio*100,100)+'%"></div></div></div>')+
       '<div class="fi-hint" style="margin-top:8px;">キャンセル待ち '+eventWaitlistCount(ev)+'件</div>'+
     '</div>'+
@@ -245,6 +245,7 @@ function openDetail(id){
       '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'<br><a class="dt-map" href="'+esc(map)+'" target="_blank" rel="noopener">地図を開く</a></span></div>'+
       '<div class="cf-row"><span class="cf-k">種目</span><span class="cf-v">'+tLabel(ev.type)+'</span></div>'+
       '<div class="cf-row"><span class="cf-k">'+(cup?'募集条件':'参加状況')+'</span><span class="cf-v">'+(cup?'1チーム '+limits.min+'〜'+limits.max+'名'+(Number(ev.cupMaxTeams)?' ／ 募集上限 '+Number(ev.cupMaxTeams)+'チーム':''):'<span'+(!s.closed&&!s.full&&s.rem<=3?' style="color:#dc2626;font-weight:800;"':'')+'>'+s.p+' / '+s.cap+'名'+(s.closed?'（受付終了）':s.full?'（満員・キャンセル待ち受付中）':'（残り'+s.rem+'枠）')+'</span>')+'</span></div>'+
+      (cup&&!isCupIndividualOnly(ev)?'<div class="cf-row"><span class="cf-k">予約済み人数</span><span class="cf-v">'+s.p+'名</span></div>':'')+
       '<div class="cf-row"><span class="cf-k">キャンセル待ち</span><span class="cf-v">'+eventWaitlistCount(ev)+'件</span></div>'+
     '</div>'+
     (isCupEvent(ev)?(ev.cupPhoto?'<div class="dt-card cup-detail-card"><img class="cup-detail-photo" src="'+esc(ev.cupPhoto)+'" alt="大会画像" loading="lazy"><div class="dt-ttl">大会情報</div><div class="dt-text">'+richText(ev.cupDetail||'')+'</div>'+cupTeamCountLabel(ev)+'</div>':'<div class="dt-card cup-detail-card"><div class="dt-ttl">大会情報</div><div class="dt-text">'+richText(ev.cupDetail||'大会の詳細は順次お知らせします。')+'</div>'+cupTeamCountLabel(ev)+'</div>'):'')+
