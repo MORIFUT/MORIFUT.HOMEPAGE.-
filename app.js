@@ -290,13 +290,18 @@ function openBkForm(id){
   navToPage('bk-form-pg');
   goStep1();
 }
+function updateCupTeamCountLive(){
+  const note=document.getElementById('cup-team-count-live');if(!note)return;
+  note.textContent='このチームの参加人数：'+pCnt+'名';
+  note.style.display=isCupEvent(findEv(curEvId))&&cupEntryType==='team'?'block':'none';
+}
 function chgCnt(d){
   const ev=findEv(curEvId),cup=isCupEvent(ev),limits=cup?cupTeamLimits(ev):null;
   if(cup&&cupEntryType!=='team'&&!isCupIndividualOnly(ev))return;
   const min=cup&&!isCupIndividualOnly(ev)?Math.max(2,limits.min):1,max=cup&&!isCupIndividualOnly(ev)?limits.max:10;
   pCnt=Math.max(min,Math.min(max,pCnt+d));
   document.getElementById('cnt-v').textContent=pCnt;
-  renderPRows();updPP();renderSameDayBookingChoices();
+  renderPRows();updPP();updateCupTeamCountLive();renderSameDayBookingChoices();
 }
 function setCupEntryType(type){
   const ev=findEv(curEvId),choice=document.getElementById('cup-entry-choice');
@@ -326,7 +331,7 @@ function setCupEntryType(type){
     pCnt=Math.max(teamMin,Math.min(limits.max,pCnt));hint.textContent='チーム参加は1予約で1チームです。'+limits.min+'〜'+limits.max+'名でお申し込みください。';
   }
   document.getElementById('cnt-v').textContent=pCnt;
-  renderPRows();updPP();updateWaitlistFormHint();renderSameDayBookingChoices();
+  renderPRows();updPP();updateWaitlistFormHint();updateCupTeamCountLive();renderSameDayBookingChoices();
 }
 function renderPRows(){
   let h='';
@@ -439,8 +444,8 @@ function goStep2(){
     '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div>'+
     '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'</span></div>'+
     (isCupEvent(ev)?'<div class="cf-row"><span class="cf-k">参加方法</span><span class="cf-v">'+(isCupIndividualOnly(ev)?'個人参加（通常予約）':cupEntryType==='team'?(cupWaitlistMode?'チーム参加（キャンセル待ち）':'チーム参加（1チーム）'):'個人参加（個人参加チームに合流）')+'</span></div>':'')+
-    (cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名</span><span class="cf-v">'+esc(cupTeamName)+'</span></div>':'')+
-    '<div class="cf-row"><span class="cf-k">参加人数</span><span class="cf-v">'+pCnt+'名</span></div>';
+    (cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(cupTeamName)+'（'+pCnt+'名）</span></div>':'')+
+    '<div class="cf-row"><span class="cf-k">'+(cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+pCnt+'名</span></div>';
   }
   for(let i=0;i<pCnt;i++){
     const d=pData[i],ri=rankOf(d.rank);
@@ -599,7 +604,7 @@ function showMultiSuccess(reservations){
   document.getElementById('suc-resv-no').textContent='下の開催ごとのカードをご確認ください';document.getElementById('suc-qr-wrap').style.display='none';
   document.querySelector('#step3 .suc-note').style.display='block';const check=document.getElementById('suc-check-btn');check.style.display='block';check.textContent='予約確認・取消ページへ';check.onclick=function(){navToPage('check-pg');};
   let html='';reservations.forEach(function(item,i){const ev=item.ev,rec=item.rec,no=item.code,qrId='multi-booking-qr-'+i;
-    html+='<div style="border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin:12px 0;text-align:center;box-shadow:0 3px 12px rgba(11,36,66,.06);"><div style="font-weight:900;font-size:16px;color:var(--navy);">'+esc(ev.name)+'</div><div style="font-size:12px;color:var(--text2);margin:4px 0 10px;">'+fmtDate(ev.date)+' '+esc(ev.time)+'<br>'+esc(ev.venue)+'</div><div id="'+qrId+'" style="display:flex;justify-content:center;min-height:170px;align-items:center;"></div><div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy);margin:7px 0;">'+esc(no)+'</div><div style="font-size:12px;color:var(--text2);">参加 '+rec.cnt+'名　／　'+yen(rec.total)+'</div><button class="btn-s" style="margin-top:10px;" onclick="goCheckWith(\''+esc(no)+'\')">この開催の予約を確認・取消</button></div>';
+    html+='<div style="border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin:12px 0;text-align:center;box-shadow:0 3px 12px rgba(11,36,66,.06);"><div style="font-weight:900;font-size:16px;color:var(--navy);">'+esc(ev.name)+'</div><div style="font-size:12px;color:var(--text2);margin:4px 0 10px;">'+fmtDate(ev.date)+' '+esc(ev.time)+'<br>'+esc(ev.venue)+'</div><div id="'+qrId+'" style="display:flex;justify-content:center;min-height:170px;align-items:center;"></div><div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy);margin:7px 0;">'+esc(no)+'</div>'+(rec.cupTeamName?'<div style="font-size:13px;font-weight:800;color:var(--navy);">チーム名・人数：'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</div>':'')+'<div style="font-size:12px;color:var(--text2);margin-top:4px;">参加 '+rec.cnt+'名　／　'+yen(rec.total)+'</div><button class="btn-s" style="margin-top:10px;" onclick="goCheckWith(\''+esc(no)+'\')">この開催の予約を確認・取消</button></div>';
   });
   document.getElementById('suc-det').innerHTML=html;
   reservations.forEach(function(item,i){const node=document.getElementById('multi-booking-qr-'+i);if(node&&window.QRCode)new QRCode(node,{text:item.code,width:180,height:180,colorDark:'#0b2442',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else if(node)node.textContent='QRコードを表示できません。予約番号をご提示ください。';});
@@ -620,7 +625,8 @@ function showSuccess(ev,rec){
     '<div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(ev.name)+'</span></div>'+
     '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div>'+
     '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'</span></div>'+
-    '<div class="cf-row"><span class="cf-k">参加人数</span><span class="cf-v">'+rec.cnt+'名</span></div>'+
+    (rec.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</span></div>':'')+
+    '<div class="cf-row"><span class="cf-k">'+(rec.cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+rec.cnt+'名</span></div>'+
     '<div class="cf-row"><span class="cf-k">合計金額</span><span class="cf-v" style="color:var(--mid);font-size:18px;font-weight:900;">'+yen(rec.total)+'</span></div>'+
     (rec.note?'<div class="cf-row"><span class="cf-k">備考</span><span class="cf-v" style="font-weight:500;white-space:pre-wrap;">'+esc(rec.note)+'</span></div>':'')+
     '<div style="margin-top:14px;"><div style="font-size:11px;font-weight:800;letter-spacing:2px;color:var(--mid);margin-bottom:8px;text-transform:uppercase;">参加者</div>'+ppl+'</div>';
@@ -633,7 +639,7 @@ function showCupWaitlistSuccess(ev,rec,email){
   document.getElementById('suc-resv-no').textContent=lastResvNo;document.getElementById('suc-qr-wrap').style.display='none';
   document.querySelector('#step3 .suc-note').style.display='none';document.getElementById('suc-check-btn').style.display='block';document.getElementById('suc-check-btn').textContent='キャンセル待ち確認・取消';document.getElementById('suc-check-btn').onclick=function(){goCheckWith(lastResvNo);};
   const people=rec.people.map(function(p){return '<div class="cc-person"><div class="cc-person-name">'+esc(p.name)+'</div></div>';}).join('');
-  document.getElementById('suc-det').innerHTML='<div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(ev.name)+'</span></div><div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div><div class="cf-row"><span class="cf-k">参加方法</span><span class="cf-v">'+(rec.cupWaitlist?'チーム参加・キャンセル待ち':'キャンセル待ち')+'</span></div>'+(rec.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名</span><span class="cf-v">'+esc(rec.cupTeamName)+'</span></div>':'')+'<div class="cf-row"><span class="cf-k">人数</span><span class="cf-v">'+rec.cnt+'名</span></div>'+(email?'<div class="cf-row"><span class="cf-k">メール</span><span class="cf-v">'+esc(email)+'</span></div>':'')+(rec.igId?'<div class="cf-row"><span class="cf-k">Instagram</span><span class="cf-v">@'+esc(rec.igId)+'</span></div>':'')+'<div style="margin-top:14px;">'+people+'</div>';
+  document.getElementById('suc-det').innerHTML='<div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(ev.name)+'</span></div><div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div><div class="cf-row"><span class="cf-k">参加方法</span><span class="cf-v">'+(rec.cupWaitlist?'チーム参加・キャンセル待ち':'キャンセル待ち')+'</span></div>'+(rec.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</span></div>':'')+'<div class="cf-row"><span class="cf-k">人数</span><span class="cf-v">'+rec.cnt+'名</span></div>'+(email?'<div class="cf-row"><span class="cf-k">メール</span><span class="cf-v">'+esc(email)+'</span></div>':'')+(rec.igId?'<div class="cf-row"><span class="cf-k">Instagram</span><span class="cf-v">@'+esc(rec.igId)+'</span></div>':'')+'<div style="margin-top:14px;">'+people+'</div>';
   showStep(3);window.scrollTo({top:0,behavior:'instant'});
 }
 function showScreenshotInstructions(){
@@ -715,7 +721,7 @@ async function doCheck(){
   checked={id:id,b:b};
   if(isWaitlistBooking(b)){
     const waitPeople=objToList(b.people).map(function(p){return '<div class="cc-person"><div class="cc-person-name">'+esc(p.name)+'</div></div>';}).join('');
-    res.innerHTML='<div class="check-result"><div class="check-card"><div class="check-card-top"><div class="cc-event">キャンセル待ち受付中</div><div class="cc-date">受付番号 '+esc(id.no)+'</div></div><div class="check-card-body"><div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(b.evName)+'</span></div><div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(b.evDate)+' '+esc(b.evTime)+'</span></div>'+(b.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名</span><span class="cf-v">'+esc(b.cupTeamName)+'</span></div>':'')+'<div class="cf-row"><span class="cf-k">人数</span><span class="cf-v">'+b.cnt+'名</span></div><p class="fi-hint">まだ参加は確定していません。空きが出た場合は運営からご連絡します。</p><div style="margin-top:14px;">'+waitPeople+'</div>'+(Date.now()<b.cancelBefore?'<button class="btn-cancel" onclick="cancelReservation()">キャンセル待ちを取り消す</button>':'<div class="cancel-warn">開催当日以降はここから取り消しできません。変更は運営までご連絡ください。</div>')+'</div></div></div>';
+    res.innerHTML='<div class="check-result"><div class="check-card"><div class="check-card-top"><div class="cc-event">キャンセル待ち受付中</div><div class="cc-date">受付番号 '+esc(id.no)+'</div></div><div class="check-card-body"><div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(b.evName)+'</span></div><div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(b.evDate)+' '+esc(b.evTime)+'</span></div>'+(b.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(b.cupTeamName)+'（'+b.cnt+'名）</span></div>':'')+'<div class="cf-row"><span class="cf-k">人数</span><span class="cf-v">'+b.cnt+'名</span></div><p class="fi-hint">まだ参加は確定していません。空きが出た場合は運営からご連絡します。</p><div style="margin-top:14px;">'+waitPeople+'</div>'+(Date.now()<b.cancelBefore?'<button class="btn-cancel" onclick="cancelReservation()">キャンセル待ちを取り消す</button>':'<div class="cancel-warn">開催当日以降はここから取り消しできません。変更は運営までご連絡ください。</div>')+'</div></div></div>';
     return;
   }
   const cancelable=Date.now()<b.cancelBefore;
@@ -730,7 +736,8 @@ async function doCheck(){
     '<div class="check-card-body">'+
       '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(b.evDate)+' '+esc(b.evTime)+'</span></div>'+
       '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(b.venue||'')+'</span></div>'+
-      '<div class="cf-row"><span class="cf-k">参加人数</span><span class="cf-v">'+b.cnt+'名</span></div>'+
+      (b.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(b.cupTeamName)+'（'+b.cnt+'名）</span></div>':'')+
+      '<div class="cf-row"><span class="cf-k">'+(b.cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+b.cnt+'名</span></div>'+
       '<div class="cf-row"><span class="cf-k">合計金額</span><span class="cf-v" style="color:var(--mid);font-size:16px;font-weight:900;">'+yen(b.total)+'</span></div>'+
       (b.note?'<div class="cf-row"><span class="cf-k">備考</span><span class="cf-v" style="font-weight:500;white-space:pre-wrap;">'+esc(b.note)+'</span></div>':'')+
       '<div style="margin-top:14px;"><div style="font-size:11px;font-weight:800;letter-spacing:2px;color:var(--mid);margin-bottom:8px;text-transform:uppercase;">参加者</div>'+people+'</div>'+
