@@ -571,20 +571,20 @@ async function doSubmitMultiple(){
     });
     let reservations=null,lastError=null;
     for(let attempt=0;attempt<3&&!reservations;attempt++){
-      const updates={},refs=[],ids={},codes=[];
+      const updates={},ids={},codes=[];
       try{
         for(let i=0;i<items.length;i++){
-          let pub,sec,key;do{pub=rid(6);sec=rid(8);key=pub;}while(ids[key]);ids[key]=true;
+          let pub,sec;do{pub=rid(6);sec=rid(8);}while(ids[pub]);ids[pub]=true;
           const item=items[i],code='MF-'+pub+'-'+sec;codes.push({pub:pub,sec:sec,code:code,ev:item.ev,rec:item.rec});
-          updates['bookings/'+key]=item.rec;updates['seats/'+item.ev.id+'/'+pub]=pCnt;
-          if(ct.email){const ref=db.ref('privateContacts/'+key);await ref.set({evId:item.ev.id,email:ct.email.slice(0,254)});refs.push(ref);}
+          updates['bookings/'+pub+'/'+sec]=item.rec;updates['seats/'+item.ev.id+'/'+pub]=pCnt;
+          if(ct.email)updates['privateContacts/'+pub+'/'+sec]={evId:item.ev.id,email:ct.email.slice(0,254)};
         }
         await db.ref().update(updates);reservations=codes;
       }catch(e){
         lastError=e;
         let allExist=codes.length===items.length;
         for(let j=0;j<codes.length;j++){try{if(!(await db.ref('bookings/'+codes[j].pub+'/'+codes[j].sec).once('value')).exists())allExist=false;}catch(ignore){allExist=false;}}
-        if(allExist)reservations=codes;else{await Promise.all(refs.map(function(ref){return ref.remove().catch(function(){});}));if(attempt===2)throw e;}
+        if(allExist)reservations=codes;else if(attempt===2)throw e;
       }
     }
     if(!reservations)throw lastError||new Error('保存できませんでした。');
