@@ -388,7 +388,6 @@
         <div class="fc" id="cup-team-name-wrap" style="display:none;">
           <div class="fc-ttl">チーム名</div>
           <div class="fg"><label class="fl" for="cup-team-name">チーム名（任意）</label><input class="fi" id="cup-team-name" autocomplete="organization" placeholder="例：MORIFUT FC" maxlength="40"></div>
-          <div id="cup-team-count-live" style="display:none;margin-top:8px;font-size:13px;font-weight:800;color:var(--navy);">このチームの参加人数：1名</div>
           <div class="fi-hint">入力したチーム名は運営管理画面と会場受付に表示されます。</div>
         </div>
         <div class="fc">
@@ -400,6 +399,7 @@
               <div class="sp-v" id="cnt-v">1</div>
               <button class="sp-b" onclick="chgCnt(1)">＋</button>
             </div>
+            <div id="booking-count-live" style="margin-top:8px;font-size:13px;font-weight:800;color:var(--navy);">現在の予約人数：1名</div>
             <div class="fi-hint" id="cup-count-hint" style="display:none;"></div>
           </div>
         </div>
@@ -530,7 +530,7 @@
 
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <!-- Script versions are updated to refresh browser caches after site changes. -->
 </body>
 </html>
