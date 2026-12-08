@@ -750,12 +750,12 @@ async function pkResyncPublic() {
     if (currentInputs) currentPublic = pkApplyPublicScoreInputs(currentPublic, currentInputs);
     if (savedBracket && Number(savedBracket.version) === 2) bracket = pkMergePublicSnapshot(savedBracket, currentPublic) || bracket;
     else bracket = pkBracketFromPublicSnapshot(currentPublic) || bracket;
-    var syncedNames = pkSyncTeamNamesFromBookings(bracket, evId), snapshot = pkPublicSnapshot(bracket), updates = {};
-    updates['publicTournaments/' + evId] = snapshot;
-    if (savedBracket && Number(savedBracket.version) === 2) updates['teams/' + evId + '/pkTournament'] = bracket;
-    await db.ref().update(updates);
+    var syncedNames = pkSyncTeamNamesFromBookings(bracket, evId), snapshot = pkPublicSnapshot(bracket);
+    // The public resync action may be used from the operator interface without
+    // admin privileges. Write only the public snapshot; a denied private teams
+    // write in a multi-location update would reject the entire operation.
+    await db.ref('publicTournaments/' + evId).set(snapshot);
     if (typeof publicTournamentsData !== 'undefined') publicTournamentsData[evId] = snapshot;
-    if (savedBracket && Number(savedBracket.version) === 2) teamsData[evId] = Object.assign({}, teamsData[evId] || {}, { pkTournament: bracket });
     renderPkTournament();
     toast('予約データを基準に ' + syncedNames + ' チーム名を全件同期し、最新の試合結果と一緒に公開しました');
   } catch (publicError) {
