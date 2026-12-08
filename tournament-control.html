@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="MORIFUT PK大会のチーム表示名・組分け・PK結果をリアルタイムで操作します。">
   <title>PK大会 操作サイト | MORIFUT</title>
-  <link rel="stylesheet" href="tournament-scoring.css?v=4">
+  <link rel="stylesheet" href="tournament-scoring.css?v=5">
   <link rel="stylesheet" href="tournament-control.css?v=1">
 </head>
 <body>
@@ -41,7 +41,7 @@
         <div id="team-editor" class="team-editor"></div>
       </section>
       <section class="control-card">
-        <div class="control-section-heading"><div><p class="eyebrow">02 / GROUP DRAW</p><h2>グループの組分け</h2></div><span>4グループ × 3チーム</span></div>
+        <div class="control-section-heading"><div><p class="eyebrow">02 / GROUP DRAW</p><h2>グループの組分け</h2></div><span>4グループ × 3 / 4チーム</span></div>
         <p class="control-explainer">各グループの枠からチームを選べます。別の枠にいるチームを選ぶと、2チームの枠が入れ替わります。</p>
         <div id="group-editor" class="group-editor"></div>
         <button id="save-groups" class="control-primary" type="button" onclick="controlSaveGroups()">この組分けを保存</button>
@@ -49,7 +49,7 @@
       </section>
       <section class="control-card score-entry-card">
         <div class="control-section-heading"><div><p class="eyebrow">03 / LIVE SCORE</p><h2>試合結果を入力</h2></div><span>入力内容は自動保存</span></div>
-        <p class="control-explainer">グループ戦と同じく、各チームの次のキック枠を直接タップしてください。1回タップで○成功を記録し、記録済みの枠をタップすると×失敗に切り替わります。敗者復活戦・準決勝・決勝も同じ操作で1本ずつ自動保存されます。</p>
+        <p class="control-explainer">グループ戦と同じく、各チームの次のキック枠を直接タップしてください。1回タップで○成功を記録し、記録済みの枠をタップすると×失敗に切り替わります。準々決勝・敗者復活戦・プレーイン・準決勝・決勝も同じ操作で自動保存されます。各カードにA面/B面、試合順、開始後の時間目安が表示されます。</p>
         <div id="score-message" class="score-message">試合データを読み込んでいます。</div>
         <div id="score-content"></div>
       </section>
@@ -59,8 +59,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="common.js?v=5"></script>
-  <script src="pk-tournament.js?v=12"></script>
-  <script src="tournament-control.js?v=2"></script>
-  <script src="tournament-scoring.js?v=10"></script>
+  <script src="pk-tournament.js?v=13"></script>
+  <script src="tournament-control.js?v=3"></script>
+  <script src="tournament-scoring.js?v=11"></script>
 </body>
 </html>

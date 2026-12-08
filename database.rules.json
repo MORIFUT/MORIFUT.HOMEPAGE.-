@@ -5,7 +5,9 @@
     "events": {
       ".read": true,
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
-      ".indexOn": ["date"]
+      ".indexOn": [
+        "date"
+      ]
     },
     "settings": {
       ".read": true,
@@ -110,7 +112,7 @@
       "$eventId": {
         ".read": true,
         ".write": "(auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true) || (data.exists() && newData.exists() && newData.child('version').val() == 1 && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId && newData.child('eventName').val() == data.child('eventName').val() && newData.child('eventDate').val() == data.child('eventDate').val() && newData.child('eventVenue').val() == data.child('eventVenue').val())",
-        ".validate": "newData.hasChildren(['version','format','eventId','eventName','eventDate','eventVenue','updatedAt','groupStageComplete','teams','groups','repechage','finalTournament']) && newData.child('version').val() == 1 && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId && newData.child('teams').hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11']) && newData.child('groups').hasChildren(['0','1','2','3'])",
+        ".validate": "newData.hasChildren(['version','format','eventId','eventName','eventDate','eventVenue','updatedAt','groupStageComplete','teams','groups','repechage','finalTournament']) && newData.child('version').val() == 1 && newData.child('format').val() == 'groups-repechage-playin' && newData.child('eventId').val() == $eventId && (!newData.child('teamCount').exists() || (newData.child('teamCount').isNumber() && (newData.child('teamCount').val() == 12 || newData.child('teamCount').val() == 16))) && ((newData.child('teamCount').val() == 16 && newData.child('teams').hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'])) || (newData.child('teamCount').val() != 16 && newData.child('teams').hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11']))) && newData.child('groups').hasChildren(['0','1','2','3'])",
         "version": {
           ".validate": "newData.isNumber() && newData.val() == 1"
         },
@@ -139,11 +141,11 @@
           ".validate": "newData.isBoolean()"
         },
         "teams": {
-          ".validate": "newData.hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11'])",
+          ".validate": "(newData.parent().child('teamCount').val() == 16 && newData.hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'])) || (newData.parent().child('teamCount').val() != 16 && newData.hasChildren(['0','1','2','3','4','5','6','7','8','9','10','11']))",
           "$teamIndex": {
-            ".validate": "$teamIndex.matches(/^(0|[1-9]|1[01])$/) && newData.hasChildren(['id','name','groupId'])",
+            ".validate": "(($teamIndex.matches(/^(0|[1-9]|1[0-5])$/) && newData.parent().parent().child('teamCount').val() == 16) || ($teamIndex.matches(/^(0|[1-9]|1[01])$/) && newData.parent().parent().child('teamCount').val() != 16)) && newData.hasChildren(['id','name','groupId'])",
             "id": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
@@ -167,17 +169,17 @@
               ".validate": "newData.isBoolean()"
             },
             "teams": {
-              ".validate": "newData.hasChildren(['0','1','2'])",
+              ".validate": "(newData.parent().parent().parent().child('teamCount').val() == 16 && newData.hasChildren(['0','1','2','3'])) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.hasChildren(['0','1','2']))",
               "$slot": {
-                ".validate": "$slot.matches(/^[0-2]$/) && newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                ".validate": "(($slot.matches(/^[0-3]$/) && newData.parent().parent().parent().parent().child('teamCount').val() == 16) || ($slot.matches(/^[0-2]$/) && newData.parent().parent().parent().parent().child('teamCount').val() != 16)) && newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
               }
             },
             "standings": {
-              ".validate": "newData.hasChildren(['0','1','2'])",
+              ".validate": "(newData.parent().parent().parent().child('teamCount').val() == 16 && newData.hasChildren(['0','1','2','3'])) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.hasChildren(['0','1','2']))",
               "$row": {
-                ".validate": "$row.matches(/^[0-2]$/) && newData.hasChildren(['teamId','played','wins','losses','points','goalsFor','goalsAgainst','goalDiff','rank'])",
+                ".validate": "(($row.matches(/^[0-3]$/) && newData.parent().parent().parent().parent().child('teamCount').val() == 16) || ($row.matches(/^[0-2]$/) && newData.parent().parent().parent().parent().child('teamCount').val() != 16)) && newData.hasChildren(['teamId','played','wins','losses','points','goalsFor','goalsAgainst','goalDiff','rank'])",
                 "teamId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "played": {
                   ".validate": "newData.isNumber()"
@@ -201,7 +203,7 @@
                   ".validate": "newData.isNumber()"
                 },
                 "rank": {
-                  ".validate": "newData.isNumber()"
+                  ".validate": "newData.isNumber() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val() >= 1 && newData.val() <= 4) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val() >= 1 && newData.val() <= 3))"
                 },
                 "$other": {
                   ".validate": false
@@ -209,20 +211,20 @@
               }
             },
             "matches": {
-              ".validate": "newData.hasChildren(['0','1','2'])",
+              ".validate": "(newData.parent().parent().parent().child('teamCount').val() == 16 && newData.hasChildren(['0','1','2','3','4','5'])) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.hasChildren(['0','1','2']))",
               "$matchIndex": {
-                ".validate": "$matchIndex.matches(/^[0-2]$/) && newData.hasChildren(['id','title','teamA','teamB','scoreA','scoreB','winner','status','updatedAt'])",
+                ".validate": "(($matchIndex.matches(/^[0-5]$/) && newData.parent().parent().parent().parent().child('teamCount').val() == 16) || ($matchIndex.matches(/^[0-2]$/) && newData.parent().parent().parent().parent().child('teamCount').val() != 16)) && newData.hasChildren(['id','title','teamA','teamB','scoreA','scoreB','winner','status','updatedAt'])",
                 "id": {
-                  ".validate": "newData.isString() && newData.val().matches(/^group-[A-D]-[1-3]$/)"
+                  ".validate": "newData.isString() && newData.val().matches(/^group-[A-D]-[1-6]$/) && (($matchIndex.matches(/^[0-5]$/) && newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16) || (newData.val().matches(/^group-[A-D]-[1-3]$/) && newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16))"
                 },
                 "title": {
                   ".validate": "newData.isString() && newData.val().length <= 60"
                 },
                 "teamAId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "teamBId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "teamA": {
                   ".validate": "newData.isString() && newData.val().length <= 40"
@@ -249,13 +251,13 @@
                   ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
                 },
                 "winnerId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "winner": {
                   ".validate": "newData.isString() && newData.val().length <= 40"
                 },
                 "status": {
-                  ".validate": "newData.isString() && newData.val().matches(/^(waiting|shootout|sudden-death|complete)$/)"
+                  ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
                 },
                 "updatedAt": {
                   ".validate": "newData.isNumber()"
@@ -285,10 +287,10 @@
                   ".validate": "newData.isString() && newData.val().length <= 60"
                 },
                 "teamAId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "teamBId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "teamA": {
                   ".validate": "newData.isString() && newData.val().length <= 40"
@@ -315,13 +317,13 @@
                   ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
                 },
                 "winnerId": {
-                  ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                  ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
                 },
                 "winner": {
                   ".validate": "newData.isString() && newData.val().length <= 40"
                 },
                 "status": {
-                  ".validate": "newData.isString() && newData.val().matches(/^(waiting|shootout|sudden-death|complete)$/)"
+                  ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
                 },
                 "updatedAt": {
                   ".validate": "newData.isNumber()"
@@ -333,14 +335,14 @@
             }
           },
           "championId": {
-            ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+            ".validate": "newData.isString() && ((newData.parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
           },
           "$other": {
             ".validate": false
           }
         },
         "finalTournament": {
-          ".validate": "newData.hasChildren(['playIn','semifinals','final'])",
+          ".validate": "newData.hasChildren(['playIn','semifinals','final']) && (newData.parent().child('teamCount').val() != 16 || newData.hasChild('quarterfinals'))",
           "playIn": {
             ".validate": "newData.hasChildren(['id','title','teamA','teamB','scoreA','scoreB','winner','status','updatedAt'])",
             "id": {
@@ -350,10 +352,10 @@
               ".validate": "newData.isString() && newData.val().length <= 60"
             },
             "teamAId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "teamBId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "teamA": {
               ".validate": "newData.isString() && newData.val().length <= 40"
@@ -380,13 +382,13 @@
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
             },
             "winnerId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "winner": {
               ".validate": "newData.isString() && newData.val().length <= 40"
             },
             "status": {
-              ".validate": "newData.isString() && newData.val().matches(/^(waiting|shootout|sudden-death|complete)$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
             },
             "updatedAt": {
               ".validate": "newData.isNumber()"
@@ -406,10 +408,10 @@
                 ".validate": "newData.isString() && newData.val().length <= 60"
               },
               "teamAId": {
-                ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
               },
               "teamBId": {
-                ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
               },
               "teamA": {
                 ".validate": "newData.isString() && newData.val().length <= 40"
@@ -436,13 +438,13 @@
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
               },
               "winnerId": {
-                ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
               },
               "winner": {
                 ".validate": "newData.isString() && newData.val().length <= 40"
               },
               "status": {
-                ".validate": "newData.isString() && newData.val().matches(/^(waiting|shootout|sudden-death|complete)$/)"
+                ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
               },
               "updatedAt": {
                 ".validate": "newData.isNumber()"
@@ -461,10 +463,10 @@
               ".validate": "newData.isString() && newData.val().length <= 60"
             },
             "teamAId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "teamBId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "teamA": {
               ".validate": "newData.isString() && newData.val().length <= 40"
@@ -491,13 +493,13 @@
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
             },
             "winnerId": {
-              ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             },
             "winner": {
               ".validate": "newData.isString() && newData.val().length <= 40"
             },
             "status": {
-              ".validate": "newData.isString() && newData.val().matches(/^(waiting|shootout|sudden-death|complete)$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
             },
             "updatedAt": {
               ".validate": "newData.isNumber()"
@@ -509,21 +511,81 @@
           "groupWinnerSeeds": {
             ".validate": "true",
             "$slot": {
-              ".validate": "$slot.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+              ".validate": "$slot.matches(/^[0-3]$/) && newData.isString() && ((newData.parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
             }
           },
           "championId": {
-            ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+            ".validate": "newData.isString() && ((newData.parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
           },
           "$other": {
             ".validate": false
+          },
+          "quarterfinals": {
+            ".validate": "newData.hasChildren(['0','1','2','3'])",
+            "$matchIndex": {
+              ".validate": "$matchIndex.matches(/^[0-3]$/) && newData.hasChildren(['id','title','teamA','teamB','scoreA','scoreB','winner','status','updatedAt'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().matches(/^qf-[1-4]$/)"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "teamAId": {
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
+              },
+              "teamBId": {
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
+              },
+              "teamA": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "teamB": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "shotsA": {
+                ".validate": "true",
+                "$shot": {
+                  ".validate": "$shot.matches(/^(0|[1-9]|1[0-9])$/) && newData.isString() && newData.val().matches(/^[OX]$/)"
+                }
+              },
+              "shotsB": {
+                ".validate": "true",
+                "$shot": {
+                  ".validate": "$shot.matches(/^(0|[1-9]|1[0-9])$/) && newData.isString() && newData.val().matches(/^[OX]$/)"
+                }
+              },
+              "scoreA": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+              },
+              "scoreB": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+              },
+              "winnerId": {
+                ".validate": "newData.isString() && ((newData.parent().parent().parent().parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().parent().parent().parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
+              },
+              "winner": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "status": {
+                ".validate": "newData.isString() && newData.val().matches(/^(pending|waiting|shootout|sudden-death|complete)$/)"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         },
         "championId": {
-          ".validate": "newData.isString() && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)"
+          ".validate": "newData.isString() && ((newData.parent().child('teamCount').val() == 16 && newData.val().matches(/^team-(0[1-9]|1[0-6])$/)) || (newData.parent().child('teamCount').val() != 16 && newData.val().matches(/^team-(0[1-9]|1[0-2])$/)))"
         },
         "$other": {
           ".validate": false
+        },
+        "teamCount": {
+          ".validate": "newData.isNumber() && (newData.val() == 12 || newData.val() == 16)"
         }
       }
     },
@@ -534,7 +596,7 @@
         ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
         "$matchId": {
           ".read": true,
-          ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-3]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|final)$/) && newData.exists() && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('publicTournaments').child($eventId).child('drawVersion').val()",
+          ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-6]|qf-[1-4]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|final)$/) && newData.exists() && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('publicTournaments').child($eventId).child('drawVersion').val()",
           ".validate": "newData.hasChildren(['shotsA','shotsB','updatedAt'])",
           "shotsA": {
             ".validate": "newData.isString() && newData.val().length <= 20 && newData.val().matches(/^[OX]*$/)"

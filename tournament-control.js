@@ -54,7 +54,7 @@
     var names = currentNames(bracket), html = '';
     (bracket.groups || []).forEach(function (group, gi) {
       html += '<article class="group-edit-card"><h3><span class="group-badge">' + esc(group.id) + '</span>' + esc(group.id) + '組</h3>';
-      for (var si = 0; si < 3; si++) {
+      for (var si = 0; si < (group.teamIds || []).length; si++) {
         var selected = groupDraft && groupDraft[gi] ? groupDraft[gi][si] : (group.teamIds || [])[si];
         html += '<div class="group-edit-slot"><label for="group-slot-' + gi + '-' + si + '">' + (si + 1) + '番目</label><select id="group-slot-' + gi + '-' + si + '" aria-label="' + esc(group.id) + '組 ' + (si + 1) + '番目" onchange="controlSetGroupSlot(' + gi + ',' + si + ',this.value)">';
         (bracket.teams || []).forEach(function (team) {
@@ -80,7 +80,7 @@
     if (!groupDraft || signature !== groupDraftBaseSignature) resetGroupDraft(bracket);
     renderTeamInputs(bracket);
     renderGroupSlots(bracket);
-    setTeamStatus('チーム ' + bracket.teams.length + ' チーム・4グループを同期中。変更はこの画面を開いている全員にすぐ反映されます。', false);
+    setTeamStatus(bracket.teams.length + 'チーム（' + (Number(baseSnapshot.teamCount) === 16 ? 16 : 12) + 'チーム形式）・4グループを同期中。変更はこの画面を開いている全員にすぐ反映されます。', false);
     var saveButton = document.getElementById('save-groups');
     if (saveButton) saveButton.disabled = groupSaving || signature === JSON.stringify(groupDraft || []);
   }
@@ -157,8 +157,9 @@
     if (!baseSnapshot || !groupDraft || groupSaving || !groupMatchesDraft()) return;
     var ids = groupDraft.reduce(function (all, group) { return all.concat(group); }, []);
     var bracketNow = teamsFor(baseSnapshot);
-    if (ids.length !== 12 || new Set(ids).size !== 12 || ids.some(function (id) { return !(bracketNow.teams || []).some(function (team) { return team.id === id; }); })) {
-      setTeamStatus('12チームを重複なく配置してください。', true); return;
+    var expectedCount = Number(baseSnapshot.teamCount) === 16 ? 16 : 12;
+    if (ids.length !== expectedCount || new Set(ids).size !== expectedCount || ids.some(function (id) { return !(bracketNow.teams || []).some(function (team) { return team.id === id; }); })) {
+      setTeamStatus(expectedCount + 'チームを重複なく配置してください。', true); return;
     }
     if (!window.confirm('組分けを変更します。以前のPK記録はすべてリセットされ、結果は大会状況ページにも反映されます。よろしいですか？')) return;
     groupSaving = true;
@@ -171,11 +172,7 @@
       if (!bracket || groupSignature(bracket) !== groupDraftBaseSignature) { stale = true; return; }
       bracket.groups.forEach(function (group, gi) {
         group.teamIds = requestedDraft[gi].slice();
-        group.matches = [
-          pkNewMatch('group-' + group.id + '-1', group.teamIds[0], group.teamIds[1], group.id + '組 第1試合'),
-          pkNewMatch('group-' + group.id + '-2', group.teamIds[1], group.teamIds[2], group.id + '組 第2試合'),
-          pkNewMatch('group-' + group.id + '-3', group.teamIds[2], group.teamIds[0], group.id + '組 第3試合')
-        ];
+        group.matches = pkGroupFixtures(group.id, group.teamIds);
         group.standings = [];
         group.complete = false;
       });

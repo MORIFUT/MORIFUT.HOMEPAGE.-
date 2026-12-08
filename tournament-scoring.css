@@ -17,3 +17,6 @@ button.kick-button{width:44px;height:44px;min-width:44px;min-height:44px;font-si
 
 /* 次に入力できる枠にも色のガイドを付けず、通常の入力枠と同じ表示にする。 */
 .kick-button.is-next:not(.is-goal):not(.is-miss){background:#f5f8fb;color:#27384b;border:1px solid #cbd6e1;box-shadow:none;transform:none}
+
+.match-schedule{margin:-5px 0 8px;color:#1762a3;font-size:10px;font-weight:900;line-height:1.45}
+.selection-info{margin:0 0 10px;padding:10px 12px;border-left:3px solid #d5a21b;border-radius:0 8px 8px 0;background:#fff7df;color:#664900;font-size:12px;font-weight:800;line-height:1.65}

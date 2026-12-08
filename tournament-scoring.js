@@ -26,6 +26,7 @@
     (data.groups || []).forEach(function (group) { all = all.concat(group.matches || []); });
     ((data.repechage || {}).rounds || []).forEach(function (round) { all = all.concat(round || []); });
     var final = data.finalTournament || {};
+    all = all.concat(final.quarterfinals || []);
     if (final.playIn) all.push(final.playIn);
     all = all.concat(final.semifinals || []);
     if (final.final) all.push(final.final);
@@ -58,7 +59,8 @@
   }
   function renderMatch(match) {
     var ready = !!(match.teamAId && match.teamBId);
-    var html = '<article class="score-match"><header><b>' + safeText(match.title || 'PK対戦') + '</b><span>' + statusLabel(match) + '</span></header>';
+    var schedule = typeof pkMatchScheduleInfo === 'function' ? pkMatchScheduleInfo(baseSnapshot || {}, match) : null;
+    var html = '<article class="score-match"><header><b>' + safeText(match.title || 'PK対戦') + '</b><span>' + statusLabel(match) + '</span></header>' + (schedule && schedule.label ? '<p class="match-schedule">' + safeText(schedule.label) + '</p>' : '');
     if (ready) {
       html += '<div class="score-match-teams">' + kickButtons(match, 'A') + '<div class="vs-score">' + score(match.shotsA) + '<i>:</i>' + score(match.shotsB) + '</div>' + kickButtons(match, 'B') + '</div>';
       if (match.status === 'sudden-death') html += '<p class="sudden-note">5本終了で同点です。以降は1本ずつサドンデスを記録します。</p>';
@@ -78,9 +80,11 @@
     (data.groups || []).forEach(function (group) {
       html += '<section class="score-stage"><h2>' + safeText(group.id) + '組 <small>グループステージ</small></h2><div class="score-grid">' + (group.matches || []).map(renderMatch).join('') + '</div></section>';
     });
+    var final = data.finalTournament || {};
+    if (Number(data.teamCount) === 16 && final.quarterfinals && final.quarterfinals.length) html += '<section class="score-stage"><h2>準々決勝</h2><div class="score-grid">' + final.quarterfinals.map(renderMatch).join('') + '</div></section>';
     var rounds = ((data.repechage || {}).rounds) || [];
     rounds.forEach(function (round, index) { html += '<section class="score-stage"><h2>敗者復活' + (index === 0 ? ' 準決勝' : ' 決勝') + '</h2><div class="score-grid">' + round.map(renderMatch).join('') + '</div></section>'; });
-    var final = data.finalTournament || {};
+    if (Number(data.teamCount) === 16) html += '<section class="score-stage"><h2>プレーイン選出基準</h2><p class="selection-info">' + safeText(typeof pkPlayInSummary === 'function' ? pkPlayInSummary(data) : '') + '</p></section>';
     if (final.playIn) html += '<section class="score-stage"><h2>プレーイン</h2><div class="score-grid">' + renderMatch(final.playIn) + '</div></section>';
     if (final.semifinals && final.semifinals.length) html += '<section class="score-stage"><h2>準決勝</h2><div class="score-grid">' + final.semifinals.map(renderMatch).join('') + '</div></section>';
     if (final.final) html += '<section class="score-stage"><h2>決勝</h2><div class="score-grid">' + renderMatch(final.final) + '</div></section>';

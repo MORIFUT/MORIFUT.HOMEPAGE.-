@@ -37,6 +37,7 @@
     (data.groups || []).forEach(function (group) { matches = matches.concat(group.matches || []); });
     (((data.repechage || {}).rounds) || []).forEach(function (round) { matches = matches.concat(round || []); });
     var final = data.finalTournament || {};
+    matches = matches.concat(final.quarterfinals || []);
     if (final.playIn) matches.push(final.playIn);
     matches = matches.concat(final.semifinals || []);
     if (final.final) matches.push(final.final);
@@ -103,7 +104,9 @@
     var scoreClassB = 'score-number' + (scoreChanged && scoreChanged.scoreB ? ' is-score-updated' : '');
     var label = [match.teamA || '対戦相手待ち', scoreA, '対', scoreB, match.teamB || '対戦相手待ち'].join(' ');
     var statusHtml = status.text ? '<div class="match-top"><span class="match-status ' + status.cls + '">' + status.text + '</span></div>' : '';
-    var html = '<article class="' + cardClass + '" aria-label="' + esc(label) + '">' + statusHtml;
+    var schedule = typeof pkMatchScheduleInfo === 'function' ? pkMatchScheduleInfo(currentData || {}, match) : null;
+    var scheduleHtml = schedule && schedule.label ? '<div class="match-schedule">' + esc(schedule.label) + '</div>' : '';
+    var html = '<article class="' + cardClass + '" aria-label="' + esc(label) + '">' + statusHtml + scheduleHtml;
     html += '<div class="match-teams">' + teamLine(match.teamA, winnerA, false) +
       '<div class="match-score"><span class="' + scoreClassA + '">' + scoreA + '</span><em>—</em><span class="' + scoreClassB + '">' + scoreB + '</span></div>' +
       teamLine(match.teamB, winnerB, true) + '</div>';
@@ -150,15 +153,19 @@
     var finals = data.finalTournament || {};
     var rounds = ((data.repechage || {}).rounds) || [];
     var repechage = (rounds[0] || []).concat((rounds[1] || []).slice(0, 1));
-    return [
+    var quarterfinals = finals.quarterfinals || [];
+    var is16 = Number(data.teamCount) === 16;
+    var stages = [
       { id: 'groups', label: 'グループステージ', matches: groups.reduce(function (all, group) { return all.concat(group.matches || []); }, []), content: function (changed) {
         return '<div class="results-group-grid">' + groups.map(function (group) { return renderGroup(group, changed); }).join('') + '</div>';
       } },
       { id: 'repechage', label: '敗者復活戦', matches: repechage, content: function (changed) { return renderKnockoutColumn('敗者復活戦', repechage, changed); } },
-      { id: 'playin', label: 'プレーイン', matches: finals.playIn ? [finals.playIn] : [], content: function (changed) { return renderKnockoutColumn('プレーイン', finals.playIn ? [finals.playIn] : [], changed); } },
+      { id: 'playin', label: 'プレーイン', matches: finals.playIn ? [finals.playIn] : [], content: function (changed) { return (is16 ? '<p class="selection-info">' + esc(typeof pkPlayInSummary === 'function' ? pkPlayInSummary(data) : '') + '</p>' : '') + renderKnockoutColumn('プレーイン', finals.playIn ? [finals.playIn] : [], changed); } },
       { id: 'semifinals', label: '準決勝', matches: finals.semifinals || [], content: function (changed) { return renderKnockoutColumn('準決勝', finals.semifinals || [], changed); } },
       { id: 'final', label: '決勝', matches: finals.final ? [finals.final] : [], content: function (changed) { return renderKnockoutColumn('決勝', finals.final ? [finals.final] : [], changed); } }
     ];
+    if (is16) stages.splice(1, 0, { id: 'quarterfinals', label: '準々決勝', matches: quarterfinals, content: function (changed) { return renderKnockoutColumn('準々決勝', quarterfinals, changed); } });
+    return stages;
   }
   function renderStageNavigation(stages, selectedIndex) {
     var tabs = stages.map(function (stage, index) {
