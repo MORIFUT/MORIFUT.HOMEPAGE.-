@@ -40,6 +40,7 @@
     matches = matches.concat(final.quarterfinals || []);
     if (final.playIn) matches.push(final.playIn);
     matches = matches.concat(final.semifinals || []);
+    if (final.thirdPlace) matches.push(final.thirdPlace);
     if (final.final) matches.push(final.final);
     return matches;
   }
@@ -112,8 +113,9 @@
       teamLine(match.teamB, winnerB, true) + '</div>';
     if (knockout && complete && (winnerA || winnerB)) {
       var winnerName = winnerA ? match.teamA : match.teamB;
-      var winnerLabel = match.id === 'final' ? '大会優勝' : '勝ち上がり決定';
-      html += '<div class="match-winner' + (scoreChanged && scoreChanged.winnerChanged ? ' is-revealed' : '') + '"><span>' + winnerLabel + '</span><b>' + esc(winnerName) + '</b>' + (match.id === 'final' ? '' : '<small>次のステージへ進出</small>') + '</div>';
+      var winnerLabel = match.id === 'final' ? '大会優勝' : match.id === 'third-place' ? '3位決定' : '勝ち上がり決定';
+      var advances = match.id === 'final' || match.id === 'third-place' ? '' : '<small>次のステージへ進出</small>';
+      html += '<div class="match-winner' + (scoreChanged && scoreChanged.winnerChanged ? ' is-revealed' : '') + '"><span>' + winnerLabel + '</span><b>' + esc(winnerName) + '</b>' + advances + '</div>';
     }
     if (hasTeams && ((match.shotsA || []).length || (match.shotsB || []).length)) {
       html += '<div class="match-kicks" aria-label="PK結果">' + kickMarks(match.shotsA, scoreChanged ? scoreChanged.shotAIndex : -1) + '<em>／</em>' + kickMarks(match.shotsB, scoreChanged ? scoreChanged.shotBIndex : -1) + '</div>';
@@ -162,6 +164,7 @@
       { id: 'repechage', label: '敗者復活戦', matches: repechage, content: function (changed) { return renderKnockoutColumn('敗者復活戦', repechage, changed); } },
       { id: 'playin', label: 'プレーイン', matches: finals.playIn ? [finals.playIn] : [], content: function (changed) { return (is16 ? '<p class="selection-info">' + esc(typeof pkPlayInSummary === 'function' ? pkPlayInSummary(data) : '') + '</p>' : '') + renderKnockoutColumn('プレーイン', finals.playIn ? [finals.playIn] : [], changed); } },
       { id: 'semifinals', label: '準決勝', matches: finals.semifinals || [], content: function (changed) { return renderKnockoutColumn('準決勝', finals.semifinals || [], changed); } },
+      { id: 'third-place', label: '3位決定戦', matches: finals.thirdPlace ? [finals.thirdPlace] : [], content: function (changed) { return renderKnockoutColumn('3位決定戦', finals.thirdPlace ? [finals.thirdPlace] : [], changed); } },
       { id: 'final', label: '決勝', matches: finals.final ? [finals.final] : [], content: function (changed) { return renderKnockoutColumn('決勝', finals.final ? [finals.final] : [], changed); } }
     ];
     if (is16) stages.splice(1, 0, { id: 'quarterfinals', label: '準々決勝', matches: quarterfinals, content: function (changed) { return renderKnockoutColumn('準々決勝', quarterfinals, changed); } });

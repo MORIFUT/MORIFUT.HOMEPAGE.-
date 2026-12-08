@@ -29,6 +29,7 @@
     all = all.concat(final.quarterfinals || []);
     if (final.playIn) all.push(final.playIn);
     all = all.concat(final.semifinals || []);
+    if (final.thirdPlace) all.push(final.thirdPlace);
     if (final.final) all.push(final.final);
     return all;
   }
@@ -87,6 +88,7 @@
     if (Number(data.teamCount) === 16) html += '<section class="score-stage"><h2>プレーイン選出基準</h2><p class="selection-info">' + safeText(typeof pkPlayInSummary === 'function' ? pkPlayInSummary(data) : '') + '</p></section>';
     if (final.playIn) html += '<section class="score-stage"><h2>プレーイン</h2><div class="score-grid">' + renderMatch(final.playIn) + '</div></section>';
     if (final.semifinals && final.semifinals.length) html += '<section class="score-stage"><h2>準決勝</h2><div class="score-grid">' + final.semifinals.map(renderMatch).join('') + '</div></section>';
+    if (final.thirdPlace) html += '<section class="score-stage"><h2>3位決定戦</h2><p class="selection-info">準決勝で敗れた2チームが3位をかけて対戦します。</p><div class="score-grid">' + renderMatch(final.thirdPlace) + '</div></section>';
     if (final.final) html += '<section class="score-stage"><h2>決勝</h2><div class="score-grid">' + renderMatch(final.final) + '</div></section>';
     root.innerHTML = html || '<div class="empty">表示できる試合がありません。</div>';
     var matches = flattenMatches(data), completed = matches.filter(function (match) { return match.status === 'complete'; }).length;
