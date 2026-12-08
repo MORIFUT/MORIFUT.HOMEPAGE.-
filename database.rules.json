@@ -650,7 +650,7 @@
         ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
         "$matchId": {
           ".read": true,
-          ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-6]|qf-[1-4]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|final)$/) && newData.exists() && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('publicTournaments').child($eventId).child('drawVersion').val()",
+          ".write": "root.child('publicTournaments').child($eventId).exists() && $matchId.matches(/^(group-[A-D]-[1-6]|qf-[1-4]|repechage-semi-[12]|repechage-final|play-in|semi-[12]|third-place|final)$/) && newData.exists() && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('publicTournaments').child($eventId).child('drawVersion').val()",
           ".validate": "newData.hasChildren(['shotsA','shotsB','updatedAt'])",
           "shotsA": {
             ".validate": "newData.isString() && newData.val().length <= 20 && newData.val().matches(/^[OX]*$/)"
