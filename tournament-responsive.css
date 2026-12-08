@@ -395,3 +395,13 @@ main#tournament-content {
   .results-topbar .progress-strip small { font-size: 7px; }
   .results-topbar .progress-strip strong { font-size: 15px; }
 }
+
+/* プレーインの選出説明はスコアカードの上に独立させ、横並びによる圧迫を防ぐ */
+.playin-stage { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.playin-stage > .selection-info { flex: none; margin: 0; padding: 9px 12px; line-height: 1.6; }
+.playin-stage > .result-column { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 0; }
+@media (max-width: 680px) {
+  .playin-stage { flex: none; width: 100%; overflow: visible; }
+  .playin-stage > .selection-info { padding: 9px 11px; font-size: 10px; line-height: 1.55; }
+  .playin-stage > .result-column { flex: none; min-height: 150px; }
+}

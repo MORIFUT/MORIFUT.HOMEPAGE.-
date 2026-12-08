@@ -654,10 +654,26 @@ function pkPublicSnapshot(bracket) {
     championId: ids[bracket.championId] || null
   };
 }
+function pkPreserveLatestPublicNames(bracket, snapshot) {
+  if (!bracket || !snapshot || snapshot.format !== 'groups-repechage-playin' ||
+      snapshot.eventId !== bracket.eventId || snapshot.drawVersion !== bracket.drawVersion) return;
+  var sharedTeams = snapshot.teams || [];
+  if (!Array.isArray(bracket.teams) || sharedTeams.length !== bracket.teams.length) return;
+  sharedTeams.forEach(function (sharedTeam, index) {
+    var localTeam = bracket.teams[index];
+    if (!localTeam || !sharedTeam || typeof sharedTeam.name !== 'string' || !sharedTeam.name.trim()) return;
+    localTeam.name = sharedTeam.name;
+    localTeam.publicName = true;
+  });
+}
 async function pkSaveBracket(evId, bracket, successMessage, clearDraft) {
   if (pkSaving[evId]) return;
   pkSaving[evId] = true; bracket.updatedAt = Date.now();
   try {
+    if (pkDrawConfirmed(bracket)) {
+      var latestPublic = await db.ref('publicTournaments/' + evId).once('value');
+      pkPreserveLatestPublicNames(bracket, latestPublic.val());
+    }
     var updates = {};
     updates['teams/' + evId + '/pkTournament'] = bracket;
     if (clearDraft) updates['teams/' + evId + '/pkTournamentDraft'] = null;

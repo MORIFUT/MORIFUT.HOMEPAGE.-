@@ -116,14 +116,17 @@
       pkRecompute(bracket);
       changed = true;
       return pkPublicSnapshot(bracket);
-    }, function (error, committed) {
+    }, function (error, committed, snapshot) {
       delete renameBusy[teamId];
       if (error) {
         console.error('Team name save failed', error);
         setTeamStatus('名前を保存できませんでした。Firebaseの公開編集ルールを確認してください。', true);
       } else if (!committed || !changed) {
         setTeamStatus('チーム名を変更できませんでした。最新の大会データを確認してください。', true);
-      } else setTeamStatus('チーム名を保存しました。管理画面と大会状況ページにも反映されています。', false);
+      } else {
+        if (snapshot && snapshot.val()) baseSnapshot = snapshot.val();
+        setTeamStatus('チーム名を保存しました。管理画面・スコア入力・大会状況ページに同期しました。', false);
+      }
       render(baseSnapshot);
     }, false);
   }
