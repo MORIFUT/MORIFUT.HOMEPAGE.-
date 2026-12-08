@@ -148,6 +148,35 @@
     }).join('');
     return '<section class="group-rank-board' + (animate ? ' is-rank-reveal' : '') + '" aria-label="グループステージ最終順位"><header><small>GROUP STAGE COMPLETE</small><h2>グループ順位</h2><p>各グループの全試合が終了しました</p></header><div class="group-rank-grid">' + cards + '</div></section>';
   }
+  function completedFinalPodium(data) {
+    var finals = data && data.finalTournament || {};
+    var finalMatch = finals.final || {}, thirdMatch = finals.thirdPlace || {};
+    if (finalMatch.status !== 'complete' || thirdMatch.status !== 'complete' || !finalMatch.winnerId || !thirdMatch.winnerId) return null;
+    var firstId = String(finalMatch.winnerId);
+    var secondId = String(String(finalMatch.teamAId) === firstId ? finalMatch.teamBId || '' : finalMatch.teamAId || '');
+    var thirdId = String(thirdMatch.winnerId);
+    if (!secondId || firstId === secondId || firstId === thirdId || secondId === thirdId) return null;
+    var teams = {};
+    (data.teams || []).forEach(function (team) { if (team && team.id) teams[String(team.id)] = team.name || ''; });
+    function nameFor(id, match) {
+      if (teams[id]) return teams[id];
+      return String(match.teamAId) === id ? (match.teamA || '参加チーム') : (match.teamB || '参加チーム');
+    }
+    return [
+      { rank: 2, title: '2位', label: '準優勝', id: secondId, name: nameFor(secondId, finalMatch) },
+      { rank: 1, title: '1位', label: '優勝', id: firstId, name: nameFor(firstId, finalMatch) },
+      { rank: 3, title: '3位', label: '3位決定戦 勝者', id: thirdId, name: nameFor(thirdId, thirdMatch) }
+    ];
+  }
+  function finalPodiumCard(result, className) {
+    return '<article class="' + className + ' rank-' + result.rank + '" aria-label="' + result.title + ' ' + esc(result.name) + '"><span class="final-podium-place">' + result.title + '</span><small>' + esc(result.label) + '</small><b>' + esc(result.name) + '</b></article>';
+  }
+  function renderFinalPodium(data, animate) {
+    var podium = completedFinalPodium(data);
+    if (!podium) return '';
+    var cards = podium.map(function (result) { return finalPodiumCard(result, 'final-podium-card'); }).join('');
+    return '<section class="final-podium-board' + (animate ? ' is-podium-reveal' : '') + '" aria-label="大会最終順位"><header><small>大会最終結果</small><h2>大会最終順位</h2><p>1位・2位・3位が確定しました</p></header><div class="final-podium-grid">' + cards + '</div></section>';
+  }
   function getStages(data) {
     var groups = data.groups || [];
     var finals = data.finalTournament || {};
@@ -189,10 +218,11 @@
     currentStageIndex = Math.max(0, Math.min(currentStageIndex, stages.length - 1));
     var stage = stages[currentStageIndex];
     var animateRanks = !!data.groupStageComplete && !groupRanksRevealed;
+    var podiumChanged = changed && ((changed.final && changed.final.updated) || (changed['third-place'] && changed['third-place'].updated));
     if (animateRanks && !groupRanksRevealTimer) {
       groupRanksRevealTimer = setTimeout(function () { groupRanksRevealed = true; }, 2200);
     }
-    root.innerHTML = renderGroupRanks(data, animateRanks) + renderStageNavigation(stages, currentStageIndex) +
+    root.innerHTML = renderGroupRanks(data, animateRanks) + renderFinalPodium(data, podiumChanged) + renderStageNavigation(stages, currentStageIndex) +
       '<section class="results-stage" aria-label="' + esc(stage.label) + 'の試合結果">' + stage.content(changed || {}) + '</section>';
   }
   root.addEventListener('click', function (event) {
@@ -241,24 +271,20 @@
     for (var j = 0; j < stages.length; j++) if (stageHasParticipants(stages[j])) return j;
     return 0;
   }
-  function showChampionCelebration(data, championId) {
-    var championKey = 'morifut-champion-celebrated:' + eventId + ':' + championId;
-    var alreadyShown = celebratedChampions[championKey];
-    try { alreadyShown = alreadyShown || window.sessionStorage.getItem(championKey) === '1'; } catch (error) { /* storage may be unavailable */ }
-    if (alreadyShown || !championId) return;
-    celebratedChampions[championKey] = true;
-    try { window.sessionStorage.setItem(championKey, '1'); } catch (error) { /* in-memory guard remains */ }
+  function showChampionCelebration(podium) {
+    if (!podium || !podium.length) return;
+    var podiumKey = 'morifut-podium-celebrated:' + eventId + ':' + podium.map(function (result) { return result.rank + '-' + result.id; }).join(':');
+    var alreadyShown = celebratedChampions[podiumKey];
+    try { alreadyShown = alreadyShown || window.sessionStorage.getItem(podiumKey) === '1'; } catch (error) { /* storage may be unavailable */ }
+    if (alreadyShown) return;
+    celebratedChampions[podiumKey] = true;
+    try { window.sessionStorage.setItem(podiumKey, '1'); } catch (error) { /* in-memory guard remains */ }
 
-    var teams = data.teams || [];
-    var champion = teams.find(function (team) { return team && String(team.id) === String(championId); });
-    var finalMatch = (data.finalTournament || {}).final || {};
-    var championIsA = String(finalMatch.teamAId) === String(championId);
-    var championName = champion && champion.name || (championIsA ? finalMatch.teamA : finalMatch.teamB) || '優勝チーム';
     var overlay = document.createElement('section');
     overlay.className = 'champion-celebration';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', '大会優勝のお祝い');
+    overlay.setAttribute('aria-label', '大会最終順位');
     var confetti = document.createElement('div');
     confetti.className = 'champion-confetti';
     confetti.setAttribute('aria-hidden', 'true');
@@ -275,19 +301,19 @@
     content.className = 'champion-celebration-content';
     var eyebrow = document.createElement('p');
     eyebrow.className = 'champion-eyebrow';
-    eyebrow.textContent = 'MORIFUT PK CUP · FINAL';
+    eyebrow.textContent = 'MORIFUT PK CUP · 最終結果';
     var trophy = document.createElement('div');
     trophy.className = 'champion-trophy';
     trophy.setAttribute('aria-hidden', 'true');
     trophy.textContent = '🏆';
     var title = document.createElement('h1');
-    title.textContent = 'CHAMPIONS';
-    var name = document.createElement('p');
-    name.className = 'champion-team-name';
-    name.textContent = championName;
+    title.textContent = '最終順位';
+    var ranks = document.createElement('div');
+    ranks.className = 'final-podium-ceremony-grid';
+    ranks.innerHTML = podium.map(function (result) { return finalPodiumCard(result, 'final-podium-ceremony-card'); }).join('');
     var subtitle = document.createElement('p');
     subtitle.className = 'champion-subtitle';
-    subtitle.textContent = '優勝おめでとうございます！';
+    subtitle.textContent = '1位・2位・3位が決定しました';
     var back = document.createElement('button');
     back.className = 'champion-return';
     back.type = 'button';
@@ -296,7 +322,7 @@
     content.appendChild(eyebrow);
     content.appendChild(trophy);
     content.appendChild(title);
-    content.appendChild(name);
+    content.appendChild(ranks);
     content.appendChild(subtitle);
     content.appendChild(back);
     overlay.appendChild(confetti);
@@ -327,9 +353,9 @@
     var matches = allMatches(data);
     var completed = matches.filter(function (match) { return match.status === 'complete'; }).length;
     var active = matches.some(function (match) { return match.status === 'shootout' || match.status === 'sudden-death'; });
-    var championId = data.championId || (data.finalTournament || {}).championId;
-    if (championId) showChampionCelebration(data, championId);
-    if (championId) setState('終了', 'is-live');
+    var podium = completedFinalPodium(data);
+    if (podium) showChampionCelebration(podium);
+    if (podium) setState('終了', 'is-live');
     else if (active) setState('試合中', 'is-live');
     else if (completed) setState('進行中', 'is-live');
     else setState('公開中', '');
