@@ -596,7 +596,62 @@ async function adminSetCupTeamName(pub,sec){
   const input=prompt('チーム名を入力してください（40文字以内。空欄で削除）',b.cupTeamName||'');if(input===null)return;
   const teamName=input.trim();
   if(teamName.length>40){alert('チーム名は40文字以内で入力してください');return;}
-  try{await db.ref('bookings/'+pub+'/'+sec+'/cupTeamName').set(teamName||null);toast(teamName?'チーム名を保存しました':'チーム名を削除しました');}
+  try{
+    const evId=b.evId,key=String(pub)+'/'+String(sec),bookingName=teamName||null;
+    const people=objToList(b.people),fallbackName=people.map(function(p){return String(p.name||'').trim();}).filter(Boolean).slice(0,2).join('・')||'チーム名未設定';
+    const updates={},tournamentSnap=evId?await db.ref('teams/'+evId).once('value'):null;
+    const tournamentData=tournamentSnap&&tournamentSnap.val()||{};
+    const publicSnap=evId?await db.ref('publicTournaments/'+evId).once('value'):null;
+    let publicData=publicSnap&&publicSnap.val()||null,publicUpdated=false,activeLinked=false,draftLinked=false;
+    const scoreSnap=publicData?await db.ref('publicTournamentScoreInputs/'+evId).once('value'):null;
+    const scoreInputs=scoreSnap&&scoreSnap.val()||null;
+    function findBookingTeam(bracket){
+      if(!bracket||Number(bracket.version)!==2||!Array.isArray(bracket.teams))return null;
+      const generatedId='booking-'+key.replace(/[^A-Za-z0-9_-]/g,'_');
+      const index=bracket.teams.findIndex(function(team){
+        const keys=Array.isArray(team.bookingKeys)?team.bookingKeys:[];
+        return keys.some(function(value){return String(value).replace(':','/')===key;})||team.id===generatedId;
+      });
+      return index<0?null:{team:bracket.teams[index],index:index};
+    }
+    function renameTeam(bracket,match){
+      if(!match)return false;
+      match.team.name=teamName||fallbackName;
+      match.team.publicName=!!teamName;
+      bracket.updatedAt=Date.now();
+      return true;
+    }
+    updates['bookings/'+pub+'/'+sec+'/cupTeamName']=bookingName;
+    const privateBracket=tournamentData.pkTournament;
+    if(privateBracket&&Number(privateBracket.version)===2){
+      let active=pkClone(privateBracket);
+      const sameDraw=publicData&&publicData.drawVersion&&publicData.drawVersion===privateBracket.drawVersion;
+      if(sameDraw){
+        let currentPublic=publicData;
+        if(scoreInputs&&typeof pkApplyPublicScoreInputs==='function')currentPublic=pkApplyPublicScoreInputs(currentPublic,scoreInputs);
+        active=pkMergePublicSnapshot(privateBracket,currentPublic)||active;
+      }
+      activeLinked=renameTeam(active,findBookingTeam(active));
+      if(activeLinked){
+        updates['teams/'+evId+'/pkTournament']=active;
+        if(sameDraw&&typeof pkPublicSnapshot==='function'){
+          updates['publicTournaments/'+evId]=pkPublicSnapshot(active);
+          publicUpdated=true;
+        }
+      }
+    }
+    const draft=tournamentData.pkTournamentDraft;
+    if(draft&&Number(draft.version)===2){
+      const draftCopy=pkClone(draft);
+      draftLinked=renameTeam(draftCopy,findBookingTeam(draftCopy));
+      if(draftLinked)updates['teams/'+evId+'/pkTournamentDraft']=draftCopy;
+    }
+    await db.ref().update(updates);
+    if((activeLinked||draftLinked)&&publicUpdated)toast(teamName?'チーム名を保存し、大会状況・操作画面へ同期しました':'チーム名を削除し、大会状況・操作画面へ同期しました');
+    else if(activeLinked||draftLinked)toast(teamName?'チーム名を保存しました（下書きまたは運営用トーナメントに反映）':'チーム名を削除しました（下書きまたは運営用トーナメントに反映）');
+    else if(publicData)toast('予約のチーム名を保存しました。現在のトーナメントで対応する予約チームが見つからないため、公開表は変更していません。',true);
+    else toast(teamName?'チーム名を保存しました':'チーム名を削除しました');
+  }
   catch(e){console.error(e);toast('チーム名を保存できませんでした',true);}
 }
 async function adminCancel(pub,sec){
