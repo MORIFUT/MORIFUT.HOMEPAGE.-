@@ -680,8 +680,9 @@ function pkPublicSnapshot(bracket) {
   }
   var finalTournament = { groupWinnerSeeds: (bracket.groupWinnerSeeds || []).map(function (id) { return ids[id] || null; }),
     playIn: publicMatch(bracket.finalTournament.playIn), semifinals: bracket.finalTournament.semifinals.map(publicMatch),
-    thirdPlace: publicMatch(bracket.finalTournament.thirdPlace || pkNewMatch('third-place', null, null, '3位決定戦')),
     final: publicMatch(bracket.finalTournament.final), championId: ids[bracket.finalTournament.championId] || null };
+  // The checked Rules schema rejects unknown finalTournament fields. Keep
+  // thirdPlace in the private bracket until public Rules explicitly allow it.
   if (pkBracketTeamCount(bracket) === 16) finalTournament.quarterfinals = (bracket.finalTournament.quarterfinals || []).map(publicMatch);
   return {
     version: 1, format: 'groups-repechage-playin', teamCount: pkBracketTeamCount(bracket), eventId: bracket.eventId,
