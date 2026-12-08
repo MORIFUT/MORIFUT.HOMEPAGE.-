@@ -84,6 +84,49 @@ function pkCurrentTeams(evId) {
   });
   return result;
 }
+function pkSyncTeamNamesFromBookings(bracket, evId, overrides) {
+  if (!bracket || !Array.isArray(bracket.teams) || typeof bookingsOf !== 'function') return 0;
+  var rows = bookingsOf(evId).filter(function (booking) { return !booking.cupWaitlist && !booking.waitlist; });
+  var byKey = {};
+  rows.forEach(function (booking) {
+    var key = pkBookingKey(booking), override = overrides && Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : null;
+    byKey[key] = Object.assign({}, booking, override || {});
+  });
+  Object.keys(overrides || {}).forEach(function (key) {
+    if (!byKey[key]) {
+      var parts = key.split('/');
+      byKey[key] = Object.assign({ pub: parts.shift(), sec: parts.join('/') }, overrides[key] || {});
+    }
+  });
+  function list(value) {
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') return Object.keys(value).sort(function (a, b) { return Number(a) - Number(b); }).map(function (key) { return value[key]; });
+    return [];
+  }
+  var changed = 0;
+  bracket.teams.forEach(function (team, index) {
+    if (!team || team.kind === 'individual' || team.kind === 'solo') return;
+    var keys = list(team.bookingKeys).map(function (key) { return String(key).replace(':', '/'); });
+    var booking = keys.map(function (key) { return byKey[key]; }).find(Boolean);
+    if (!booking && team.id) {
+      booking = rows.find(function (item) { return team.id === 'booking-' + pkBookingKey(item).replace(/[^A-Za-z0-9_-]/g, '_'); });
+      if (booking) booking = byKey[pkBookingKey(booking)] || booking;
+    }
+    if (!booking) return;
+    var explicit = String(booking.cupTeamName || '').trim();
+    var people = typeof objToList === 'function' ? objToList(booking.people) : [];
+    var fallback = people.map(function (person) { return String(person.name || '').trim(); }).filter(Boolean).slice(0, 2).join('・');
+    var name = explicit || fallback || ('チーム ' + String(index + 1).padStart(2, '0'));
+    var publicName = !!explicit;
+    if (team.name !== name || !!team.publicName !== publicName) {
+      team.name = name;
+      team.publicName = publicName;
+      changed++;
+    }
+  });
+  if (changed) bracket.updatedAt = Date.now();
+  return changed;
+}
 function pkClone(value) { return JSON.parse(JSON.stringify(value)); }
 function pkNewDrawVersion() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
 function pkTournamentState(evId) {
@@ -701,11 +744,20 @@ async function pkResyncPublic() {
   if (!bracket || !pkDrawConfirmed(bracket)) { toast('組合せを確定してから公開できます', true); return; }
   if (pkSaving[evId]) { toast('保存処理が終わってから再同期してください', true); return; }
   try {
-    var snapshot = pkPublicSnapshot(bracket);
-    await db.ref('publicTournaments/' + evId).set(snapshot);
+    var savedBracket = (teamsData[evId] || {}).pkTournament, publicRead = await db.ref('publicTournaments/' + evId).once('value');
+    var currentPublic = publicRead.val() || pkPublicSnapshot(bracket);
+    var scoreRead = await db.ref('publicTournamentScoreInputs/' + evId).once('value'), currentInputs = scoreRead.val() || null;
+    if (currentInputs) currentPublic = pkApplyPublicScoreInputs(currentPublic, currentInputs);
+    if (savedBracket && Number(savedBracket.version) === 2) bracket = pkMergePublicSnapshot(savedBracket, currentPublic) || bracket;
+    else bracket = pkBracketFromPublicSnapshot(currentPublic) || bracket;
+    var syncedNames = pkSyncTeamNamesFromBookings(bracket, evId), snapshot = pkPublicSnapshot(bracket), updates = {};
+    updates['publicTournaments/' + evId] = snapshot;
+    if (savedBracket && Number(savedBracket.version) === 2) updates['teams/' + evId + '/pkTournament'] = bracket;
+    await db.ref().update(updates);
     if (typeof publicTournamentsData !== 'undefined') publicTournamentsData[evId] = snapshot;
+    if (savedBracket && Number(savedBracket.version) === 2) teamsData[evId] = Object.assign({}, teamsData[evId] || {}, { pkTournament: bracket });
     renderPkTournament();
-    toast('保存済みのトーナメントを公開ページへ再同期しました');
+    toast('予約データを基準に ' + syncedNames + ' チーム名を全件同期し、最新の試合結果と一緒に公開しました');
   } catch (publicError) {
     console.error('Public tournament resync failed', publicError);
     var code = String(publicError && (publicError.code || publicError.name) || 'unknown').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
@@ -776,7 +828,7 @@ function renderPkTournament() {
     '<p class="pk-public-note">公開サイトにはチーム表示名・組分け・順位・PK記録のみが表示されます。予約者の氏名・予約番号・連絡先は公開されません。チーム名欄に氏名や連絡先などの個人情報を入力しないでください。</p>' +
     '<div class="pk-overview"><strong>確定参加枠 <b>' + currentTeams.length + ' / ' + expectedCount + '</b></strong><span>大会形式 <b>' + activeCountText + '</b></span>' + (activeBracket ? '<span>グループ戦 <b>' + (activeBracket.groupStageComplete ? '全試合完了' : '進行中') + '</b></span>' : '') + '</div>' +
     '<div class="pk-actions">' + drawActions +
-    (activeBracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">大会状況ページ</a><a class="btn-p" target="_blank" rel="noopener" href="tournament-control.html?event=' + encodeURIComponent(evId) + '">PK大会操作サイト</a><button type="button" class="btn-s" onclick="pkResyncPublic()">公開データを再同期</button><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div>' + (activeBracket ? '<section class="pk-share-card"><div id="pk-public-qr" aria-label="大会確認画面のQRコード"></div><div><b>参加者・保護者向け 大会確認QR</b><p>読み取ると公開の大会確認画面が開き、試合結果をリアルタイムで確認できます。</p><code>' + esc(new URL('tournament.html?event=' + encodeURIComponent(evId), window.location.href).href) + '</code><button type="button" class="btn-s" onclick="pkDownloadPublicQr()">QRコード画像を保存</button></div></section>' : '') + (draftBracket ? '<div class="pk-draw-state">編集中の組合せです。確定するまでは現在の公開組合せ・得点記録を維持します。</div>' : activeBracket ? '<div class="pk-draw-state is-confirmed">組合せ確定済み' + (activeBracket.drawConfirmedAt ? ' ・ ' + esc(new Date(activeBracket.drawConfirmedAt).toLocaleString('ja-JP')) : '') + '。変更する場合は新しいドラフトを作成してください。</div>' : '') + '</div>';
+    (activeBracket ? '<a class="btn-s" target="_blank" rel="noopener" href="tournament.html?event=' + encodeURIComponent(evId) + '">大会状況ページ</a><a class="btn-p" target="_blank" rel="noopener" href="tournament-control.html?event=' + encodeURIComponent(evId) + '">PK大会操作サイト</a><button type="button" class="btn-s" onclick="pkResyncPublic()">予約名を全件同期・公開</button><button type="button" class="btn-s" onclick="pkExportResults()">対戦表をコピー</button>' : '') + '</div>' + (activeBracket ? '<section class="pk-share-card"><div id="pk-public-qr" aria-label="大会確認画面のQRコード"></div><div><b>参加者・保護者向け 大会確認QR</b><p>読み取ると公開の大会確認画面が開き、試合結果をリアルタイムで確認できます。</p><code>' + esc(new URL('tournament.html?event=' + encodeURIComponent(evId), window.location.href).href) + '</code><button type="button" class="btn-s" onclick="pkDownloadPublicQr()">QRコード画像を保存</button></div></section>' : '') + (draftBracket ? '<div class="pk-draw-state">編集中の組合せです。確定するまでは現在の公開組合せ・得点記録を維持します。</div>' : activeBracket ? '<div class="pk-draw-state is-confirmed">組合せ確定済み' + (activeBracket.drawConfirmedAt ? ' ・ ' + esc(new Date(activeBracket.drawConfirmedAt).toLocaleString('ja-JP')) : '') + '。変更する場合は新しいドラフトを作成してください。</div>' : '') + '</div>';
   if (currentTeams.length !== expectedCount) h += '<div class="warn-box">抽選には確定予約から取得できる参加チームが' + expectedCount + 'チーム必要です。現在は' + currentTeams.length + 'チームです。大会イベントの募集チーム上限も必要数に合わせてください。キャンセル待ちは含みません。</div>';
   if (activeBracket && pkBracketTeamCount(activeBracket) !== expectedCount) h += '<div class="warn-box">公開中の組合せは' + pkBracketTeamCount(activeBracket) + 'チーム形式です。形式変更は次回の新しい組合せから適用されます。</div>';
   if (oldBracket && !bracket) h += '<div class="warn-box">旧形式のトーナメント記録があります。4グループ方式に変更すると、旧形式の記録は新しい組分けへ引き継がれません。新しい抽選を行うと置き換わります。</div>';

@@ -605,6 +605,7 @@ async function adminSetCupTeamName(pub,sec){
     let publicData=publicSnap&&publicSnap.val()||null,publicUpdated=false,activeLinked=false,draftLinked=false;
     const scoreSnap=publicData?await db.ref('publicTournamentScoreInputs/'+evId).once('value'):null;
     const scoreInputs=scoreSnap&&scoreSnap.val()||null;
+    const overrides={};overrides[key]={cupTeamName:bookingName};
     function findBookingTeam(bracket){
       if(!bracket||Number(bracket.version)!==2||!Array.isArray(bracket.teams))return null;
       const generatedId='booking-'+key.replace(/[^A-Za-z0-9_-]/g,'_');
@@ -631,7 +632,8 @@ async function adminSetCupTeamName(pub,sec){
         if(scoreInputs&&typeof pkApplyPublicScoreInputs==='function')currentPublic=pkApplyPublicScoreInputs(currentPublic,scoreInputs);
         active=pkMergePublicSnapshot(privateBracket,currentPublic)||active;
       }
-      activeLinked=renameTeam(active,findBookingTeam(active));
+      const syncedCount=typeof pkSyncTeamNamesFromBookings==='function'?pkSyncTeamNamesFromBookings(active,evId,overrides):0;
+      activeLinked=syncedCount>0||renameTeam(active,findBookingTeam(active));
       if(activeLinked){
         updates['teams/'+evId+'/pkTournament']=active;
         if(sameDraw&&typeof pkPublicSnapshot==='function'){
@@ -643,11 +645,25 @@ async function adminSetCupTeamName(pub,sec){
     const draft=tournamentData.pkTournamentDraft;
     if(draft&&Number(draft.version)===2){
       const draftCopy=pkClone(draft);
-      draftLinked=renameTeam(draftCopy,findBookingTeam(draftCopy));
+      const syncedDraftCount=typeof pkSyncTeamNamesFromBookings==='function'?pkSyncTeamNamesFromBookings(draftCopy,evId,overrides):0;
+      draftLinked=syncedDraftCount>0||renameTeam(draftCopy,findBookingTeam(draftCopy));
       if(draftLinked)updates['teams/'+evId+'/pkTournamentDraft']=draftCopy;
     }
+    if(publicData&&!publicUpdated&&typeof pkBracketFromPublicSnapshot==='function'&&typeof pkPublicSnapshot==='function'){
+      const priorNames=[];
+      if(b.cupTeamName)priorNames.push(String(b.cupTeamName).trim());
+      if(fallbackName)priorNames.push(fallbackName);
+      const privateMatch=findBookingTeam(privateBracket);
+      if(privateMatch&&privateMatch.team.name)priorNames.push(String(privateMatch.team.name).trim());
+      const possibleNames=new Set(priorNames.filter(Boolean));
+      const matches=(publicData.teams||[]).filter(function(team){return possibleNames.has(String(team.name||'').trim());});
+      if(matches.length===1){
+        const publicBracket=pkBracketFromPublicSnapshot(publicData),publicTeam=publicBracket&&publicBracket.teams.find(function(team){return team.id===matches[0].id;});
+        if(publicTeam){publicTeam.name=teamName||fallbackName;publicTeam.publicName=!!teamName;publicBracket.updatedAt=Date.now();updates['publicTournaments/'+evId]=pkPublicSnapshot(publicBracket);publicUpdated=true;}
+      }
+    }
     await db.ref().update(updates);
-    if((activeLinked||draftLinked)&&publicUpdated)toast(teamName?'チーム名を保存し、大会状況・操作画面へ同期しました':'チーム名を削除し、大会状況・操作画面へ同期しました');
+    if(publicUpdated)toast(teamName?'チーム名を保存し、予約名を大会状況・操作画面へ同期しました':'チーム名を削除し、予約名を大会状況・操作画面へ同期しました');
     else if(activeLinked||draftLinked)toast(teamName?'チーム名を保存しました（下書きまたは運営用トーナメントに反映）':'チーム名を削除しました（下書きまたは運営用トーナメントに反映）');
     else if(publicData)toast('予約のチーム名を保存しました。現在のトーナメントで対応する予約チームが見つからないため、公開表は変更していません。',true);
     else toast(teamName?'チーム名を保存しました':'チーム名を削除しました');
