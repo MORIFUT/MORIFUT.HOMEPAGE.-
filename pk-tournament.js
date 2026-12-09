@@ -49,20 +49,19 @@ function pkCurrentTeams(evId) {
   var ev = events[evId] || {};
   var rows = bookingsOf(evId).filter(function (b) { return !b.cupWaitlist; });
   var data = teamsData[evId] || {};
-  var solo = rows.filter(function (b) { return Number(b.cnt) === 1 && b.cupEntryType !== 'team' && !b.cupTeamName; });
-  var selected = new Set(Array.isArray(data.individualTeamKeys) ? data.individualTeamKeys.map(String) : []);
-  if (!selected.size && Array.isArray(ev.cupIndividualTeamPubs) && ev.cupIndividualTeamPubs.length) {
-    var pubs = new Set(ev.cupIndividualTeamPubs.map(String));
-    solo.forEach(function (b) { if (pubs.has(String(b.pub))) selected.add(pkBookingKey(b)); });
-  }
-  if (!selected.size && solo.length >= cupIndividualTeamMin(ev)) solo.forEach(function (b) { selected.add(pkBookingKey(b)); });
+  var solo = rows.filter(function (b) { return b.cupEntryType === 'individual' && Number(b.cnt) >= 2 && Number(b.cnt) <= 10 || Number(b.cnt) === 1 && b.cupEntryType !== 'team' && !b.cupTeamName; });
+  var groups = Array.isArray(data.individualTeams) ? data.individualTeams : (Array.isArray(data.individualTeamKeys) && data.individualTeamKeys.length ? [data.individualTeamKeys] : []);
+  var selected = new Set();
+  if (!groups.length && Array.isArray(ev.cupIndividualTeamPubs) && ev.cupIndividualTeamPubs.length) { var pubs = new Set(ev.cupIndividualTeamPubs.map(String)); solo.forEach(function (b) { if (pubs.has(String(b.pub))) selected.add(pkBookingKey(b)); }); if (selected.size) groups = [Array.from(selected)]; }
+  if (!groups.length && solo.length >= cupIndividualTeamMin(ev)) { groups = [solo.map(pkBookingKey)]; }
 
   var result = [], used = new Set();
-  var indiv = solo.filter(function (b) { return selected.has(pkBookingKey(b)); });
-  if (indiv.length) {
-    indiv.forEach(function (b) { used.add(pkBookingKey(b)); });
-    result.push({ id: 'individual-team', name: '個人参加チーム', count: indiv.reduce(function (n, b) { return n + (Number(b.cnt) || 1); }, 0), bookingKeys: indiv.map(pkBookingKey), kind: 'individual', publicName: false });
-  }
+  groups.forEach(function (ids, groupIndex) {
+    var members = solo.filter(function (b) { return ids.map(String).indexOf(pkBookingKey(b)) >= 0 && !used.has(pkBookingKey(b)); });
+    if (!members.length) return;
+    members.forEach(function (b) { used.add(pkBookingKey(b)); });
+    result.push({ id: 'individual-team-' + groupIndex, name: '個人参加チーム' + (groups.length > 1 ? ' ' + (groupIndex + 1) : ''), count: members.reduce(function (n, b) { return n + (Number(b.cnt) || 1); }, 0), bookingKeys: members.map(pkBookingKey), kind: 'individual', publicName: false });
+  });
   rows.forEach(function (b, index) {
     var key = pkBookingKey(b);
     if (used.has(key)) return;
