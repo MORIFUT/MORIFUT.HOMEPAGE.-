@@ -250,6 +250,7 @@ function openDetail(id){
       (cup&&!isCupIndividualOnly(ev)?'<div class="cf-row"><span class="cf-k">予約済み人数</span><span class="cf-v">'+s.p+'名</span></div>':'')+
       '<div class="cf-row"><span class="cf-k">キャンセル待ち</span><span class="cf-v">'+eventWaitlistCount(ev)+'件</span></div>'+
     '</div>'+
+    cupBundleNoticeHTML(ev)+
     (isCupEvent(ev)?(ev.cupPhoto?'<div class="dt-card cup-detail-card"><img class="cup-detail-photo" src="'+esc(ev.cupPhoto)+'" alt="大会画像" loading="lazy"><div class="dt-ttl">大会情報</div><div class="dt-text">'+richText(ev.cupDetail||'')+'</div>'+cupTeamCountLabel(ev)+'</div>':'<div class="dt-card cup-detail-card"><div class="dt-ttl">大会情報</div><div class="dt-text">'+richText(ev.cupDetail||'大会の詳細は順次お知らせします。')+'</div>'+cupTeamCountLabel(ev)+'</div>'):'')+
     (ev.venuePhoto&&String(ev.venuePhoto).indexOf('data:image/')===0?'<div class="dt-card venue-photo-card"><div class="dt-ttl">開催場所の写真</div><img class="venue-photo-img" src="'+esc(ev.venuePhoto)+'" alt="'+esc(ev.venue)+'の会場写真" loading="lazy"></div>':'')+
     '<div class="dt-card"><div class="dt-ttl">参加費（この開催）</div>'+
