@@ -48,6 +48,7 @@ function selectedBookingEvents(){
 }
 function cupBundleDiscountEventIds(bookingEvents){const cups=(bookingEvents||[]).filter(function(ev){return isCupEvent(ev);});return cups.length>=2?new Set(cups.map(function(ev){return ev.id;})):new Set();}
 function cupBundleDiscountFor(ev,bookingEvents,people){return cupBundleDiscountEventIds(bookingEvents).has(ev.id)?200*(people||[]).length:0;}
+function cupBundleNoticeHTML(ev){if(!isCupEvent(ev))return '';const partners=evList().filter(function(other){return other.id!==ev.id&&other.date===ev.date&&!other.closed&&isCupEvent(other);});if(!partners.length)return '';return '<div style="margin:10px 0 2px;padding:9px 11px;border:1px solid #fecaca;border-radius:9px;background:#fff1f2;color:#b91c1c;font-size:13px;font-weight:900;line-height:1.5;">2大会を同時予約すると、各大会200円OFF／人<br>合計400円OFF × 参加人数</div>';}
 function renderSameDayBookingChoices(){
   const box=document.getElementById('same-day-booking-box'),list=document.getElementById('same-day-booking-options'),main=findEv(curEvId);
   if(!box||!list)return;
@@ -121,7 +122,7 @@ function evCardHTML(ev){
         '<div class="ev-meta"><div class="ev-meta-ico">📍</div><span>'+esc(ev.venue)+'</span></div>'+
       '</div>'+
       (cup&&ev.cupPhoto?'<img class="cup-card-photo" src="'+esc(ev.cupPhoto)+'" alt="大会画像" loading="lazy">':(!cup&&ev.venuePhoto&&String(ev.venuePhoto).indexOf('data:image/')===0?'<img class="event-card-photo" src="'+esc(ev.venuePhoto)+'" alt="'+esc(ev.venue)+'の会場写真" loading="lazy">':''))+
-      priceChips(ev)+cupTeamCountLabel(ev)+
+      priceChips(ev)+cupBundleNoticeHTML(ev)+cupTeamCountLabel(ev)+
       (cup&&!individualOnly?'<div class="cap-area"><div class="cap-top"><span>予約済み人数</span><strong>'+s.p+'名</strong></div></div>':cup?'':'<div class="cap-area"><div class="cap-top"><span>予約済み人数</span><strong>'+s.p+' / '+s.cap+'名</strong></div>'+
       '<div class="cap-track"><div class="cap-fill '+fc+'" style="width:'+Math.min(s.ratio*100,100)+'%"></div></div></div>')+
       '<div class="fi-hint" style="margin-top:8px;">キャンセル待ち '+eventWaitlistCount(ev)+'件</div>'+
