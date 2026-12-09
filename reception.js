@@ -118,7 +118,8 @@ async function rLookupReservation(raw){
   rNotice('r-scan-message','');
   if(!rTodayEvents.length){rNotice('r-scan-message','本日の開催情報がありません。',true);return;}
   var id=parseResvNo(raw);
-  if(!id||id.pub.length!==4||id.sec.length!==8){
+  // 旧予約番号は公開IDが4文字、新形式は6文字。共通パーサーは両方に対応する。
+  if(!id||(id.pub.length!==4&&id.pub.length!==6)||id.sec.length!==8){
     rNotice('r-scan-message','予約番号を確認してください。',true);
     document.getElementById('r-camera-status').textContent='QRコードを読み取るか、予約番号を入力してください。';
     document.getElementById('r-camera-retry').classList.remove('r-hidden');return;
