@@ -703,7 +703,7 @@ async function adminCancelPerson(pub,sec,index){
       if(Array.isArray(teamData.individualTeamKeys)&&teamData.individualTeamKeys.indexOf(key)>=0){const next=teamData.individualTeamKeys.filter(function(x){return x!==key;});updates['teams/'+latest.evId+'/individualTeamKeys']=next.length?next:null;}
       if(Array.isArray(teamData.manualGroups)){const groups=teamData.manualGroups.map(function(group){return (Array.isArray(group)?group:objToList(group)).filter(function(x){return x!==key;});}).filter(function(group){return group.length>1;});if(JSON.stringify(groups)!==JSON.stringify(teamData.manualGroups))updates['teams/'+latest.evId+'/manualGroups']=groups.length?groups:null;}
     }else{
-      const sub=people.reduce(function(sum,p){return sum+(Number(p.fee)||0);},0),pr=evPricing(events[latest.evId]||{},settings),disc=pr.discOn&&people.length>=pr.discMin?Math.min(pr.discAmt,sub):0;
+      const sub=people.reduce(function(sum,p){return sum+(Number(p.fee)||0);},0),pr=evPricing(events[latest.evId]||{},settings),disc=(pr.discOn&&people.length>=pr.discMin?Math.min(pr.discAmt,sub):0)+(Number(latest.bundleDiscountPerPerson)||0)*people.length;
       updates['bookings/'+pub+'/'+sec+'/people']=people;updates['bookings/'+pub+'/'+sec+'/cnt']=people.length;updates['bookings/'+pub+'/'+sec+'/sub']=sub;updates['bookings/'+pub+'/'+sec+'/disc']=disc;updates['bookings/'+pub+'/'+sec+'/total']=Math.max(0,sub-disc);
       updates[seatPath]=Math.max(1,seatCountNow-1);
     }
