@@ -673,6 +673,37 @@
     "teams": {
       ".read": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true",
       ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
+    },
+    "morifutCupTournaments": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'morifut20252026@gmail.com' && auth.token.email_verified == true"
+    },
+    "morifutCupScores": {
+      ".read": true,
+      "$eventId": {
+        "$matchId": {
+          ".write": "root.child('morifutCupTournaments').child($eventId).child('matches').child($matchId).exists()",
+          ".validate": "newData.hasChildren(['drawVersion','updatedAt']) && newData.child('drawVersion').isString() && newData.child('drawVersion').val() == root.child('morifutCupTournaments').child($eventId).child('drawVersion').val() && newData.child('updatedAt').isNumber() && (!newData.child('scoreA').exists() || (newData.child('scoreA').isNumber() && newData.child('scoreA').val() >= 0 && newData.child('scoreA').val() <= 99)) && (!newData.child('scoreB').exists() || (newData.child('scoreB').isNumber() && newData.child('scoreB').val() >= 0 && newData.child('scoreB').val() <= 99)) && (!newData.child('revision').exists() || (newData.child('revision').isNumber() && newData.child('revision').val() >= 0))",
+          "drawVersion": {
+            ".validate": "newData.isString()"
+          },
+          "scoreA": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "scoreB": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "revision": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

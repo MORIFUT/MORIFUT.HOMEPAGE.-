@@ -261,6 +261,7 @@ function openDetail(id){
       '<div class="discount-box" style="margin:12px 0 0;padding:14px 18px;'+(pr.discOn&&pr.discAmt>0?'':'background:var(--bg);border-color:var(--border);')+'"><div class="disc-icon" style="font-size:18px;">'+(pr.discOn&&pr.discAmt>0?'★':'－')+'</div><div class="disc-h" style="margin:0;'+(pr.discOn&&pr.discAmt>0?'':'color:var(--text2);')+'">'+discTxt+'</div></div>'+
     '</div>'+
     (ev.detail?'<div class="dt-card"><div class="dt-ttl">開催内容・お知らせ</div><div class="dt-text">'+richText(ev.detail)+'</div></div>':'')+
+    (cup?'<a class="btn-p" style="display:block;text-align:center;margin:12px 0" href="morifut-cup-live.html?event='+encodeURIComponent(id)+'">MORIFUTCUP 試合状況・順位を見る</a>':'')+
     '<div class="cancel-box" style="margin-bottom:12px;"><h4>キャンセルについて</h4><p>当日のキャンセルはキャンセル料100%（参加費全額）を頂戴いたします。前日までは「予約確認・取消」ページから取り消しできます。</p></div>'+
     '<div class="dt-cta">'+btn+'</div><button class="btn-s" style="margin-top:4px;" onclick="copyEvLink(\''+esc(id)+'\')">この開催のリンクをコピー</button>';
   navToPage('ev-detail-pg');
