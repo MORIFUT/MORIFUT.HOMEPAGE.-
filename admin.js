@@ -93,7 +93,7 @@ function listen(path,cb){
     }else setStatus('読み込みエラー：'+path+'（'+code+'／Database Rulesを確認）',true);
   });
   let initialFallback=null;
-  if(path==='events')initialFallback=setTimeout(function(){if(receivedValue)return;r.once('value').then(function(s){if(!receivedValue)onValue(s);}).catch(function(e){console.error('Initial events read failed',e);});},1200);
+  if(path==='events')initialFallback=setTimeout(function(){if(receivedValue&&Object.keys(events||{}).length)return;r.once('value').then(function(s){if(!Object.keys(events||{}).length)onValue(s);}).catch(function(e){console.error('Initial events read failed',e);});},1200);
   listeners.push(function(){if(initialFallback)clearTimeout(initialFallback);r.off('value',fn);});
 }
 function detachAll(){listeners.forEach(function(f){f();});listeners=[];summaryEventsReady=false;summaryBookingsReady=false;if(attendanceSummaryTimer){clearTimeout(attendanceSummaryTimer);attendanceSummaryTimer=null;}}
