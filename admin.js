@@ -111,7 +111,7 @@ function publishAttendanceSummary(){
 function attachAll(){
   summaryEventsReady=false;summaryBookingsReady=false;
   setStatus('リアルタイム同期中 — 変更はすぐ公開ページに反映されます');
-  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();syncWaitlistCounts();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();syncScheduleExport();if(typeof renderPkTournament==='function')renderPkTournament();});
+  listen('events',function(s){events=s.val()||{};summaryEventsReady=true;publishAttendanceSummary();syncWaitlistCounts();if(!editingId)renderAdmEv();refreshBkFilter();renderAdmBk();syncScheduleExport();if(typeof renderPkTournament==='function')renderPkTournament();if(typeof renderMoriFutCupAdmin==='function')renderMoriFutCupAdmin();});
   listen('seats',function(s){seats=s.val()||{};renderAdmEv();});
   listen('settings',function(s){settings=Object.assign({},DEFAULT_SETTINGS,s.val()||{});renderSettings();});
   listen('bookings',function(s){bookings=s.val()||{};summaryBookingsReady=true;publishAttendanceSummary();syncWaitlistCounts();renderCupWaitlists();renderAdmBk();renderAlert();renderAdmEv();});
@@ -129,6 +129,7 @@ function switchTab(secId){
   document.querySelectorAll('.adm-sec').forEach(function(s){s.classList.toggle('on',s.id===secId);});
   if(secId==='sec-bk'){renderAdmBk();markSeen();}
   if(secId==='sec-pk'&&typeof renderPkTournament==='function')renderPkTournament();
+  if(secId==='sec-morifut-cup'&&typeof renderMoriFutCupAdmin==='function')renderMoriFutCupAdmin();
 }
 
 // ===== イベント管理 =====
