@@ -83,8 +83,7 @@ async function onUser(u){
 // ===== データ受信 =====
 function listen(path,cb){
   const r=db.ref(path);
-  let receivedValue=false;
-  const onValue=function(s){receivedValue=true;cb(s);};
+  const onValue=function(s){cb(s);};
   const fn=r.on('value',onValue,function(e){
     console.error(path,e);
     const code=(e&&e.code)||'UNKNOWN';
@@ -92,9 +91,8 @@ function listen(path,cb){
       setStatus('読み込みエラー：privateContacts（'+code+'）。運営ログインが '+ADMIN_EMAIL+' であることと、Firebaseに最新のDatabase Rulesが適用済みか確認してください。',true);
     }else setStatus('読み込みエラー：'+path+'（'+code+'／Database Rulesを確認）',true);
   });
-  let initialFallback=null;
-  if(path==='events')initialFallback=setTimeout(function(){if(receivedValue&&Object.keys(events||{}).length)return;r.once('value').then(function(s){if(!Object.keys(events||{}).length)onValue(s);}).catch(function(e){console.error('Initial events read failed',e);});},1200);
-  listeners.push(function(){if(initialFallback)clearTimeout(initialFallback);r.off('value',fn);});
+  if(path==='events')r.once('value').then(function(s){if(!Object.keys(events||{}).length)onValue(s);}).catch(function(e){console.error('Initial events read failed',e);});
+  listeners.push(function(){r.off('value',fn);});
 }
 function detachAll(){listeners.forEach(function(f){f();});listeners=[];summaryEventsReady=false;summaryBookingsReady=false;if(attendanceSummaryTimer){clearTimeout(attendanceSummaryTimer);attendanceSummaryTimer=null;}}
 function setStatus(t,err){const s=document.getElementById('sync-status');s.textContent=t;s.style.color=err?'#fca5a5':'';}
