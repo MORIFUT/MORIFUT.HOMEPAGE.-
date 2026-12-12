@@ -133,8 +133,9 @@
 
   function isTeamTournamentEvent(event) {
     if (!event) return false;
-    var isCup = typeof event.isCup === 'boolean' ? event.isCup : String(event.name || '').toUpperCase().replace(/[^A-Z0-9]/g, '').indexOf('MORIFUTCUP') >= 0;
-    return isCup && !/(PK|PENALTY)/i.test(String(event.name || ''));
+    var normalizedName = String(event.name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var isCup = typeof event.isCup === 'boolean' ? event.isCup : normalizedName.indexOf('MORIFUTCUP') >= 0;
+    return isCup && normalizedName.indexOf('MORIFUTCUP') >= 0;
   }
 
   return { FORMAT: FORMAT, MIN_TEAMS: MIN_TEAMS, MAX_TEAMS: MAX_TEAMS, MAX_GOALS: MAX_GOALS, list: list, makeFixtures: makeFixtures, buildSnapshot: buildSnapshot, calculateStandings: calculateStandings, isTeamTournamentEvent: isTeamTournamentEvent };

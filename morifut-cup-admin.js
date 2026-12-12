@@ -59,10 +59,12 @@
   }
   function render() {
     if (!select || !content || !window.MoriFutCupLeague) return;
-    var choices = eventsForLeague();
+    var choices = eventsForLeague().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '').localeCompare(String(b.time || '')); });
+    var today = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+    var recommended = choices.find(function (event) { return String(event.date || '') >= today; }) || choices[choices.length - 1] || null;
     var previous = currentEventId || select.value;
     var validPrevious = choices.some(function (event) { return event.id === previous; });
-    if (!validPrevious) previous = choices.length ? choices[0].id : '';
+    if (!validPrevious) previous = recommended ? recommended.id : '';
     select.innerHTML = choices.map(function (event) { return '<option value="' + esc(event.id) + '"' + (event.id === previous ? ' selected' : '') + '>' + esc([fmtDate(event.date), event.name].filter(Boolean).join(' ・ ')) + '</option>'; }).join('');
     if (!choices.length) { currentEventId = ''; content.innerHTML = '<div class="adm-box">ホームページで「大会」と表示される開催はありません。</div>'; return; }
     if (previous !== currentEventId) { currentEventId = previous; teamDraft = startingTeams(currentEventId, selectedEvent(), currentPublished(currentEventId)); }
