@@ -139,7 +139,10 @@ function switchTab(secId){
   document.querySelectorAll('.adm-sec').forEach(function(s){s.classList.toggle('on',s.id===secId);});
   if(secId==='sec-bk'){renderAdmBk();markSeen();}
   if(secId==='sec-pk'&&typeof renderPkTournament==='function')renderPkTournament();
-  if(secId==='sec-morifut-cup'&&typeof renderMoriFutCupAdmin==='function')renderMoriFutCupAdmin();
+  if(secId==='sec-morifut-cup'&&typeof renderMoriFutCupAdmin==='function'){
+    renderMoriFutCupAdmin();
+    db.ref('events').once('value').then(function(s){events=s.val()||{};renderMoriFutCupAdmin();}).catch(function(e){console.error('MORIFUTCUP events read failed',e);setStatus('大会開催を読み込めませんでした。通信状態とFirebaseの読取ルールを確認してください。',true);});
+  }
 }
 
 // ===== イベント管理 =====
