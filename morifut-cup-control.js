@@ -44,10 +44,8 @@
       var feedback = window.cupFeedback && window.cupFeedback[match.id];
       html += '<article class="fixture-card' + (match.complete ? ' is-complete' : '') + '">' +
         '<div class="fixture-head"><span>' + esc(match.title || ('第' + match.round + '節')) + '</span><span class="fixture-state">' + (match.complete ? '保存済み' : '未入力') + '</span></div>' +
-        '<div class="score-input-row"><span class="score-input-team">' + esc(a.name || 'チーム') + '</span>' +
-        '<input type="number" inputmode="numeric" min="0" max="99" step="1" value="' + scoreA + '" id="cup-score-a-' + esc(match.id) + '" aria-label="' + esc(a.name || 'Aチーム') + 'の得点">' +
-        '<span class="colon">—</span><input type="number" inputmode="numeric" min="0" max="99" step="1" value="' + scoreB + '" id="cup-score-b-' + esc(match.id) + '" aria-label="' + esc(b.name || 'Bチーム') + 'の得点">' +
-        '<span class="score-input-team right">' + esc(b.name || 'チーム') + '</span></div>' +
+        '<div class="score-input-row"><div class="score-team-control"><span class="score-input-team">' + esc(a.name || 'チーム') + '</span><button class="score-bump" type="button" aria-label="' + esc(a.name || 'Aチーム') + 'の得点を1点増やす" onclick="bumpMoriCupScore(\'' + esc(match.id) + '\',\'a\',1)">＋</button><input type="number" inputmode="numeric" min="0" max="99" step="1" value="' + scoreA + '" id="cup-score-a-' + esc(match.id) + '" aria-label="' + esc(a.name || 'Aチーム') + 'の得点"><button class="score-bump minus" type="button" aria-label="' + esc(a.name || 'Aチーム') + 'の得点を1点減らす" onclick="bumpMoriCupScore(\'' + esc(match.id) + '\',\'a\',-1)">−</button></div>' +
+        '<span class="colon">—</span><div class="score-team-control"><span class="score-input-team">' + esc(b.name || 'チーム') + '</span><button class="score-bump" type="button" aria-label="' + esc(b.name || 'Bチーム') + 'の得点を1点増やす" onclick="bumpMoriCupScore(\'' + esc(match.id) + '\',\'b\',1)">＋</button><input type="number" inputmode="numeric" min="0" max="99" step="1" value="' + scoreB + '" id="cup-score-b-' + esc(match.id) + '" aria-label="' + esc(b.name || 'Bチーム') + 'の得点"><button class="score-bump minus" type="button" aria-label="' + esc(b.name || 'Bチーム') + 'の得点を1点減らす" onclick="bumpMoriCupScore(\'' + esc(match.id) + '\',\'b\',-1)">−</button></div></div>' +
         '<div class="fixture-actions"><button type="button" class="reset-score" onclick="resetMoriCupScore(\'' + esc(match.id) + '\')"' + (!saved || busy[match.id] ? ' disabled' : '') + '>入力を消去</button>' +
         '<button type="button" class="save-score" onclick="saveMoriCupScore(\'' + esc(match.id) + '\')"' + (busy[match.id] ? ' disabled' : '') + '>' + (busy[match.id] ? '保存中…' : 'スコアを保存') + '</button></div>' +
         '<p class="match-feedback' + (feedback && feedback.error ? ' is-error' : '') + '" id="cup-feedback-' + esc(match.id) + '" role="status">' + esc(feedback && feedback.text || '') + '</p></article>';
@@ -102,6 +100,13 @@
     }, false);
   }
   window.saveMoriCupScore = function (matchId) { save(matchId, false); };
+  window.bumpMoriCupScore = function (matchId, side, delta) {
+    var field = document.getElementById('cup-score-' + (side === 'b' ? 'b' : 'a') + '-' + matchId);
+    if (!field) return;
+    ['a', 'b'].forEach(function (teamSide) { var scoreField = document.getElementById('cup-score-' + teamSide + '-' + matchId); if (scoreField && scoreField.value === '') scoreField.value = '0'; });
+    var value = field.value === '' ? 0 : Number(field.value);
+    field.value = String(Math.max(0, Math.min(MoriFutCupLeague.MAX_GOALS, value + delta)));
+  };
   window.resetMoriCupScore = function (matchId) { if (window.confirm('この試合の得点を消去しますか？')) save(matchId, true); };
 
   if (!validEventId) { root.innerHTML = '<div class="empty-state">大会IDがありません。運営管理画面から大会別のスコア入力ページを開いてください。</div>'; setConnection('大会IDなし', true); setMessage('大会IDなし', true); return; }

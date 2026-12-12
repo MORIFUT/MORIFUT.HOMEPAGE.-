@@ -7,7 +7,7 @@
   var select = document.getElementById('morifut-cup-event-select');
 
   function eventsForLeague() {
-    return typeof evArr === 'function' ? evArr().filter(function (event) { return MoriFutCupLeague.isTeamTournamentEvent(event); }) : [];
+    return Object.keys(events || {}).map(function (id) { return Object.assign({ id: id }, events[id] || {}); }).filter(function (event) { return MoriFutCupLeague.isTeamTournamentEvent(event); });
   }
   function currentPublished(eventId) {
     return morifutCupTournamentsData && morifutCupTournamentsData[eventId] || null;
