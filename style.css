@@ -628,13 +628,13 @@ textarea.fi{resize:vertical;min-height:72px;font-family:inherit;line-height:1.6;
 .adm-gal-item .btns{display:flex;gap:6px;padding:0 10px 10px;}
 .upload-zone{display:block;background:var(--surface);border:2px dashed var(--border2);border-radius:10px;padding:26px;text-align:center;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;transition:.2s;margin-bottom:12px;}
 .upload-zone:hover{border-color:var(--mid);color:var(--mid);}
-.contact-line{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.7;word-break:break-all;}
+.contact-line{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.7;word-break:normal;overflow-wrap:anywhere;line-break:strict;}
 .contact-line b{color:var(--navy);font-weight:800;margin-right:4px;}
 .btn-mini{background:#fff;border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:700;padding:6px 12px;border-radius:5px;cursor:pointer;transition:.2s;}
 .btn-mini:hover{border-color:var(--mid);color:var(--mid);}
 .warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px 18px;font-size:12px;color:#78350f;line-height:1.7;margin-bottom:14px;}
 .warn-box strong{color:#92400e;}
-.uid-box{font-family:'Courier New',monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;word-break:break-all;margin-top:8px;}
+.uid-box{font-family:'Courier New',monospace;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;word-break:normal;overflow-wrap:anywhere;margin-top:8px;}
 .btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:var(--text);border:1px solid var(--border2);padding:13px;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;transition:.2s;}
 .btn-google:hover{border-color:var(--mid);}
 .or-sep{display:flex;align-items:center;gap:10px;color:var(--text3);font-size:11px;margin:16px 0;}
@@ -877,3 +877,122 @@ body{line-break:strict;overflow-wrap:break-word}
 .event-card-photo{display:block;width:100%;height:auto!important;max-height:300px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center;background:#f1f5f9;border-radius:12px;margin:10px 0}
 .venue-photo-img,.booking-venue-figure img{height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center;background:#f1f5f9}
 .venue-admin-preview img{height:auto!important;max-height:360px!important;max-width:min(100%,520px);width:auto!important;object-fit:contain!important;object-position:center;background:#f1f5f9}
+
+/* MORIFUT official sports refresh — 2026-12 */
+:root{
+  --navy:#0b1d35;
+  --blue:#173f70;
+  --mid:#32699e;
+  --accent:#32699e;
+  --accent2:#81acd2;
+  --blue-light:#eaf1f8;
+  --bg:#f5f7fa;
+  --bg2:#edf2f7;
+  --surface:#fff;
+  --text:#182638;
+  --text2:#506176;
+  --text3:#7c8da0;
+  --border:#d9e2ec;
+  --border2:#c3d0df;
+}
+html{scroll-padding-top:76px}
+body{line-break:strict;overflow-wrap:break-word}
+header{height:68px;padding-inline:clamp(16px,4.5vw,72px);border-bottom-color:rgba(190,207,225,.75)}
+.logo-mark{font-size:21px;letter-spacing:2.5px}
+.logo-sub{font-size:9px;letter-spacing:1.5px}
+.hdr-nav button{font-size:12px;font-weight:700;letter-spacing:.15px}
+.hero{
+  min-height:690px;
+  align-items:stretch;
+  justify-content:center;
+  text-align:left;
+  padding:72px clamp(18px,5vw,72px) 40px;
+  background:#0b1d35 url("assets/hero-football.webp") center 58%/cover no-repeat!important;
+}
+.hero>div[style*="linear-gradient(160deg"]{
+  background:linear-gradient(90deg,rgba(5,15,31,.94) 0%,rgba(7,22,43,.84) 43%,rgba(8,24,46,.43) 100%)!important;
+}
+.hero::after{
+  background:linear-gradient(90deg,rgba(8,26,48,.18),transparent 72%),linear-gradient(0deg,rgba(5,15,30,.26),transparent 40%);
+}
+.hero-inner{
+  width:min(1160px,100%);
+  max-width:1160px;
+  margin:0 auto;
+  padding:66px 0 52px;
+  text-align:left;
+}
+.hero-pill{
+  margin-bottom:22px;
+  padding:7px 14px;
+  border-color:rgba(194,219,244,.38);
+  background:rgba(10,33,60,.58);
+  color:#d7e9fb;
+  font-size:10px;
+  letter-spacing:.11em;
+  line-height:1.5;
+  text-wrap:balance;
+}
+.hero-brand{font-size:clamp(60px,10vw,108px);margin-bottom:2px}
+.hero-brand span{color:#9bc5ec}
+.hero-tagline{margin-bottom:23px;font-size:10px;letter-spacing:.28em;color:rgba(227,239,251,.72)}
+.hero-catch{
+  max-width:780px;
+  margin-bottom:14px;
+  font-size:clamp(18px,2.25vw,25px);
+  line-height:1.48;
+  letter-spacing:0;
+  word-break:normal;
+  line-break:strict;
+  text-wrap:balance;
+}
+.hero-catch .hero-catch-line{display:block;max-width:100%;color:#fff}
+.hero-catch .hero-catch-line:last-child{color:#d5e7f8}
+.hero-desc{
+  max-width:38em;
+  margin:0 0 28px;
+  color:rgba(245,249,255,.88);
+  font-size:14px;
+  line-height:1.8;
+  text-wrap:pretty;
+}
+.hero-btns{justify-content:flex-start;gap:10px;margin-bottom:30px}
+.btn-hero-blue,.btn-hero-line{min-height:50px;padding:14px 22px;border-radius:8px;white-space:nowrap}
+.btn-hero-blue{background:linear-gradient(135deg,#4381ba,#2c6196);box-shadow:0 8px 22px rgba(7,24,46,.28)}
+.btn-hero-line{box-shadow:0 8px 22px rgba(7,24,46,.2)}
+.hero-stats{width:min(100%,460px);margin:0;border-color:rgba(214,231,247,.24);background:rgba(8,25,46,.52);backdrop-filter:blur(8px)}
+.hst{padding:14px 18px;text-align:left;border-right-color:rgba(214,231,247,.2)}
+.hst-n{font-size:23px;color:#acd0f0}
+.hst-l{font-size:10px;letter-spacing:.08em;color:rgba(231,241,251,.76)}
+.hero-catch,.sec-title,.sec-desc,.about-card h3,.about-card p,.ev-name,.cta-h,.cta-p,.faq-q{word-break:normal;line-break:strict;text-wrap:pretty}
+.contact-line{word-break:normal;overflow-wrap:anywhere;line-break:strict}
+.uid-box{word-break:normal;overflow-wrap:anywhere}
+.btn-hero-blue,.btn-hero-line{overflow-wrap:normal;word-break:keep-all}
+#about-sec,#schedule-sec,#gallery-sec,#price-sec,#faq-sec{scroll-margin-top:78px}
+@media(max-width:760px){
+  header{height:62px;padding-inline:16px}
+  .hero{min-height:620px;padding:62px 20px 24px;background-position:61% center!important}
+  .hero-inner{padding:44px 0 36px}
+  .hero-pill{max-width:100%;margin-bottom:17px;padding:6px 11px;font-size:9px;letter-spacing:.08em}
+  .hero-brand{font-size:clamp(58px,16vw,78px);letter-spacing:-.07em}
+  .hero-tagline{margin-bottom:18px;font-size:9px;letter-spacing:.22em}
+  .hero-catch{font-size:clamp(17px,4.9vw,21px);line-height:1.5;margin-bottom:12px}
+  .hero-desc{font-size:13px;line-height:1.75;margin-bottom:23px}
+  .hero-btns{margin-bottom:23px}
+  .hero-stats{max-width:420px;flex-direction:row}
+  .hst{padding:12px 10px;border-right:1px solid rgba(214,231,247,.2);border-bottom:0}
+  .hst:last-child{border-right:0}
+  .hst-n{font-size:20px}
+  .hst-l{font-size:9px;letter-spacing:.02em}
+}
+@media(max-width:420px){
+  .hero{padding-inline:16px}
+  .hero-inner{padding-top:34px;padding-bottom:28px}
+  .hero-pill{max-width:100%;font-size:8px;letter-spacing:.06em}
+  .hero-tagline{letter-spacing:.16em}
+  .hero-catch{font-size:17px}
+  .hero-btns{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,340px)}
+  .btn-hero-blue,.btn-hero-line{width:100%;justify-content:center}
+  .hst{padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.about-card,.ev-card,.price-card,.sns-card{transition:none}}
