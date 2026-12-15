@@ -9,9 +9,10 @@ var submitting=false;
 function renderMailHelp(){
   const help=document.getElementById('bk-email-help');
   if(!help)return;
+  if(waitlistActive()){help.textContent='キャンセル待ちの方はInstagram IDまたはメールアドレスのどちらかを入力してください。待機受付の確認メールは送信されません。';return;}
   help.textContent=safeUrl(settings.gasUrl)
-    ?'予約後に確認メールの送信処理を依頼しますが、実際の到着は送信権限や通信状況により異なります。予約番号も必ず保存してください。'
-    :'メール通知URLが未設定の場合、確認メールは送信されません。キャンセル待ちの方には入力いただいたメールまたはInstagramで運営からご連絡します。';
+    ?'入力すると予約確認メールの送信処理を依頼します。メール未入力でも予約できます。到着を確認できない場合があるため、予約番号とQRコードも保存してください。'
+    :'通常予約はメール未入力でも完了します。現在メール送信設定が未登録のため、メールを入力しても確認メールは送信されません。';
 }
 
 // ===== PAGE =====
@@ -89,8 +90,9 @@ function updateWaitlistFormHint(){
   const waiting=waitlistActive(),note=document.getElementById('bk-waitlist-note'),title=document.getElementById('bk-contact-title'),help=document.getElementById('bk-contact-help'),required=document.getElementById('bk-email-required');
   if(note){note.style.display=waiting?'block':'none';note.textContent=cupWaitlistMode?'チーム募集枠が満員です。キャンセル待ちとして受け付け、空きが出た場合は運営からご連絡します。':'定員に達しています。キャンセル待ちとして受け付け、空きが出た場合は運営からご連絡します。';}
   if(title)title.textContent=waiting?'連絡先（Instagramまたはメール必須）':'連絡先（任意）';
-  if(help)help.textContent=waiting?'キャンセル待ちの繰り上げ連絡に使用します。Instagram IDまたはメールアドレスのどちらかを入力してください。':'開催内容の変更などをご連絡する場合があります。LINE・Instagram・メールはいずれも任意です。';
+  if(help)help.textContent=waiting?'キャンセル待ちの繰り上げ連絡に使用します。Instagram IDまたはメールアドレスのどちらかを入力してください。':'メールで予約確認を受け取る場合はメールアドレスを入力してください。未入力でも通常予約は完了します。Instagram IDは任意です。';
   if(required)required.style.display=waiting?'inline':'none';
+  renderMailHelp();
 }
 function cupTeamLimits(ev){const min=Math.max(1,Number(ev&&ev.cupMinPlayers)||1),max=Math.max(min,Number(ev&&ev.cupMaxPlayers)||10);return{min:min,max:max};}
 function cupTeamCountLabel(ev){if(!isCupEvent(ev))return '';if(isCupIndividualOnly(ev)){const count=seatCount(seats,ev),cap=getCap(ev);return '<div class="cup-team-count"><span>予約済み人数</span><b>'+count+' / '+cap+'名</b><small>個人参加のみ・1〜10名で通常予約できます。</small></div>';}const n=cupTeamCount(ev),max=Number(ev.cupMaxTeams)||0,limits=cupTeamLimits(ev),individualMin=cupIndividualTeamMin(ev);return '<div class="cup-team-count"><span>参加チーム</span><b>'+n+(max?' / '+max:'')+'チーム</b><small>募集条件：1チーム '+limits.min+'〜'+limits.max+'名。チーム予約は1予約＝1チーム、個人参加は'+individualMin+'名以上で1チームとして表示</small></div>';}
@@ -134,7 +136,7 @@ function evCardHTML(ev){
 }
 function emptyHTML(){
   if(!loaded.events)return '<div class="ev-empty">イベント情報を読み込んでいます…</div>';
-  return '<div class="ev-empty">現在、予約受付中のイベントはありません。<br>次回の開催はLINEやInstagramでお知らせします。</div>';
+  return '<div class="ev-empty">現在、予約受付中のイベントはありません。<br>次回の開催はInstagramでお知らせします。</div>';
 }
 function renderHomeGrid(){
   const g=document.getElementById('home-ev-grid');if(!g)return;
@@ -291,7 +293,7 @@ function openBkForm(id){
   updateWaitlistFormHint();
   const photoBox=document.getElementById('bk-venue-photo');
   if(ev.venuePhoto&&String(ev.venuePhoto).indexOf('data:image/')===0){photoBox.innerHTML='<figure class="booking-venue-figure"><img src="'+esc(ev.venuePhoto)+'" alt="'+esc(ev.venue)+'の会場写真" loading="lazy"><figcaption>開催場所：'+esc(ev.venue)+'</figcaption></figure>';photoBox.style.display='block';}else{photoBox.innerHTML='';photoBox.style.display='none';}
-  ['bk-note','bk-email','bk-line','bk-ig','cup-team-name'].forEach(function(k){const el=document.getElementById(k);if(el)el.value='';});
+  ['bk-note','bk-email','bk-ig','cup-team-name'].forEach(function(k){const el=document.getElementById(k);if(el)el.value='';});
   navToPage('bk-form-pg');
   goStep1();
 }
@@ -405,7 +407,7 @@ function showStep(n){
 function goStep1(){showStep(1);renderPRows();updPP();}
 function contactVals(){
   const g=function(id){const el=document.getElementById(id);return el?el.value.trim():'';};
-  return{lineId:g('bk-line'),igId:g('bk-ig').replace(/^@+/,''),email:g('bk-email').toLowerCase(),note:g('bk-note')};
+  return{igId:g('bk-ig').replace(/^@+/,''),email:g('bk-email').toLowerCase(),note:g('bk-note')};
 }
 function goStep2(){
   const cupEv=findEv(curEvId);
@@ -457,7 +459,6 @@ function goStep2(){
     h+='<div class="cf-row"><span class="cf-k">'+(pCnt>1?'参加者'+(i+1):'参加者')+'</span><span class="cf-v">'+esc(d.name)+'<br><span style="font-size:12px;color:var(--text2);">'+d.gender+' / '+d.status+' / '+d.area+'</span><br><span style="font-size:11px;color:'+ri.col+';font-weight:800;">RANK '+d.rank+' '+ri.name+'</span></span></div>';
   }
   const ctList=[];
-  if(ct.lineId)ctList.push('LINE：'+esc(ct.lineId));
   if(ct.igId)ctList.push('Instagram：@'+esc(ct.igId));
   if(ct.email)ctList.push('メール：'+esc(ct.email));
   h+='<div class="cf-row"><span class="cf-k">連絡先</span><span class="cf-v" style="font-weight:500;">'+(ctList.length?ctList.join('<br>'):'未入力')+'</span></div>';
@@ -514,7 +515,6 @@ async function doSubmit(){
     else if(isGeneralWaitlist)rec.waitlist=true;
     if(cupTeamName)rec.cupTeamName=cupTeamName;
     if(ct.note)rec.note=ct.note.slice(0,500);
-    if(ct.lineId)rec.lineId=ct.lineId.slice(0,60);
     if(ct.igId)rec.igId=ct.igId.slice(0,60);
     if(ct.email)rec.emailOnFile=true;
 
@@ -543,7 +543,7 @@ async function doSubmit(){
   }catch(e){
     console.error(e);
     const errorCode=e&&e.code?e.code:'UNKNOWN';
-    alert('予約を保存できませんでした（'+errorCode+'）。通信状況をご確認のうえ、もう一度お試しください。\n解決しない場合はLINEからご連絡ください。');
+    alert('予約を保存できませんでした（'+errorCode+'）。通信状況をご確認のうえ、もう一度お試しください。\n解決しない場合はInstagramのDMからご連絡ください。');
   }finally{
     submitting=false;btn.disabled=false;btn.textContent=waitlistActive()?'キャンセル待ちに登録':'予約を確定する';
   }
@@ -572,7 +572,7 @@ async function doSubmitMultiple(){
       if(isCupEvent(ev))rec.cupEntryType=isCupIndividualOnly(ev)?'individual':cupEntryType;
       if(bundleDiscount)rec.bundleDiscountPerPerson=200;
       if(cupTeamName&&isCupEvent(ev)&&!isCupIndividualOnly(ev))rec.cupTeamName=cupTeamName;
-      if(ct.note)rec.note=ct.note.slice(0,500);if(ct.lineId)rec.lineId=ct.lineId.slice(0,60);if(ct.igId)rec.igId=ct.igId.slice(0,60);if(ct.email)rec.emailOnFile=true;
+      if(ct.note)rec.note=ct.note.slice(0,500);if(ct.igId)rec.igId=ct.igId.slice(0,60);if(ct.email)rec.emailOnFile=true;
       return{ev:ev,rec:rec};
     });
     let reservations=null,lastError=null;
@@ -600,8 +600,15 @@ async function doSubmitMultiple(){
     showMultiSuccess(reservations);
   }catch(e){
     console.error(e);
-    alert(e&&e.message&&e.message.indexOf('「')>=0?e.message:'まとめ予約を保存できませんでした（'+(e&&e.code?e.code:'通信エラー')+'）。開催枠の状況をご確認のうえ、もう一度お試しください。\n'+(e&&e.message?e.message:'解決しない場合はLINEからご連絡ください。'));
+    alert(e&&e.message&&e.message.indexOf('「')>=0?e.message:'まとめ予約を保存できませんでした（'+(e&&e.code?e.code:'通信エラー')+'）。開催枠の状況をご確認のうえ、もう一度お試しください。\n'+(e&&e.message?e.message:'解決しない場合はInstagramのDMからご連絡ください。'));
   }finally{submitting=false;if(btn){btn.disabled=false;btn.textContent=waitlistActive()?'キャンセル待ちに登録':'予約を確定する';}}
+}
+function setConfirmationEmailStatus(emailOnFile){
+  const el=document.getElementById('suc-email-status');if(!el)return;
+  el.style.display='block';
+  if(!emailOnFile){el.textContent='メールアドレス未入力のため、確認メールは送信されません。予約は完了しています。予約番号とQRコードを保存してください。';return;}
+  if(!safeUrl(settings.gasUrl)){el.textContent='予約は完了していますが、現在メール送信設定が未登録のため確認メールは送信されません。予約番号とQRコードを保存してください。';return;}
+  el.textContent='入力されたメールアドレス宛に確認メールの送信処理を依頼しました。実際の到着を確認できない場合があるため、予約番号とQRコードも保存してください。';
 }
 function showMultiSuccess(reservations){
   document.getElementById('suc-tag').textContent='まとめ予約完了';document.getElementById('suc-title').textContent='複数開催の予約が完了しました';
@@ -613,11 +620,13 @@ function showMultiSuccess(reservations){
     html+='<div style="border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin:12px 0;text-align:center;box-shadow:0 3px 12px rgba(11,36,66,.06);"><div style="font-weight:900;font-size:16px;color:var(--navy);">'+esc(ev.name)+'</div><div style="font-size:12px;color:var(--text2);margin:4px 0 10px;">'+fmtDate(ev.date)+' '+esc(ev.time)+'<br>'+esc(ev.venue)+'</div><div id="'+qrId+'" style="display:flex;justify-content:center;min-height:170px;align-items:center;"></div><div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy);margin:7px 0;">'+esc(no)+'</div>'+(rec.cupTeamName?'<div style="font-size:13px;font-weight:800;color:var(--navy);">チーム名・人数：'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</div>':'')+'<div style="font-size:12px;color:var(--text2);margin-top:4px;">参加 '+rec.cnt+'名　／　'+yen(rec.total)+'</div><button class="btn-s" style="margin-top:10px;" onclick="goCheckWith(\''+esc(no)+'\')">この開催の予約を確認・取消</button></div>';
   });
   document.getElementById('suc-det').innerHTML=html;
+  setConfirmationEmailStatus(!!(reservations[0]&&reservations[0].rec&&reservations[0].rec.emailOnFile));
   reservations.forEach(function(item,i){const node=document.getElementById('multi-booking-qr-'+i);if(node&&window.QRCode)new QRCode(node,{text:item.code,width:180,height:180,colorDark:'#0b2442',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else if(node)node.textContent='QRコードを表示できません。予約番号をご提示ください。';});
   showStep(3);window.scrollTo({top:0,behavior:'instant'});
 }
 function showSuccess(ev,rec){
-  document.getElementById('suc-tag').textContent='予約完了';document.getElementById('suc-title').textContent='ご予約ありがとうございます';document.getElementById('suc-message').innerHTML='当日お会いできることを楽しみにしております！<br>ご不明な点はLINEよりお気軽にお問い合わせください。';
+  setConfirmationEmailStatus(!!rec.emailOnFile);
+  document.getElementById('suc-tag').textContent='予約完了';document.getElementById('suc-title').textContent='ご予約ありがとうございます';document.getElementById('suc-message').innerHTML='当日お会いできることを楽しみにしております！<br>ご不明な点はInstagramのDMまたは予約確認メールへの返信でお問い合わせください。';
   document.getElementById('suc-number-label').textContent='予約番号';document.getElementById('suc-number-hint').textContent='予約の確認・取消と当日の受付に必要です。QRコードまたは予約番号を保存してください。';
   document.getElementById('suc-qr-wrap').style.display='block';document.querySelector('#step3 .suc-note').style.display='block';document.getElementById('suc-check-btn').style.display='block';document.getElementById('suc-check-btn').textContent='予約確認・取消';document.getElementById('suc-check-btn').onclick=function(){goCheckWith(lastResvNo);};
   document.getElementById('suc-resv-no').textContent=lastResvNo;
@@ -639,6 +648,7 @@ function showSuccess(ev,rec){
   showStep(3);window.scrollTo({top:0,behavior:'instant'});
 }
 function showCupWaitlistSuccess(ev,rec,email){
+  const emailStatus=document.getElementById('suc-email-status');if(emailStatus)emailStatus.style.display='none';
   document.getElementById('suc-tag').textContent='キャンセル待ち受付';document.getElementById('suc-title').textContent='キャンセル待ちを受け付けました';
   document.getElementById('suc-message').textContent='現時点では参加確定ではありません。空きが出た場合、運営からご連絡します。';
   document.getElementById('suc-number-label').textContent='キャンセル待ち受付番号';document.getElementById('suc-number-hint').textContent='受付内容の確認・取り消しに使います。参加確定の予約番号や会場受付用QRではありません。';
@@ -718,7 +728,7 @@ async function doCheck(){
   const raw=document.getElementById('check-input').value;
   if(!raw.trim()){alert('予約番号を入力してください');return;}
   const id=parseResvNo(raw);
-  const notFound='<div class="check-empty">該当する予約が見つかりませんでした。<br>予約番号をご確認のうえ、再度お試しください。<br><br>お分かりにならない場合はDMまたはLINEまでお問い合わせください。</div>';
+  const notFound='<div class="check-empty">該当する予約が見つかりませんでした。<br>予約番号をご確認のうえ、再度お試しください。<br><br>お分かりにならない場合はInstagramのDMからお問い合わせください。</div>';
   if(!id){res.innerHTML=notFound;return;}
   res.innerHTML='<div class="check-empty">検索しています…</div>';
   let b=null;
@@ -736,7 +746,7 @@ async function doCheck(){
   }).join('');
   const cancelArea=cancelable?
     '<button class="btn-cancel" onclick="cancelReservation()">この予約を取り消す</button><p style="font-size:11px;color:var(--text3);margin-top:10px;text-align:center;line-height:1.6;">取り消すと元に戻せません。<br>前日まで取り消し可能です。</p>':
-    '<div class="cancel-warn"><strong>取り消しについて</strong>開催当日・終了後はこちらから取り消しできません。<br>当日のキャンセルや変更は、DMまたはLINEからお願いいたします。</div><button class="btn-cancel" disabled>当日・当日以降は取り消しできません</button>';
+    '<div class="cancel-warn"><strong>取り消しについて</strong>開催当日・終了後はこちらから取り消しできません。<br>当日のキャンセルや変更は、InstagramのDMまたは予約確認メールへの返信でお願いいたします。</div><button class="btn-cancel" disabled>当日・当日以降は取り消しできません</button>';
   res.innerHTML='<div class="check-result"><div class="check-card">'+
     '<div class="check-card-top"><div class="cc-event">'+esc(b.evName)+'</div><div class="cc-date">予約番号 '+esc(id.no)+'</div></div>'+
     '<div class="check-card-body">'+
@@ -753,13 +763,13 @@ async function doCheck(){
 async function cancelReservation(){
   if(!checked)return;
   const id=checked.id,b=checked.b;
-  if(Date.now()>=b.cancelBefore){alert('開催当日・終了後はこちらから取り消しできません。DMまたはLINEからお願いいたします。');return;}
+  if(Date.now()>=b.cancelBefore){alert('開催当日・終了後はこちらから取り消しできません。InstagramのDMまたは予約確認メールへの返信でお願いいたします。');return;}
   if(!confirm((isWaitlistBooking(b)?'キャンセル待ち受付番号 ':'予約番号 ')+id.no+(isWaitlistBooking(b)?' の受付を取り消します。よろしいですか？':' の予約を取り消します。よろしいですか？')+'\nこの操作は元に戻せません。'))return;
   const up={};up['bookings/'+id.pub+'/'+id.sec]=null;if(!isWaitlistBooking(b))up['seats/'+b.evId+'/'+id.pub]=null;if(b.emailOnFile)up['privateContacts/'+id.pub+'/'+id.sec]=null;
   try{
     await db.ref().update(up);
   }
-  catch(e){console.error(e);alert('取り消しできませんでした。お手数ですがLINEからご連絡ください。');return;}
+  catch(e){console.error(e);alert('取り消しできませんでした。お手数ですがInstagramのDMからご連絡ください。');return;}
   if(!isWaitlistBooking(b)&&safeUrl(settings.gasUrl)){
     fetch(settings.gasUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'cancel',resvNo:id.no})}).catch(function(){});
   }

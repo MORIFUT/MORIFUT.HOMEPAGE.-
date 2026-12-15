@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MORIFUT | 岩手で気軽にフットサル・サッカーをするなら</title>
 <meta name="description" content="岩手・盛岡のフットサル・サッカーコミュニティMORIFUT。経験者も未経験も大歓迎。開催スケジュールの確認とWeb予約はこちら。">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
@@ -27,10 +27,7 @@
       <button onclick="navToPage('rank-pg')">ランク制度</button>
       <button onclick="navToPage('check-pg');renderCheckStart()">予約確認</button>
       </nav>
-    <a class="hdr-line" href="https://lin.ee/rH9oR1y" target="_blank" rel="noopener">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-      LINE予約
-    </a>
+    <a class="hdr-ig" href="https://www.instagram.com/mori_fut/" target="_blank" rel="noopener">Instagram</a>
   </div>
 </header>
 
@@ -92,16 +89,13 @@
         <span class="hero-catch-line">岩手で気軽に</span>
         <span class="hero-catch-line">フットサル・サッカーをするなら</span>
       </h1>
-      <p class="hero-desc">経験者も未経験者も大歓迎。参加のご相談はDM・LINEへ。</p>
+      <p class="hero-desc">経験者も未経験者も大歓迎。参加のご相談はInstagramのDMから。</p>
       <div class="hero-btns">
         <button class="btn-hero-blue" onclick="navToPage('booking-list-pg');renderEvList()">イベントを予約する</button>
-        <a class="btn-hero-line" href="https://lin.ee/rH9oR1y" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-          LINEで予約
-        </a>
+        <a class="btn-hero-ghost" href="https://www.instagram.com/mori_fut/" target="_blank" rel="noopener">Instagramでお問い合わせ</a>
       </div>
       <div class="hero-stats">
-        <div class="hst"><div class="hst-n">500+</div><div class="hst-l">累計参加者</div></div>
+        <div class="hst"><div class="hst-n">1,000+</div><div class="hst-l">累計参加者</div></div>
         <div class="hst"><div class="hst-n">8回</div><div class="hst-l">月間開催</div></div>
         <div class="hst"><div class="hst-n">大会</div><div class="hst-l">月1回予定</div></div>
       </div>
@@ -172,7 +166,6 @@
       <div class="sec-bar"></div>
       <p class="sec-desc">普段の活動風景やゲームの熱気を発信中！実際のプレーやアットホームな雰囲気をチェックしてください。</p>
       <div class="sns-grid">
-        <a class="sns-card" href="https://lin.ee/rH9oR1y" target="_blank" rel="noopener"><div class="sns-ico" style="background:#06C755;"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></div><div><div class="sns-name">LINE</div><div class="sns-sub">予約・お問い合わせ</div></div></a>
         <a class="sns-card" href="https://www.instagram.com/mori_fut?igsh=MTBkN3B1NDg4cGpoYg==" target="_blank" rel="noopener"><div class="sns-ico" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#bc1888);"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div><div><div class="sns-name">Instagram</div><div class="sns-sub">活動写真を発信中</div></div></a>
         <a class="sns-card" href="https://youtube.com/@morifut?si=CRbOkfMu97WlCdNp" target="_blank" rel="noopener"><div class="sns-ico" style="background:#FF0000;"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg></div><div><div class="sns-name">YouTube</div><div class="sns-sub">プレー動画を公開中</div></div></a>
         <a class="sns-card" href="https://www.tiktok.com/@morifut?_r=1&_t=ZS-92pjTsSrfHx" target="_blank" rel="noopener"><div class="sns-ico" style="background:#010101;"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg></div><div><div class="sns-name">TikTok</div><div class="sns-sub">ショート動画で発信中</div></div></a>
@@ -213,7 +206,7 @@
       <p class="price-note">※ 上記は基本料金です。開催日によって参加費や割引の有無が異なる場合があります。各イベントの「詳細」でご確認ください。</p>
       <div class="cancel-box">
         <h4>当日キャンセル・ドタキャンについて</h4>
-        <p>当日のキャンセルは固くお断りしております。万が一の場合はキャンセル料100%（参加費全額）を頂戴いたします。前日までにLINEでご連絡ください。</p>
+        <p>当日のキャンセルは固くお断りしております。万が一の場合はキャンセル料100%（参加費全額）を頂戴いたします。前日までにInstagramのDMまたは予約確認メールへの返信でご連絡ください。</p>
       </div>
     </div>
   </div>
@@ -267,9 +260,9 @@
         <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>サッカー未経験でも大丈夫ですか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">はい、もちろん大丈夫です。ランク制度を活用することで、チームに偏りのないようにします。</div></div>
         <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>一人参加でも大丈夫ですか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">大丈夫です。参加者の約50%が一人での参加からスタートしています。</div></div>
         <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>スパイクは必要ですか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">靴は動きやすい靴であればどのような靴でも大丈夫です！フットサル・スパイクでも参加可能です！</div></div>
-        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>雨天時はどうなりますか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">フットサルは天候に左右されないので行います。サッカーは基本的に行いますが、中止や予定変更の場合はInstagramやLINEなどでお知らせします。</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>雨天時はどうなりますか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">フットサルは天候に左右されないので行います。サッカーは基本的に行いますが、中止や予定変更の場合はInstagramでお知らせします。</div></div>
         <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>女性でも参加できますか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">はい、女性の方も多く参加されています。女性への激しいタックルは禁止されています。</div></div>
-        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>キャンセルの連絡はいつまでですか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">前日までにLINEでご連絡ください。当日キャンセルはキャンセル料100%が発生します。</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><div class="faq-q-l"><span class="faq-badge">Q</span><span>キャンセルの連絡はいつまでですか？</span></div><span class="faq-arr">▼</span></button><div class="faq-a">前日までにInstagramのDMまたは予約確認メールへの返信でご連絡ください。当日キャンセルはキャンセル料100%が発生します。</div></div>
       </div>
     </div>
   </div>
@@ -278,10 +271,10 @@
   <div class="cta-sec">
     <div class="cta-inner">
       <div class="cta-lbl">Join Us</div>
-      <h2 class="cta-h">開催スケジュールをLINEで確認して今すぐエントリー</h2>
-      <p class="cta-p">MORIFUT公式LINEから次回の開催スケジュールを手軽に確認できます。お問い合わせはDMまたはLINEまで</p>
+      <h2 class="cta-h">開催スケジュールを確認して今すぐエントリー</h2>
+      <p class="cta-p">開催スケジュールは本サイトで確認できます。お問い合わせはInstagramのDMから</p>
       <div class="cta-btns">
-        <a class="btn-hero-line" href="https://lin.ee/rH9oR1y" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>LINEで予約する</a>
+        <a class="btn-hero-ghost" href="https://www.instagram.com/mori_fut/" target="_blank" rel="noopener">Instagramでお問い合わせ</a>
         <button class="btn-hero-ghost" onclick="navToPage('booking-list-pg');renderEvList()">サイトから予約する</button>
       </div>
     </div>
@@ -309,7 +302,6 @@
           </div>
           <div class="ft-col">
             <h4>Links</h4>
-            <a href="https://lin.ee/rH9oR1y" target="_blank">LINE</a>
             <a href="https://www.instagram.com/mori_fut?igsh=MTBkN3B1NDg4cGpoYg==" target="_blank">Instagram</a>
             <a href="https://youtube.com/@morifut?si=CRbOkfMu97WlCdNp" target="_blank">YouTube</a>
             <a href="https://www.tiktok.com/@morifut?_r=1&_t=ZS-92pjTsSrfHx" target="_blank">TikTok</a>
@@ -319,7 +311,6 @@
       <div class="ft-bot">
         <div class="ft-copy">© MORIFUT Community. All Rights Reserved.</div>
         <div class="ft-sns">
-          <a class="ftsn" style="background:#06C755;" href="https://lin.ee/rH9oR1y" target="_blank"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></a>
           <a class="ftsn" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);" href="https://www.instagram.com/mori_fut?igsh=MTBkN3B1NDg4cGpoYg==" target="_blank"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
           <a class="ftsn" style="background:#FF0000;" href="https://youtube.com/@morifut?si=CRbOkfMu97WlCdNp" target="_blank"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg></a>
           <a class="ftsn" style="background:#111;" href="https://www.tiktok.com/@morifut?_r=1&_t=ZS-92pjTsSrfHx" target="_blank"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg></a>
@@ -407,12 +398,13 @@
         <div class="fc">
           <div class="fc-ttl" id="bk-contact-title">連絡先（任意）</div>
           <p class="fc-sub" id="bk-contact-help">開催内容の変更などをご連絡する場合があります。キャンセル待ちの場合は、Instagram IDまたはメールアドレスのどちらかが必須です。</p>
-          <div class="fg2">
-            <div class="fg"><label class="fl">LINE ID</label><input class="fi" id="bk-line" autocomplete="off" placeholder="例：morifut_line" maxlength="60"></div>
-            <div class="fg"><label class="fl">Instagram ID</label><input class="fi" id="bk-ig" autocomplete="off" placeholder="例：@mori_fut" maxlength="60"></div>
+          <div class="fg">
+            <label class="fl" for="bk-ig">Instagram ID（任意）</label>
+            <input class="fi" id="bk-ig" autocomplete="off" placeholder="例：@mori_fut" maxlength="60">
           </div>
-          <div class="fg" style="margin-top:12px;"><label class="fl" for="bk-email">メールアドレス <span id="bk-email-required" style="display:none;color:#dc2626;">（キャンセル待ちの場合は必須）</span></label><input class="fi" id="bk-email" type="email" autocomplete="email" inputmode="email" placeholder="例：name@example.com" maxlength="254"></div>
-          <div class="fi-hint">入力いただいた連絡先は運営のみが確認でき、予約に関するご連絡以外には使用しません。</div>
+          <div class="fg" style="margin-top:12px;"><label class="fl" for="bk-email">メールアドレス（任意） <span id="bk-email-required" style="display:none;color:#dc2626;">（キャンセル待ちはInstagram IDまたはメール必須）</span></label><input class="fi" id="bk-email" type="email" autocomplete="email" inputmode="email" placeholder="例：name@example.com" maxlength="254"></div>
+          <div class="fi-hint" id="bk-email-help">メールで予約確認を受け取りたい場合に入力してください。未入力でも通常予約は完了します。</div>
+          <div class="fi-hint">メールアドレスは公開予約情報とは分けて保存し、予約に関する連絡にのみ使用します。</div>
         </div>
         <div class="fc">
           <div class="fc-ttl">備考欄</div>
@@ -437,7 +429,8 @@
           <div class="suc-circle">✓</div>
           <p class="suc-tag" id="suc-tag">予約完了</p>
           <h2 class="suc-h" id="suc-title">ご予約ありがとうございます</h2>
-          <p class="suc-p" id="suc-message">当日お会いできることを楽しみにしております！<br>ご不明な点はLINEよりお気軽にお問い合わせください。</p>
+          <p class="suc-p" id="suc-message">当日お会いできることを楽しみにしております！<br>ご不明な点はInstagramのDMまたは予約確認メールへの返信でお問い合わせください。</p>
+          <div class="fi-hint" id="suc-email-status" style="display:none;max-width:460px;margin:12px auto;"></div>
           <div class="resv-no-box">
             <div class="resv-no-label" id="suc-number-label">予約番号</div>
             <div class="resv-no" id="suc-resv-no">—</div>
@@ -454,7 +447,7 @@
           <div class="suc-det" id="suc-det"></div>
           <div class="suc-note">
             <strong>キャンセルについて</strong>
-            当日のキャンセルはキャンセル料100%が発生します。欠席の場合は必ず前日までにLINEでご連絡ください。
+            当日のキャンセルはキャンセル料100%が発生します。欠席の場合は前日までにInstagramのDMまたは予約確認メールへの返信でご連絡ください。
           </div>
           <div style="display:flex;gap:10px;max-width:400px;margin:0 auto;flex-wrap:wrap;">
             <button class="btn-s" onclick="goHome()" style="flex:1;min-width:130px;">ホームに戻る</button>
@@ -481,7 +474,7 @@
           <input class="fi" id="check-input" placeholder="例：MF-AB12-CD34EF56" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;font-family:'Courier New',monospace;" onkeydown="if(event.key==='Enter')doCheck()">
         </div>
         <button class="btn-p" onclick="doCheck()">予約を検索する</button>
-        <p style="font-size:12px;color:var(--text3);margin-top:14px;line-height:1.7;text-align:center;">予約番号は予約完了時に発行されます。<br>お分かりにならない場合はDMまたはLINEまでお問い合わせください。</p>
+        <p style="font-size:12px;color:var(--text3);margin-top:14px;line-height:1.7;text-align:center;">予約番号は予約完了時に発行されます。<br>お分かりにならない場合はInstagramのDMからお問い合わせください。</p>
       </div>
       <div id="check-result"></div>
     </div>
