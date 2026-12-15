@@ -867,8 +867,8 @@ header{background:rgba(255,255,255,.95);border-bottom-color:rgba(198,211,226,.8)
 .adm-bar,.cta-sec,footer{background:linear-gradient(120deg,#071a31,#12385f)}
 @media(max-width:760px){body{background-attachment:scroll}.sub-hero{background-position:70% center}}
 
-/* Japanese line wrapping: avoid fixed breaks and stranded punctuation */
-body{line-break:strict;overflow-wrap:break-word}
+/* Japanese line wrapping: preserve words and avoid stranded punctuation */
+body{line-break:strict;overflow-wrap:normal}
 .hero-catch,.sec-title,.sec-desc,.about-card h3,.about-card p,.ev-name,.cta-h,.cta-p,.faq-q{word-break:normal;line-break:strict;text-wrap:pretty}
 .hero-catch{max-width:min(100%,820px)}
 .hero-catch span{display:block;margin-top:.12em}
@@ -905,7 +905,7 @@ body{line-break:strict;overflow-wrap:break-word}
   --border2:#c3d0df;
 }
 html{scroll-padding-top:76px}
-body{line-break:strict;overflow-wrap:break-word}
+body{line-break:strict;overflow-wrap:normal}
 header{height:68px;padding-inline:clamp(16px,4.5vw,72px);border-bottom-color:rgba(190,207,225,.75)}
 .logo-mark{font-size:21px;letter-spacing:2.5px}
 .logo-sub{font-size:9px;letter-spacing:1.5px}
@@ -977,6 +977,19 @@ header{height:68px;padding-inline:clamp(16px,4.5vw,72px);border-bottom-color:rgb
 .contact-line{word-break:normal;overflow-wrap:anywhere;line-break:strict}
 .uid-box{word-break:normal;overflow-wrap:anywhere}
 .btn-hero-blue,.btn-hero-line{overflow-wrap:normal;word-break:keep-all}
+.email-benefit{
+  display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;padding:15px 16px;
+  border:1px solid #adc6df;border-left:5px solid #32699e;border-radius:10px;
+  background:linear-gradient(135deg,#eff5fb 0%,#fff 100%);color:#18334f;
+}
+.email-benefit-mark{
+  display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;
+  background:#32699e;color:#fff;font-size:18px;font-weight:900;line-height:1;
+}
+.email-benefit-copy{min-width:0}
+.email-benefit-copy strong{display:block;margin-bottom:4px;color:#102b47;font-size:16px;font-weight:900;line-height:1.45}
+.email-benefit-copy p{margin:0;color:#334f6b;font-size:13px;line-height:1.65}
+.email-benefit-copy small{display:block;margin-top:5px;color:#61758a;font-size:11px;line-height:1.5}
 #about-sec,#schedule-sec,#gallery-sec,#price-sec,#faq-sec{scroll-margin-top:78px}
 @media(max-width:760px){
   header{height:62px;padding-inline:16px}
@@ -1003,5 +1016,11 @@ header{height:68px;padding-inline:clamp(16px,4.5vw,72px);border-bottom-color:rgb
   .hero-btns{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,340px)}
   .btn-hero-blue,.btn-hero-line{width:100%;justify-content:center}
   .hst{padding-inline:8px}
+}
+@media(max-width:480px){
+  .email-benefit{gap:9px;padding:12px}
+  .email-benefit-mark{width:32px;height:32px;font-size:16px}
+  .email-benefit-copy strong{font-size:15px}
+  .email-benefit-copy p{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.about-card,.ev-card,.price-card,.sns-card{transition:none}}

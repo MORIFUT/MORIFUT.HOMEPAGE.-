@@ -8,11 +8,27 @@ var submitting=false;
 
 function renderMailHelp(){
   const help=document.getElementById('bk-email-help');
+  const contactHelp=document.getElementById('bk-contact-help');
   if(!help)return;
-  if(waitlistActive()){help.textContent='キャンセル待ちの方はInstagram IDまたはメールアドレスのどちらかを入力してください。待機受付の確認メールは送信されません。';return;}
-  help.textContent=safeUrl(settings.gasUrl)
-    ?'入力すると予約確認メールの送信処理を依頼します。メール未入力でも予約できます。到着を確認できない場合があるため、予約番号とQRコードも保存してください。'
-    :'通常予約はメール未入力でも完了します。現在メール送信設定が未登録のため、メールを入力しても確認メールは送信されません。';
+  const title=document.getElementById('email-benefit-title'),text=document.getElementById('email-benefit-text'),foot=document.getElementById('email-benefit-foot');
+  const configured=safeUrl(settings.gasUrl);
+  if(waitlistActive()){
+    if(title)title.textContent='キャンセル待ちの連絡先として使います';
+    if(text)text.textContent='空きが出た場合のご連絡に使用します。Instagram IDまたはメールアドレスのどちらかを入力してください。';
+    if(foot)foot.textContent='キャンセル待ちの予約確認メールは送信されません。';
+    help.textContent='キャンセル待ちの連絡先として利用します。予約確認メールは送信されません。';
+    if(contactHelp)contactHelp.textContent='空きが出た場合のご連絡先です。Instagram IDまたはメールアドレスのどちらかを入力してください。';
+    return;
+  }
+  if(title)title.textContent=configured?'メール登録で、予約確認と大切な連絡を受け取れます':'メール登録で、開催変更などの連絡先を登録できます';
+  if(text)text.textContent=configured?'予約確認メールを送信します。開催中止・変更などの大切なお知らせや、予約に関する連絡先としても利用します。':'開催中止・変更などの大切なお知らせや、予約に関する連絡先として利用します。';
+  if(foot)foot.textContent=configured?'メールアドレスは任意です。未入力でも予約できます。受信設定もご確認ください。':'メールアドレスは任意です。現在、予約確認メールの送信設定が未完了です。';
+  help.textContent=configured
+    ?'入力したアドレスに予約確認メールを送信します。予約番号とQRコードも保存してください。'
+    :'現在、予約確認メールは送信されません。未入力でも予約できます。';
+  if(contactHelp)contactHelp.textContent=configured
+    ?'メールアドレスは予約確認メールの送信と、開催中止・変更などの重要なご連絡に使用します。'
+    :'メールアドレスは開催中止・変更などのご連絡先として利用します。現在、予約確認メールの送信設定は未完了です。';
 }
 
 // ===== PAGE =====
@@ -87,10 +103,9 @@ function sameDayBookingEventError(ev,seatMap){
 function eventWaitlistCount(ev){return Math.max(0,Number(ev&&ev.waitlistCount)||0);}
 function waitlistActive(){return !!(waitlistMode||cupWaitlistMode);}
 function updateWaitlistFormHint(){
-  const waiting=waitlistActive(),note=document.getElementById('bk-waitlist-note'),title=document.getElementById('bk-contact-title'),help=document.getElementById('bk-contact-help'),required=document.getElementById('bk-email-required');
+  const waiting=waitlistActive(),note=document.getElementById('bk-waitlist-note'),title=document.getElementById('bk-contact-title'),required=document.getElementById('bk-email-required');
   if(note){note.style.display=waiting?'block':'none';note.textContent=cupWaitlistMode?'チーム募集枠が満員です。キャンセル待ちとして受け付け、空きが出た場合は運営からご連絡します。':'定員に達しています。キャンセル待ちとして受け付け、空きが出た場合は運営からご連絡します。';}
   if(title)title.textContent=waiting?'連絡先（Instagramまたはメール必須）':'連絡先（任意）';
-  if(help)help.textContent=waiting?'キャンセル待ちの繰り上げ連絡に使用します。Instagram IDまたはメールアドレスのどちらかを入力してください。':'メールで予約確認を受け取る場合はメールアドレスを入力してください。未入力でも通常予約は完了します。Instagram IDは任意です。';
   if(required)required.style.display=waiting?'inline':'none';
   renderMailHelp();
 }
