@@ -20,14 +20,14 @@ function renderMailHelp(){
     if(contactHelp)contactHelp.textContent='空きが出た場合のご連絡先です。Instagram IDまたはメールアドレスのどちらかを入力してください。';
     return;
   }
-  if(title)title.textContent=configured?'メール登録で、予約確認と大切な連絡を受け取れます':'メール登録で、開催変更などの連絡先を登録できます';
-  if(text)text.textContent=configured?'予約確認メールを送信します。開催中止・変更などの大切なお知らせや、予約に関する連絡先としても利用します。':'開催中止・変更などの大切なお知らせや、予約に関する連絡先として利用します。';
+  if(title)title.textContent=configured?'メール登録で、予約確認・受付QR・会場案内を受け取れます':'メール登録で、開催変更などの連絡先を登録できます';
+  if(text)text.textContent=configured?'予約確認メールに予約番号・受付用QRコード・会場マップURLを記載します。開催中止・変更などの大切なお知らせにも利用します。':'開催中止・変更などの大切なお知らせや、予約に関する連絡先として利用します。';
   if(foot)foot.textContent=configured?'メールアドレスは任意です。未入力でも予約できます。受信設定もご確認ください。':'メールアドレスは任意です。現在、予約確認メールの送信設定が未完了です。';
   help.textContent=configured
-    ?'入力したアドレスに予約確認メールを送信します。予約番号とQRコードも保存してください。'
+    ?'入力したアドレスに予約確認メール（受付QRコード・会場マップURL付き）を送信します。'
     :'現在、予約確認メールは送信されません。未入力でも予約できます。';
   if(contactHelp)contactHelp.textContent=configured
-    ?'メールアドレスは予約確認メールの送信と、開催中止・変更などの重要なご連絡に使用します。'
+    ?'予約確認メールを送信し、開催中止・変更などの重要なご連絡にも使用します。'
     :'メールアドレスは開催中止・変更などのご連絡先として利用します。現在、予約確認メールの送信設定は未完了です。';
 }
 
@@ -521,6 +521,7 @@ async function doSubmit(){
     const cupTeamNameEl=document.getElementById('cup-team-name'),cupTeamName=cupEntryType==='team'&&cupTeamNameEl?cupTeamNameEl.value.trim().slice(0,40):'';
     const rec={
       evId:ev.id,evName:ev.name,evDate:ev.date,evTime:ev.time,venue:ev.venue,
+      mapUrl:safeUrl(ev.mapUrl)||(ev.venue?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.venue):''),
       cnt:pCnt,sub:isWaitlist?0:c.sub,disc:isWaitlist?0:c.disc,total:isWaitlist?0:c.total,
       people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:isWaitlist?0:feeFor(pr,d.status)};}),
       cancelBefore:isWaitlist?8640000000000000:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
@@ -580,7 +581,8 @@ async function doSubmitMultiple(){
     const cupTeamNameEl=document.getElementById('cup-team-name'),cupTeamName=cupEntryType==='team'&&cupTeamNameEl?cupTeamNameEl.value.trim().slice(0,40):'';
     const bundleEvents=cupBundleDiscountEventIds(bookingEvents),items=bookingEvents.map(function(ev){
       const pr=evPricing(ev,settings),base=calcPrice(pr,people),bundleDiscount=bundleEvents.has(ev.id)?200*people.length:0,c={sub:base.sub,disc:base.disc+bundleDiscount,total:Math.max(0,base.total-bundleDiscount)},rec={
-        evId:ev.id,evName:ev.name,evDate:ev.date,evTime:ev.time,venue:ev.venue,cnt:pCnt,sub:c.sub,disc:c.disc,total:c.total,
+        evId:ev.id,evName:ev.name,evDate:ev.date,evTime:ev.time,venue:ev.venue,
+        mapUrl:safeUrl(ev.mapUrl)||(ev.venue?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.venue):''),cnt:pCnt,sub:c.sub,disc:c.disc,total:c.total,
         people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:feeFor(pr,d.status)};}),
         cancelBefore:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
       };
