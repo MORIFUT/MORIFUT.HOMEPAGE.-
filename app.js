@@ -58,6 +58,16 @@ function cupIndividualTeamMin(ev){return Math.max(2,Math.min(30,Number(ev&&ev.cu
 function cupTeamCount(ev){const seatMap=seats[ev&&ev.id]||{},individual=new Set(Array.isArray(ev&&ev.cupIndividualTeamPubs)?ev.cupIndividualTeamPubs.map(String):[]),pubs=Object.keys(seatMap),groupCount=pubs.filter(function(pub){return Number(seatMap[pub])>=2&&!individual.has(String(pub));}).length,individualCount=pubs.reduce(function(n,pub){return n+(individual.has(String(pub))||Number(seatMap[pub])===1?Number(seatMap[pub])||1:0);},0),min=Math.max(1,cupTeamLimits(ev).min);return groupCount+(individualCount?Math.ceil(individualCount/min):0);}
 function cupTeamSlotsUsed(ev,seatMap){seatMap=seatMap||seats[ev&&ev.id]||{};const individual=new Set(Array.isArray(ev&&ev.cupIndividualTeamPubs)?ev.cupIndividualTeamPubs.map(String):[]),pubs=Object.keys(seatMap),teamCount=pubs.filter(function(pub){return Number(seatMap[pub])>=2&&!individual.has(String(pub));}).length,individualCount=pubs.reduce(function(n,pub){return n+(individual.has(String(pub))||Number(seatMap[pub])===1?Number(seatMap[pub])||1:0);},0),min=Math.max(1,cupTeamLimits(ev).min);return teamCount+(individualCount?Math.ceil(individualCount/min):0);}
 function isWaitlistBooking(b){return !!(b&&(b.cupWaitlist||b.waitlist));}
+function eventMapUrl(record){
+  const explicit=safeUrl(record&&record.mapUrl);if(explicit)return explicit;
+  const query=String(record&&record.schoolMode&&record.schoolMapQuery||record&&record.venue||'').trim();
+  return query?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query):'';
+}
+function schoolMapLinkHTML(record){
+  if(!record||!record.schoolMode)return '';
+  const url=eventMapUrl(record);if(!url)return '';
+  return '<a class="dt-map" href="'+esc(url)+'" target="_blank" rel="noopener">小学校の場所をGoogleマップで確認</a>';
+}
 function selectedBookingEvents(){
   const ids=Array.isArray(selectedBookingEventIds)?selectedBookingEventIds:[];
   const ordered=[curEvId].concat(ids.filter(function(id){return id!==curEvId;})),seen={};
@@ -253,7 +263,7 @@ function openDetail(id){
   document.getElementById('dt-pill').textContent=ev.type==='soccer'?'SOCCER':'FUTSAL';
   document.getElementById('dt-title').textContent=ev.name;
   document.getElementById('dt-meta').textContent=fmtDateLong(ev.date)+'  '+ev.time;
-  const map=safeUrl(ev.mapUrl)||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.venue||''));
+  const map=eventMapUrl(ev);
   let discTxt='この開催はグループ割引の対象外です';
   if(pr.discOn&&pr.discAmt>0)discTxt=pr.discMin+'名以上の同時予約で、合計から'+pr.discAmt.toLocaleString()+'円OFF';
   const btn=s.closed?'<button class="btn-p" disabled style="opacity:.5;cursor:not-allowed;">受付は終了しました</button>':
@@ -261,7 +271,7 @@ function openDetail(id){
   document.getElementById('dt-body').innerHTML=
     '<div class="dt-card"><div class="dt-ttl">開催情報</div>'+
       '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDateLong(ev.date)+'<br>'+esc(ev.time)+'</span></div>'+
-      '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'<br><a class="dt-map" href="'+esc(map)+'" target="_blank" rel="noopener">地図を開く</a></span></div>'+
+      '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'<br><a class="dt-map" href="'+esc(map)+'" target="_blank" rel="noopener">'+(ev.schoolMode?'小学校の場所をGoogleマップで確認':'地図を開く')+'</a></span></div>'+
       '<div class="cf-row"><span class="cf-k">種目</span><span class="cf-v">'+tLabel(ev.type)+'</span></div>'+
       '<div class="cf-row"><span class="cf-k">'+(cup?'募集条件':'参加状況')+'</span><span class="cf-v">'+(cup?'1チーム '+limits.min+'〜'+limits.max+'名'+(Number(ev.cupMaxTeams)?' ／ 募集上限 '+Number(ev.cupMaxTeams)+'チーム':''):'<span'+(!s.closed&&!s.full&&s.rem<=3?' style="color:#dc2626;font-weight:800;"':'')+'>'+s.p+' / '+s.cap+'名'+(s.closed?'（受付終了）':s.full?'（満員・キャンセル待ち受付中）':'（残り'+s.rem+'枠）')+'</span>')+'</span></div>'+
       (cup&&!isCupIndividualOnly(ev)?'<div class="cf-row"><span class="cf-k">予約済み人数</span><span class="cf-v">'+s.p+'名</span></div>':'')+
@@ -306,6 +316,8 @@ function openBkForm(id){
   setCupEntryType('individual');
   renderSameDayBookingChoices();
   updateWaitlistFormHint();
+  const schoolMapBox=document.getElementById('bk-school-map');
+  if(schoolMapBox){schoolMapBox.innerHTML=schoolMapLinkHTML(ev);schoolMapBox.style.display=ev.schoolMode&&eventMapUrl(ev)?'block':'none';}
   const photoBox=document.getElementById('bk-venue-photo');
   if(ev.venuePhoto&&String(ev.venuePhoto).indexOf('data:image/')===0){photoBox.innerHTML='<figure class="booking-venue-figure"><img src="'+esc(ev.venuePhoto)+'" alt="'+esc(ev.venue)+'の会場写真" loading="lazy"><figcaption>開催場所：'+esc(ev.venue)+'</figcaption></figure>';photoBox.style.display='block';}else{photoBox.innerHTML='';photoBox.style.display='none';}
   ['bk-note','bk-email','bk-ig','cup-team-name'].forEach(function(k){const el=document.getElementById(k);if(el)el.value='';});
@@ -464,7 +476,7 @@ function goStep2(){
   }else{
     h='<div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(ev.name)+'</span></div>'+
     '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div>'+
-    '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'</span></div>'+
+    '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+(ev.schoolMode&&eventMapUrl(ev)?'<br>'+schoolMapLinkHTML(ev):'')+'</span></div>'+
     (isCupEvent(ev)?'<div class="cf-row"><span class="cf-k">参加方法</span><span class="cf-v">'+(isCupIndividualOnly(ev)?'個人参加（通常予約）':cupEntryType==='team'?(cupWaitlistMode?'チーム参加（キャンセル待ち）':'チーム参加（1チーム）'):'個人参加（個人参加チームに合流）')+'</span></div>':'')+
     (cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(cupTeamName)+'（'+pCnt+'名）</span></div>':'')+
     '<div class="cf-row"><span class="cf-k">'+(cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+pCnt+'名</span></div>';
@@ -521,7 +533,7 @@ async function doSubmit(){
     const cupTeamNameEl=document.getElementById('cup-team-name'),cupTeamName=cupEntryType==='team'&&cupTeamNameEl?cupTeamNameEl.value.trim().slice(0,40):'';
     const rec={
       evId:ev.id,evName:ev.name,evDate:ev.date,evTime:ev.time,venue:ev.venue,
-      mapUrl:safeUrl(ev.mapUrl)||(ev.venue?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.venue):''),
+      mapUrl:eventMapUrl(ev),schoolMode:!!ev.schoolMode,schoolMapQuery:ev.schoolMapQuery||'',
       cnt:pCnt,sub:isWaitlist?0:c.sub,disc:isWaitlist?0:c.disc,total:isWaitlist?0:c.total,
       people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:isWaitlist?0:feeFor(pr,d.status)};}),
       cancelBefore:isWaitlist?8640000000000000:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
@@ -582,7 +594,7 @@ async function doSubmitMultiple(){
     const bundleEvents=cupBundleDiscountEventIds(bookingEvents),items=bookingEvents.map(function(ev){
       const pr=evPricing(ev,settings),base=calcPrice(pr,people),bundleDiscount=bundleEvents.has(ev.id)?200*people.length:0,c={sub:base.sub,disc:base.disc+bundleDiscount,total:Math.max(0,base.total-bundleDiscount)},rec={
         evId:ev.id,evName:ev.name,evDate:ev.date,evTime:ev.time,venue:ev.venue,
-        mapUrl:safeUrl(ev.mapUrl)||(ev.venue?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ev.venue):''),cnt:pCnt,sub:c.sub,disc:c.disc,total:c.total,
+        mapUrl:eventMapUrl(ev),schoolMode:!!ev.schoolMode,schoolMapQuery:ev.schoolMapQuery||'',cnt:pCnt,sub:c.sub,disc:c.disc,total:c.total,
         people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:feeFor(pr,d.status)};}),
         cancelBefore:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
       };
@@ -634,7 +646,7 @@ function showMultiSuccess(reservations){
   document.getElementById('suc-resv-no').textContent='下の開催ごとのカードをご確認ください';document.getElementById('suc-qr-wrap').style.display='none';
   document.querySelector('#step3 .suc-note').style.display='block';const check=document.getElementById('suc-check-btn');check.style.display='block';check.textContent='予約確認・取消ページへ';check.onclick=function(){navToPage('check-pg');};
   let html='';reservations.forEach(function(item,i){const ev=item.ev,rec=item.rec,no=item.code,qrId='multi-booking-qr-'+i;
-    html+='<div style="border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin:12px 0;text-align:center;box-shadow:0 3px 12px rgba(11,36,66,.06);"><div style="font-weight:900;font-size:16px;color:var(--navy);">'+esc(ev.name)+'</div><div style="font-size:12px;color:var(--text2);margin:4px 0 10px;">'+fmtDate(ev.date)+' '+esc(ev.time)+'<br>'+esc(ev.venue)+'</div><div id="'+qrId+'" style="display:flex;justify-content:center;min-height:170px;align-items:center;"></div><div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy);margin:7px 0;">'+esc(no)+'</div>'+(rec.cupTeamName?'<div style="font-size:13px;font-weight:800;color:var(--navy);">チーム名・人数：'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</div>':'')+'<div style="font-size:12px;color:var(--text2);margin-top:4px;">参加 '+rec.cnt+'名　／　'+yen(rec.total)+'</div><button class="btn-s" style="margin-top:10px;" onclick="goCheckWith(\''+esc(no)+'\')">この開催の予約を確認・取消</button></div>';
+    html+='<div style="border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin:12px 0;text-align:center;box-shadow:0 3px 12px rgba(11,36,66,.06);"><div style="font-weight:900;font-size:16px;color:var(--navy);">'+esc(ev.name)+'</div><div style="font-size:12px;color:var(--text2);margin:4px 0 10px;">'+fmtDate(ev.date)+' '+esc(ev.time)+'<br>'+esc(ev.venue)+(ev.schoolMode&&eventMapUrl(ev)?'<br>'+schoolMapLinkHTML(ev):'')+'</div><div id="'+qrId+'" style="display:flex;justify-content:center;min-height:170px;align-items:center;"></div><div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--navy);margin:7px 0;">'+esc(no)+'</div>'+(rec.cupTeamName?'<div style="font-size:13px;font-weight:800;color:var(--navy);">チーム名・人数：'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</div>':'')+'<div style="font-size:12px;color:var(--text2);margin-top:4px;">参加 '+rec.cnt+'名　／　'+yen(rec.total)+'</div><button class="btn-s" style="margin-top:10px;" onclick="goCheckWith(\''+esc(no)+'\')">この開催の予約を確認・取消</button></div>';
   });
   document.getElementById('suc-det').innerHTML=html;
   setConfirmationEmailStatus(!!(reservations[0]&&reservations[0].rec&&reservations[0].rec.emailOnFile));
@@ -656,7 +668,7 @@ function showSuccess(ev,rec){
   document.getElementById('suc-det').innerHTML=
     '<div class="cf-row"><span class="cf-k">イベント</span><span class="cf-v">'+esc(ev.name)+'</span></div>'+
     '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(ev.date)+' '+esc(ev.time)+'</span></div>'+
-    '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+'</span></div>'+
+    '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(ev.venue)+(ev.schoolMode&&eventMapUrl(ev)?'<br>'+schoolMapLinkHTML(ev):'')+'</span></div>'+
     (rec.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(rec.cupTeamName)+'（'+rec.cnt+'名）</span></div>':'')+
     '<div class="cf-row"><span class="cf-k">'+(rec.cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+rec.cnt+'名</span></div>'+
     '<div class="cf-row"><span class="cf-k">合計金額</span><span class="cf-v" style="color:var(--mid);font-size:18px;font-weight:900;">'+yen(rec.total)+'</span></div>'+
@@ -768,7 +780,7 @@ async function doCheck(){
     '<div class="check-card-top"><div class="cc-event">'+esc(b.evName)+'</div><div class="cc-date">予約番号 '+esc(id.no)+'</div></div>'+
     '<div class="check-card-body">'+
       '<div class="cf-row"><span class="cf-k">日時</span><span class="cf-v">'+fmtDate(b.evDate)+' '+esc(b.evTime)+'</span></div>'+
-      '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(b.venue||'')+'</span></div>'+
+      '<div class="cf-row"><span class="cf-k">会場</span><span class="cf-v">'+esc(b.venue||'')+(b.schoolMode&&eventMapUrl(b)?'<br>'+schoolMapLinkHTML(b):'')+'</span></div>'+
       (b.cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(b.cupTeamName)+'（'+b.cnt+'名）</span></div>':'')+
       '<div class="cf-row"><span class="cf-k">'+(b.cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+b.cnt+'名</span></div>'+
       '<div class="cf-row"><span class="cf-k">合計金額</span><span class="cf-v" style="color:var(--mid);font-size:16px;font-weight:900;">'+yen(b.total)+'</span></div>'+

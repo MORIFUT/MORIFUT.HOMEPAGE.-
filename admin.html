@@ -178,7 +178,9 @@
             <div class="fg"><label class="fl">種目</label><select class="fi" id="f-type" onchange="onTypeChange()"><option value="futsal">フットサル</option><option value="soccer">サッカー</option></select></div>
             <div class="fg"><label class="fl">日付<span class="req">*</span></label><input type="date" class="fi" id="f-date"></div>
             <div class="fg"><label class="fl">時間<span class="req">*</span></label><input class="fi" id="f-time" placeholder="例：19:00〜21:00"></div>
-            <div class="fg" style="grid-column:1/-1;"><label class="fl">会場<span class="req">*</span></label><input class="fi" id="f-venue" placeholder="例：盛岡市体育館 A面"></div>
+            <div class="fg" style="grid-column:1/-1;"><label class="fl">会場<span class="req">*</span></label><input class="fi" id="f-venue" placeholder="例：盛岡市立〇〇小学校 体育館"></div>
+            <div class="fg" style="grid-column:1/-1;"><label class="chk-row"><input type="checkbox" id="f-schoolMode" onchange="toggleSchoolMode()"> 小学校モードをオンにする</label><div class="fi-hint">オンにすると、予約フォーム・予約完了画面・予約確認メールに「小学校の場所をGoogleマップで確認」リンクを表示します。</div></div>
+            <div class="fg" id="f-school-map-query-wrap" style="grid-column:1/-1;display:none;"><label class="fl">Googleマップで検索する学校名（任意）</label><input class="fi" id="f-schoolMapQuery" placeholder="未入力の場合は会場名を検索します"><div class="fi-hint">地図URL欄に直接URLを設定した場合は、そのURLが優先されます。</div></div>
           <div class="fg" style="grid-column:1/-1;"><label class="fl">会場の写真（任意）</label><input type="file" class="fi" id="f-venuePhotoFile" accept="image/*" onchange="setVenuePhoto(this.files&&this.files[0])"><div class="fi-hint">予約者が場所をイメージできる写真を1枚登録できます。自動で縮小して保存します。</div><div id="f-venuePhotoPreview" style="margin-top:8px;"></div></div>
             <div class="fg" id="f-cap-row"><label class="fl">定員（名）</label><input type="number" class="fi" id="f-cap" min="1" max="200"></div>
             <div class="fg" id="f-extra-row"><label class="fl">LINE等で受けた予約（名）</label><input type="number" class="fi" id="f-extra" min="0" max="200" value="0"><div class="fi-hint">Web以外の予約人数。残り枠の計算に含めます。</div></div>
@@ -364,7 +366,7 @@
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
 <script src="assets/js/html-to-image.min.js?v=1.11.13"></script>
-<script src="admin.js?v=63"></script>
+<script src="admin.js?v=64"></script>
 <script src="pk-tournament.js?v=20"></script>
 <script src="morifut-cup-tournament.js?v=3"></script><script src="morifut-cup-admin.js?v=3"></script><link rel="stylesheet" href="morifut-cup-admin.css?v=3">
 </body>

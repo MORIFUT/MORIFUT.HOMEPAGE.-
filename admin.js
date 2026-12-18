@@ -167,6 +167,7 @@ function evBadges(ev){
   else if(ev.closed)h+='<span class="badge-s closed">受付停止中</span>';
   if(pr.flatOn||pr.adult!==d.adult||pr.student!==d.student)h+='<span class="badge-s price">'+(pr.flatOn?'参加費一律':'料金変更')+'</span>';
   if(pr.discOn!==d.discOn||(pr.discOn&&(pr.discMin!==d.discMin||pr.discAmt!==d.discAmt)))h+='<span class="badge-s price">'+(pr.discOn?'割引変更':'割引なし')+'</span>';
+  if(ev.schoolMode)h+='<span class="badge-s price">小学校モード</span>';
   return h;
 }
 function evCard(ev){
@@ -302,13 +303,14 @@ function fillDefaultPrice(){
   syncDiscInputs();
 }
 function onTypeChange(){if(!editingId||!val('f-cap'))setVal('f-cap',CAP[val('f-type')]);}
+function toggleSchoolMode(){const enabled=!!document.getElementById('f-schoolMode').checked,wrap=document.getElementById('f-school-map-query-wrap');if(wrap)wrap.style.display=enabled?'block':'none';}
 function openEvForm(id,copyFrom){
   editingId=id||null;
   cupIndividualMinTouched=false;
   const src=id?Object.assign({id:id},events[id]):(copyFrom?Object.assign({},events[copyFrom]):null);
   document.getElementById('ev-form-ttl').textContent=id?'イベント情報を編集':copyFrom?'イベントを複製して作成':'新規イベント作成';
   document.getElementById('ev-save-btn').textContent=id?'保存する':'作成する';
-  venuePhotoData=src?(src.venuePhoto||''):'';cupPhotoData=src?(src.cupPhoto||''):'';document.getElementById('f-isCup').checked=!!(src&&isCupEvent(src));document.getElementById('f-cupIndividualOnly').checked=!!(src&&src.cupIndividualOnly);setVal('f-cupDetail',src&&src.cupDetail||'');setVal('f-cupMaxTeams',src&&src.cupMaxTeams||'');setVal('f-cupMinPlayers',src&&src.cupMinPlayers||1);setVal('f-cupMaxPlayers',src&&src.cupMaxPlayers||10);setVal('f-cupFlatFee',src&&src.cupFlatFee!=null?src.cupFlatFee:1000);document.getElementById('f-cupPriceMode').value=src&&src.cupFlatFeeOn?'flat':'by-status';toggleCupFields();const cupInput=document.getElementById('f-cupPhotoFile');if(cupInput)cupInput.value='';renderCupPhotoPreview();
+  venuePhotoData=src?(src.venuePhoto||''):'';cupPhotoData=src?(src.cupPhoto||''):'';document.getElementById('f-schoolMode').checked=!!(src&&src.schoolMode);setVal('f-schoolMapQuery',src&&src.schoolMapQuery||'');toggleSchoolMode();document.getElementById('f-isCup').checked=!!(src&&isCupEvent(src));document.getElementById('f-cupIndividualOnly').checked=!!(src&&src.cupIndividualOnly);setVal('f-cupDetail',src&&src.cupDetail||'');setVal('f-cupMaxTeams',src&&src.cupMaxTeams||'');setVal('f-cupMinPlayers',src&&src.cupMinPlayers||1);setVal('f-cupMaxPlayers',src&&src.cupMaxPlayers||10);setVal('f-cupFlatFee',src&&src.cupFlatFee!=null?src.cupFlatFee:1000);document.getElementById('f-cupPriceMode').value=src&&src.cupFlatFeeOn?'flat':'by-status';toggleCupFields();const cupInput=document.getElementById('f-cupPhotoFile');if(cupInput)cupInput.value='';renderCupPhotoPreview();
   const photoInput=document.getElementById('f-venuePhotoFile');if(photoInput)photoInput.value='';renderVenuePhotoPreview();
   if(src){
     const pr=evPricing(src,settings);
@@ -317,7 +319,7 @@ function openEvForm(id,copyFrom){
     setVal('f-adult',pr.adult);setVal('f-student',pr.student);document.getElementById('f-discOn').checked=pr.discOn;setVal('f-discMin',pr.discMin);setVal('f-discAmt',pr.discAmt);
     setVal('f-detail',src.detail);setVal('f-map',src.mapUrl);document.getElementById('f-closed').checked=copyFrom?false:!!src.closed;
   }else{
-    ['f-name','f-date','f-time','f-venue','f-detail','f-map'].forEach(function(k){setVal(k,'');});setVal('f-cupIndividualTeamMin',3);
+    ['f-name','f-date','f-time','f-venue','f-detail','f-map','f-schoolMapQuery'].forEach(function(k){setVal(k,'');});document.getElementById('f-schoolMode').checked=false;toggleSchoolMode();setVal('f-cupIndividualTeamMin',3);
     setVal('f-type','futsal');setVal('f-cap',CAP.futsal);setVal('f-extra',0);setVal('f-venueCost',0);document.getElementById('f-closed').checked=false;
     fillDefaultPrice();
   }
@@ -350,7 +352,7 @@ async function saveEvForm(){
     cap:Math.max(1,num('f-cap',CAP[val('f-type')])),extraP:Math.max(0,num('f-extra',0)),venueCost:Math.max(0,num('f-venueCost',0)),
     priceAdult:Math.max(0,num('f-adult',d.adult)),priceStudent:Math.max(0,num('f-student',d.student)),
     discOn:document.getElementById('f-discOn').checked,discMin:Math.max(2,num('f-discMin',d.discMin)),discAmt:Math.max(0,num('f-discAmt',d.discAmt)),
-    detail:val('f-detail').trim(),mapUrl:mapUrl,closed:document.getElementById('f-closed').checked,isCup:isCup,cupIndividualOnly:cupIndividualOnly,cupPhoto:cupPhotoData,cupDetail:val('f-cupDetail').trim().slice(0,1500),cupMaxTeams:Math.max(0,Math.min(64,num('f-cupMaxTeams',0))),cupMinPlayers:cupMinPlayers,cupMaxPlayers:cupMaxPlayers,cupIndividualTeamMin:cupIndividualMin,cupFlatFeeOn:isCup&&val('f-cupPriceMode')==='flat',cupFlatFee:Math.max(0,num('f-cupFlatFee',d.adult)),
+    detail:val('f-detail').trim(),mapUrl:mapUrl,schoolMode:document.getElementById('f-schoolMode').checked,schoolMapQuery:val('f-schoolMapQuery').trim().slice(0,200),closed:document.getElementById('f-closed').checked,isCup:isCup,cupIndividualOnly:cupIndividualOnly,cupPhoto:cupPhotoData,cupDetail:val('f-cupDetail').trim().slice(0,1500),cupMaxTeams:Math.max(0,Math.min(64,num('f-cupMaxTeams',0))),cupMinPlayers:cupMinPlayers,cupMaxPlayers:cupMaxPlayers,cupIndividualTeamMin:cupIndividualMin,cupFlatFeeOn:isCup&&val('f-cupPriceMode')==='flat',cupFlatFee:Math.max(0,num('f-cupFlatFee',d.adult)),
     cancelBefore:dayStartJST(date),venuePhoto:venuePhotoData,updatedAt:Date.now()
   };
   try{

@@ -77,7 +77,7 @@ function handleBooking_(id) {
   lines.push('日時　　：' + fmtDate_(b.evDate) + ' ' + (b.evTime || ''));
   lines.push('会場　　：' + (b.venue || ''));
   if (venueUrl) {
-    lines.push('会場マップ：' + venueUrl);
+    lines.push((b.schoolMode ? '小学校のGoogleマップ：' : '会場マップ：') + venueUrl);
   }
   lines.push('参加人数：' + b.cnt + '名');
   people.forEach(function (p, i) {
@@ -117,7 +117,7 @@ function handleBooking_(id) {
         '<p><b>イベント：</b>' + escapeHtml_(b.evName) + '</p>',
         '<p><b>日時：</b>' + escapeHtml_(fmtDate_(b.evDate) + ' ' + (b.evTime || '')) + '</p>',
         '<p><b>会場：</b>' + escapeHtml_(b.venue || '') + '</p>',
-        venueUrl ? '<p><b>会場URL：</b><a href="' + escapeHtml_(venueUrl) + '" target="_blank" rel="noopener">Googleマップで会場を確認</a></p>' : '',
+        venueUrl ? '<p><b>' + (b.schoolMode ? '小学校の場所：' : '会場URL：') + '</b><a href="' + escapeHtml_(venueUrl) + '" target="_blank" rel="noopener">Googleマップで' + (b.schoolMode ? '小学校' : '会場') + 'を確認</a></p>' : '',
         '<p><b>参加人数：</b>' + escapeHtml_(b.cnt) + '名</p>',
         '<p><b>参加者：</b>' + people.map(function (p) { return escapeHtml_(p.name); }).join('、') + '</p>',
         '<p><b>合計金額：</b>' + escapeHtml_(yen_(b.total)) + '（当日お支払い）</p>',
@@ -154,7 +154,7 @@ function handleBooking_(id) {
     '予約が入りました。', '',
     '予約番号：' + id.no,
     'イベント：' + b.evName + '（' + fmtDate_(b.evDate) + ' ' + (b.evTime || '') + '）',
-    venueUrl ? '会場URL：' + venueUrl : '',
+    venueUrl ? (b.schoolMode ? '小学校のGoogleマップ：' : '会場URL：') + venueUrl : '',
     '人数　　：' + b.cnt + '名 / ' + yen_(b.total),
     '参加者　：' + people.map(function (p) { return p.name; }).join('、'),
     '参加者への確認メール：' + participantStatus,
@@ -260,7 +260,7 @@ function venueUrlForBooking_(booking) {
     }
   }
   if (url) return url;
-  const venue = String(booking && booking.venue || '').trim();
+  const venue = String(booking && booking.schoolMode && booking.schoolMapQuery || booking && booking.venue || '').trim();
   return venue ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(venue) : '';
 }
 function validHttpsUrl_(value) {
