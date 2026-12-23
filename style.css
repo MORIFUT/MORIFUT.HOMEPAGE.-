@@ -1079,3 +1079,81 @@ html.christmas-theme .hero::after{content:"";position:absolute;inset:0;z-index:1
   html.christmas-theme .hero::after{opacity:.38}
 }
 @media(prefers-reduced-motion:reduce){.xmas-tree,.xmas-wreath,.xmas-snowman,.xmas-santa{animation:none!important}html.christmas-theme .hero::after{animation:none}}
+
+/* Whole-site holiday skin: decorations stay in normal flow and never sit over copy. */
+html.christmas-theme .christmas-art{
+  position:relative;inset:auto;z-index:3;display:flex;width:100%;height:52px;margin:0 auto 5px;
+  align-items:center;justify-content:center;gap:12px;overflow:visible;pointer-events:none
+}
+html.christmas-theme .christmas-art svg{
+  position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;flex:none;width:auto;
+  height:47px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.2))
+}
+html.christmas-theme .christmas-art .xmas-tree{width:auto;height:49px;animation:holiday-sway 5s ease-in-out infinite}
+html.christmas-theme .christmas-art .xmas-wreath{width:auto;height:44px;animation:holiday-sway 6s ease-in-out infinite reverse}
+html.christmas-theme .christmas-art .xmas-snowman{width:auto;height:44px;animation:holiday-bob 4.2s ease-in-out infinite}
+html.christmas-theme .christmas-art .xmas-santa{width:auto;height:48px;animation:holiday-bob 4.8s ease-in-out infinite reverse}
+
+/* Gentle snowfall is painted into page backgrounds, behind text, cards and controls. */
+html.christmas-theme body{
+  background-color:#f3f7f3;
+  background-image:radial-gradient(2px 2px at 22px 28px,rgba(255,255,255,.78) 98%,transparent),radial-gradient(1.5px 1.5px at 112px 158px,rgba(255,255,255,.65) 98%,transparent),radial-gradient(2px 2px at 210px 86px,rgba(255,255,255,.72) 98%,transparent),linear-gradient(180deg,#eef5ef,#f7f7f0);
+  background-size:190px 220px,270px 290px,310px 330px,cover;
+  background-position:0 -220px,90px -290px,40px -330px,center;
+  background-attachment:fixed;animation:christmas-page-snow 20s linear infinite
+}
+@keyframes christmas-page-snow{
+  from{background-position:0 -220px,90px -290px,40px -330px,center}
+  to{background-position:0 220px,90px 290px,40px 330px,center}
+}
+html.christmas-theme #home>div:not(.hero){
+  background-image:radial-gradient(2px 2px at 28px 42px,rgba(255,255,255,.78) 98%,transparent),radial-gradient(1.5px 1.5px at 154px 128px,rgba(255,255,255,.65) 98%,transparent)!important;
+  background-size:230px 240px,310px 290px;animation:christmas-section-snow 22s linear infinite
+}
+@keyframes christmas-section-snow{from{background-position:0 -240px,90px -290px}to{background-position:0 240px,90px 290px}}
+
+/* Navigation, booking steps, schedule cards, details, confirmation and footer. */
+html.christmas-theme header{border-bottom:1px solid rgba(210,166,75,.52)}
+html.christmas-theme header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-5px;height:8px;pointer-events:none;
+  background:radial-gradient(circle at 8px 4px,#d94a4e 0 2px,transparent 2.6px),radial-gradient(circle at 28px 4px,#e9c35e 0 2px,transparent 2.6px),radial-gradient(circle at 48px 4px,#4b9a68 0 2px,transparent 2.6px);
+  background-size:60px 8px;filter:drop-shadow(0 1px 2px rgba(70,40,20,.18))
+}
+html.christmas-theme .logo-mark span{color:#b72c3b}
+html.christmas-theme .hdr-ig{background:linear-gradient(135deg,#205a43,#174632)}
+html.christmas-theme .sub-hero{
+  background:radial-gradient(ellipse at 90% 10%,rgba(210,166,75,.23),transparent 33%),linear-gradient(125deg,#09281e,#174b36 58%,#102f24);
+  border-bottom:2px solid rgba(210,166,75,.62)
+}
+html.christmas-theme .sub-hero::after{opacity:.28;background:radial-gradient(2px 2px at 20px 28px,rgba(255,255,255,.75) 98%,transparent),repeating-linear-gradient(90deg,transparent 0 79px,rgba(220,242,220,.08) 80px 81px);background-size:180px 190px,auto}
+html.christmas-theme .sub-hero h1,html.christmas-theme .sub-hero h2,html.christmas-theme .sub-hero p{color:#fffdf5}
+html.christmas-theme .sub-hero .sec-label,html.christmas-theme .sub-hero .sub-back{color:#f1d88f}
+html.christmas-theme .sec-label,.sec-title::after{color:#a62937}
+html.christmas-theme .section h2::after,html.christmas-theme .sec-title::after{background:linear-gradient(90deg,#b72c3b,#d2a64b)}
+html.christmas-theme .ev-card-top,html.christmas-theme .check-card-top,html.christmas-theme .cal-hd,html.christmas-theme .btbl th{background:linear-gradient(105deg,#123b2d,#286148)}
+html.christmas-theme .ev-book-btn,html.christmas-theme .btn-p,html.christmas-theme .btn-hero-blue{background:linear-gradient(115deg,#b72c3b,#982331);box-shadow:0 5px 18px rgba(140,35,48,.22)}
+html.christmas-theme .ev-book-btn:hover,html.christmas-theme .btn-p:hover{background:#8f1e2a}
+html.christmas-theme .about-card,html.christmas-theme .price-card,html.christmas-theme .sns-card,html.christmas-theme .ev-card,html.christmas-theme .rule-col,html.christmas-theme .faq-wrap,html.christmas-theme .fc,html.christmas-theme .cf-card,html.christmas-theme .dt-card,html.christmas-theme .rk-card,html.christmas-theme .check-search-box,html.christmas-theme .check-card,html.christmas-theme .check-empty,html.christmas-theme .stat-cell,html.christmas-theme .cal,html.christmas-theme .tm-card,html.christmas-theme .l-card{
+  background-color:#fffdf8;border-color:#dce6dc;box-shadow:0 8px 24px rgba(21,65,43,.08)
+}
+html.christmas-theme .ev-card:hover,html.christmas-theme .about-card:hover,html.christmas-theme .sns-card:hover,html.christmas-theme .price-card:hover{border-color:#b72c3b;box-shadow:0 12px 30px rgba(21,65,43,.12)}
+html.christmas-theme .ev-foot,html.christmas-theme .cal-wd{background:#edf3ec;color:#365b45}
+html.christmas-theme .cal-d.sat{color:#26724b}
+html.christmas-theme .cal-d.sun{color:#b72c3b}
+html.christmas-theme .fi,html.christmas-theme .venue-inp{border-color:#cbd9cd}
+html.christmas-theme .fi:focus,html.christmas-theme .venue-inp:focus{border-color:#388058;box-shadow:0 0 0 3px rgba(56,128,88,.13)}
+html.christmas-theme .email-benefit{border-color:#d7c790;border-left-color:#b72c3b;background:linear-gradient(120deg,#fff6ed,#fffdf7);color:#3d483d}
+html.christmas-theme .email-benefit-mark{background:#205a43}
+html.christmas-theme .cta-sec,html.christmas-theme footer,html.christmas-theme .adm-bar{background:linear-gradient(120deg,#09281e,#174b36);border-top-color:rgba(210,166,75,.42)}
+html.christmas-theme .section:nth-of-type(even)::before{border-color:rgba(50,112,75,.12);background:linear-gradient(90deg,transparent,rgba(210,166,75,.07),transparent)}
+@media(max-width:760px){
+  html.christmas-theme .christmas-art{height:44px;gap:9px;margin-bottom:2px}
+  html.christmas-theme .christmas-art .xmas-tree{height:42px}
+  html.christmas-theme .christmas-art .xmas-wreath{height:37px}
+  html.christmas-theme .christmas-art .xmas-snowman{height:37px}
+  html.christmas-theme .christmas-art .xmas-santa{height:41px}
+  html.christmas-theme body{background-attachment:scroll;animation:none}
+}
+@media(prefers-reduced-motion:reduce){html.christmas-theme body,html.christmas-theme #home>div:not(.hero){animation:none}}
+
+html.christmas-theme{--white:#fffdf6}
