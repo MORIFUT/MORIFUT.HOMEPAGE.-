@@ -1057,3 +1057,25 @@ html.christmas-theme footer{border-top-color:rgba(210,166,75,.45)}
 @media(max-width:600px){.christmas-greeting{margin-bottom:12px;padding:6px 12px;font-size:9px}.christmas-greeting span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html.christmas-theme .hero::before{animation:none}}
 /* ===== END TEMPORARY CHRISTMAS THEME ===== */
+
+/* Festive hero decorations: original inline SVG artwork, active only during the seasonal theme. */
+.christmas-art{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+html.christmas-theme .christmas-art{display:block}
+.christmas-art svg{position:absolute;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.22))}
+.xmas-tree{width:clamp(84px,10vw,132px);height:auto;left:max(1.5vw,calc((100vw - 1280px)/2));bottom:5%;animation:holiday-sway 5s ease-in-out infinite}
+.xmas-wreath{width:clamp(68px,8vw,108px);height:auto;right:max(3vw,calc((100vw - 1180px)/2));top:14%;animation:holiday-sway 6s ease-in-out infinite reverse}
+.xmas-snowman{width:clamp(65px,7.5vw,98px);height:auto;left:clamp(90px,14vw,205px);bottom:12%;animation:holiday-bob 4.2s ease-in-out infinite}
+.xmas-santa{width:clamp(82px,10vw,132px);height:auto;right:max(1.5vw,calc((100vw - 1280px)/2));bottom:4%;animation:holiday-bob 4.8s ease-in-out infinite reverse}
+@keyframes holiday-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes holiday-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+html.christmas-theme .hero::before{opacity:.82;background-image:radial-gradient(3px 3px at 18px 34px,#fff 98%,transparent),radial-gradient(2px 2px at 88px 116px,#fff 98%,transparent),radial-gradient(3px 3px at 174px 58px,#fff 98%,transparent),radial-gradient(2px 2px at 260px 154px,#fff 98%,transparent),radial-gradient(4px 4px at 128px 190px,rgba(255,255,255,.9) 98%,transparent);background-size:300px 230px;animation:holiday-snow 8s linear infinite}
+html.christmas-theme .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;background-image:radial-gradient(4px 4px at 55px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 145px 35px,#fff 98%,transparent),radial-gradient(3px 3px at 235px 175px,#fff 98%,transparent);background-size:380px 280px;animation:holiday-snow 14s linear infinite reverse}
+@media(max-width:760px){
+  .xmas-tree{width:76px;left:-5px;bottom:4%}
+  .xmas-wreath{width:62px;right:0;top:10%}
+  .xmas-snowman{width:59px;left:60px;bottom:11%}
+  .xmas-santa{width:76px;right:-7px;bottom:3%}
+  html.christmas-theme .hero::before{opacity:.7}
+  html.christmas-theme .hero::after{opacity:.38}
+}
+@media(prefers-reduced-motion:reduce){.xmas-tree,.xmas-wreath,.xmas-snowman,.xmas-santa{animation:none!important}html.christmas-theme .hero::after{animation:none}}

@@ -13,7 +13,7 @@
   if(tokyoDate>='2026-12-23'&&tokyoDate<'2026-12-26')document.documentElement.classList.add('christmas-theme');
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
@@ -88,6 +88,41 @@
       <polygon points="150,15 190,70 250,70 210,115 228,175 150,140 72,175 90,115 50,70 110,70" stroke="white" stroke-width="2.5" fill="none"/>
       <circle cx="150" cy="140" r="30" stroke="white" stroke-width="1.5" fill="none"/>
     </svg>
+
+    <div class="christmas-art" aria-hidden="true">
+      <svg class="xmas-tree" viewBox="0 0 140 190">
+        <path d="M70 7 61 25h7L45 52h13L35 81h22L24 113h34v43h24v-43h34L83 81h22L82 52h13L72 25h7z" fill="#19744c" stroke="#b6e4c5" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M70 8 73 16l8 .6-6.2 5.2 2 7.8-6.8-4.3-6.8 4.3 2-7.8-6.2-5.2 8-.6z" fill="#f5cf69"/>
+        <path d="M49 66q20 15 42 2M39 98q30 18 62 0M34 125q34 18 72 0" fill="none" stroke="#f3d477" stroke-width="3" stroke-linecap="round"/>
+        <g stroke="#fff4df" stroke-width="1"><circle cx="55" cy="58" r="5" fill="#c83b48"/><circle cx="83" cy="75" r="5" fill="#f0c458"/><circle cx="49" cy="94" r="5" fill="#e55b63"/><circle cx="91" cy="105" r="5" fill="#f0c458"/><circle cx="62" cy="123" r="5" fill="#c83b48"/><circle cx="82" cy="137" r="5" fill="#e55b63"/></g>
+        <path d="M62 156h16v26H62z" fill="#865436"/><path d="M18 183h104" stroke="#f4fbff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <svg class="xmas-wreath" viewBox="0 0 120 120">
+        <circle cx="60" cy="57" r="38" fill="none" stroke="#28784c" stroke-width="16"/>
+        <circle cx="60" cy="57" r="29" fill="none" stroke="#75a969" stroke-width="3" stroke-dasharray="3 7"/>
+        <g fill="#d7484e"><circle cx="32" cy="37" r="5"/><circle cx="86" cy="34" r="5"/><circle cx="93" cy="70" r="5"/><circle cx="41" cy="84" r="5"/></g>
+        <path d="M51 91 39 108l18-5 3 11 5-11 17 5-12-17-9 8z" fill="#c83b48" stroke="#f2d37f" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="60" cy="57" r="4" fill="#f3d477"/>
+      </svg>
+      <svg class="xmas-snowman" viewBox="0 0 110 150">
+        <ellipse cx="55" cy="137" rx="37" ry="7" fill="#c6e3ee" opacity=".55"/>
+        <circle cx="55" cy="93" r="35" fill="#f8fcff" stroke="#c6e3ee" stroke-width="3"/><circle cx="55" cy="43" r="25" fill="#f8fcff" stroke="#c6e3ee" stroke-width="3"/>
+        <path d="m55 49 23 6-23 7z" fill="#ef9c45"/><circle cx="47" cy="39" r="2.5" fill="#19372a"/><circle cx="63" cy="39" r="2.5" fill="#19372a"/>
+        <path d="M34 70q21 11 43 0l5 12q-24 13-53 0z" fill="#c83b48"/><path d="m69 80 8 24-11 4-6-26z" fill="#c83b48"/>
+        <circle cx="55" cy="91" r="3" fill="#345243"/><circle cx="55" cy="105" r="3" fill="#345243"/><circle cx="55" cy="119" r="3" fill="#345243"/>
+        <path d="M34 24 39 6h33l5 18z" fill="#c83b48"/><path d="M32 24h48v8H32z" fill="#fff7ed"/><circle cx="74" cy="7" r="7" fill="#fff7ed"/>
+        <path d="m23 89-13 18M87 89l13 18" stroke="#805b3f" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <svg class="xmas-santa" viewBox="0 0 140 170">
+        <ellipse cx="70" cy="162" rx="44" ry="6" fill="#c6e3ee" opacity=".55"/>
+        <path d="M34 95q0-17 18-22h36q18 5 18 22l9 59H25z" fill="#c83b48" stroke="#f0c9a7" stroke-width="2"/>
+        <path d="M28 145h84l2 13H26z" fill="#fff7ed"/><path d="M67 77h8v72h-8z" fill="#fff7ed"/><path d="M29 112q-15 11-13 31l21 3 7-23M111 112q15 11 13 31l-21 3-7-23" fill="#c83b48" stroke="#f0c9a7" stroke-width="2"/>
+        <circle cx="70" cy="56" r="31" fill="#f3c49f"/><path d="M42 57q1-36 34-34 24 2 25 27-11-7-24-8-18 12-35 15z" fill="#c83b48"/><path d="M41 49q28 8 58-5l9 10q-3 12-11 14-6-7-13-4-10 7-18 0-13 8-25 0z" fill="#fff7ed"/><circle cx="104" cy="29" r="9" fill="#fff7ed"/>
+        <circle cx="59" cy="57" r="2.7" fill="#24362c"/><circle cx="81" cy="57" r="2.7" fill="#24362c"/><path d="M65 68q6 5 12 0" fill="none" stroke="#9e4d43" stroke-width="2" stroke-linecap="round"/>
+        <path d="M49 73q21 28 42 0l-4 22H53z" fill="#fff7ed"/><path d="M47 104h46v9H47z" fill="#2d302d"/><rect x="65" y="101" width="11" height="15" rx="2" fill="#e7c15f"/>
+        <path d="M50 155h-22q-8 0-7-8l5-7h28zM91 155h22q8 0 7-8l-5-7H87z" fill="#292c2b"/>
+      </svg>
+    </div>
 
     <div class="hero-inner">
       <div class="christmas-greeting" aria-label="期間限定クリスマスデザイン">MERRY CHRISTMAS <span>岩手から、冬も一緒にボールを蹴ろう</span></div>
