@@ -1157,3 +1157,5 @@ html.christmas-theme .section:nth-of-type(even)::before{border-color:rgba(50,112
 @media(prefers-reduced-motion:reduce){html.christmas-theme body,html.christmas-theme #home>div:not(.hero){animation:none}}
 
 html.christmas-theme{--white:#fffdf6}
+
+@media(max-width:760px){html.christmas-theme body{background-attachment:scroll;animation:christmas-page-snow 20s linear infinite}}

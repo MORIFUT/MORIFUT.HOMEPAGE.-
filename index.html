@@ -576,6 +576,14 @@
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
 <script src="app.js?v=35"></script>
+<script>
+(()=>{
+  if(!document.documentElement.classList.contains('christmas-theme'))return;
+  const source=document.querySelector('#home .christmas-art');
+  if(!source)return;
+  document.querySelectorAll('.pg:not(#home) .sub-hero').forEach(target=>target.insertBefore(source.cloneNode(true),target.firstChild));
+})();
+</script>
 <!-- Script versions are updated to refresh browser caches after site changes. -->
 </body>
 </html>
