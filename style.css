@@ -1024,3 +1024,36 @@ header{height:68px;padding-inline:clamp(16px,4.5vw,72px);border-bottom-color:rgb
   .email-benefit-copy p{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.about-card,.ev-card,.price-card,.sns-card{transition:none}}
+
+
+/* ===== TEMPORARY CHRISTMAS THEME (Japan time: Dec 23–25, 2026) ===== */
+html.christmas-theme{
+  --bg:#f5f7f1;--bg2:#eaf1e8;--surface:#fffefa;--navy:#123b2d;--blue:#205a43;
+  --mid:#b72c3b;--blue-light:#faeaeb;--accent:#b72c3b;--accent2:#d2a64b;
+  --text:#1d2d25;--text2:#53645a;--text3:#829187;--border:#dce6dc;--border2:#c7d5c8;
+  --shadow:0 3px 14px rgba(21,65,43,.09);--shadow-lg:0 10px 34px rgba(21,65,43,.14);
+}
+html.christmas-theme body{background:var(--bg)}
+html.christmas-theme header{border-bottom-color:rgba(210,166,75,.55);box-shadow:0 2px 12px rgba(18,59,45,.09)}
+html.christmas-theme .hero{background:radial-gradient(ellipse at 16% 12%,rgba(183,44,59,.23),transparent 32%),radial-gradient(ellipse at 88% 84%,rgba(210,166,75,.16),transparent 30%),linear-gradient(145deg,#09281e 0%,#123d2d 48%,#081e18 100%)}
+.hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,rgba(10,20,50,.82) 0%,rgba(8,30,70,.75) 50%,rgba(5,15,35,.88) 100%);pointer-events:none}
+html.christmas-theme .hero-overlay{background:linear-gradient(160deg,rgba(5,27,20,.72),rgba(8,43,29,.68) 50%,rgba(4,22,17,.82))}
+html.christmas-theme .hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.45;background-image:radial-gradient(2px 2px at 18px 34px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 88px 116px,#fff 98%,transparent),radial-gradient(2px 2px at 174px 58px,#fff 98%,transparent),radial-gradient(1px 1px at 260px 154px,#fff 98%,transparent);background-size:300px 210px;animation:holiday-snow 16s linear infinite}
+@keyframes holiday-snow{from{background-position:0 -210px}to{background-position:0 210px}}
+html.christmas-theme .christmas-greeting{display:block}
+.christmas-greeting{display:none;width:max-content;max-width:100%;margin:0 auto 16px;padding:7px 15px;border:1px solid rgba(226,194,121,.52);border-radius:999px;background:rgba(9,40,29,.56);color:#f4d78e;font-size:10px;font-weight:900;letter-spacing:.2em;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.christmas-greeting span{display:block;margin-top:2px;color:rgba(255,255,255,.82);font-size:10px;font-weight:600;letter-spacing:.04em}
+html.christmas-theme .hero-pill{background:rgba(183,44,59,.2);border-color:rgba(244,183,157,.36);color:#ffe5da}
+html.christmas-theme .hero-brand span,html.christmas-theme .hst-n{color:#e6c36f}
+html.christmas-theme .hero-catch span{color:#f1d88f}
+html.christmas-theme .btn-hero-blue{background:linear-gradient(115deg,#b72c3b,#9e2030);box-shadow:0 5px 22px rgba(183,44,59,.35)}
+html.christmas-theme .btn-hero-blue:hover{background:#c83b48;box-shadow:0 8px 28px rgba(183,44,59,.42)}
+html.christmas-theme .sec-bar{background:linear-gradient(90deg,#b72c3b 0 68%,#d2a64b 68%)}
+html.christmas-theme .rank-promo{border-color:#d9e4d8;background:linear-gradient(110deg,rgba(32,90,67,.1),rgba(210,166,75,.07))}
+html.christmas-theme .rank-promo-btn{border-color:#205a43;background:#205a43}
+html.christmas-theme .rank-promo-btn:hover{background:#174632}
+html.christmas-theme .ev-card:hover{border-color:#b72c3b}
+html.christmas-theme footer{border-top-color:rgba(210,166,75,.45)}
+@media(max-width:600px){.christmas-greeting{margin-bottom:12px;padding:6px 12px;font-size:9px}.christmas-greeting span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){html.christmas-theme .hero::before{animation:none}}
+/* ===== END TEMPORARY CHRISTMAS THEME ===== */

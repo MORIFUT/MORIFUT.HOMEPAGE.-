@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MORIFUT | 岩手で気軽にフットサル・サッカーをするなら</title>
 <meta name="description" content="岩手・盛岡のフットサル・サッカーコミュニティMORIFUT。経験者も未経験も大歓迎。開催スケジュールの確認とWeb予約はこちら。">
-<link rel="stylesheet" href="style.css?v=19">
+<script>
+(()=>{
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const date=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+  const tokyoDate=`${date.year}-${date.month}-${date.day}`;
+  if(tokyoDate>='2026-12-23'&&tokyoDate<'2026-12-26')document.documentElement.classList.add('christmas-theme');
+})();
+</script>
+<link rel="stylesheet" href="style.css?v=20">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
@@ -67,7 +75,7 @@
       </svg>
     </div>
     <!-- 暗幕オーバーレイ -->
-    <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,rgba(10,20,50,.82) 0%,rgba(8,30,70,.75) 50%,rgba(5,15,35,.88) 100%);pointer-events:none;"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
 
     <!-- 回転するボール装飾 -->
     <svg class="hero-ball-l" viewBox="0 0 300 300" fill="none" style="animation:spin 30s linear infinite;">
@@ -82,6 +90,7 @@
     </svg>
 
     <div class="hero-inner">
+      <div class="christmas-greeting" aria-label="期間限定クリスマスデザイン">MERRY CHRISTMAS <span>岩手から、冬も一緒にボールを蹴ろう</span></div>
       <div class="hero-pill">Iwate Futsal &amp; Soccer Community</div>
       <div class="hero-brand">MORI<span>FUT</span></div>
       <div class="hero-tagline">Since 2026 — Iwate, Japan</div>
