@@ -1159,3 +1159,75 @@ html.christmas-theme .section:nth-of-type(even)::before{border-color:rgba(50,112
 html.christmas-theme{--white:#fffdf6}
 
 @media(max-width:760px){html.christmas-theme body{background-attachment:scroll;animation:christmas-page-snow 20s linear infinite}}
+
+
+/* ===== TEMPORARY JAPANESE NEW YEAR THEME: JST 2026-12-28 through 2027-01-03 ===== */
+html.newyear-theme{
+  --white:#fffaf1;--navy:#19253b;--blue:#802b35;--mid:#b52c3a;--accent:#b52c3a;--accent2:#c99a48;
+  --blue-light:#f7eee3;--bg:#f8f5ed;--bg2:#f2eadc;--surface:#fffdf8;
+  --text:#252a34;--text2:#59606d;--text3:#818692;--border:#e6ddca;--border2:#d8c9aa;
+  --shadow:0 9px 26px rgba(70,45,34,.08);--shadow-lg:0 18px 42px rgba(70,45,34,.14)
+}
+html.newyear-theme body{
+  background-color:#f8f5ed;
+  background-image:radial-gradient(3px 3px at 32px 54px,rgba(187,44,58,.17) 98%,transparent),radial-gradient(2px 2px at 132px 172px,rgba(202,157,73,.2) 98%,transparent),linear-gradient(180deg,#faf7f0,#f7f3e9);
+  background-size:240px 270px,330px 350px,cover;background-position:0 -270px,90px -350px,center;
+  background-attachment:fixed;animation:newyear-petals 26s linear infinite;color:var(--text)
+}
+@keyframes newyear-petals{from{background-position:0 -270px,90px -350px,center}to{background-position:0 270px,90px 350px,center}}
+html.newyear-theme header{background:rgba(255,252,245,.96);border-bottom-color:rgba(191,148,71,.55);box-shadow:0 5px 20px rgba(70,45,34,.08)}
+html.newyear-theme header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;pointer-events:none;background:radial-gradient(ellipse at 8px 3px,#b72d3d 0 2px,transparent 2.5px),radial-gradient(ellipse at 26px 3px,#d1a650 0 2px,transparent 2.5px);background-size:36px 6px}
+html.newyear-theme .logo-mark,html.newyear-theme .hdr-nav button{color:#19253b}
+html.newyear-theme .logo-mark span{color:#b52c3a}
+html.newyear-theme .hdr-ig{background:linear-gradient(135deg,#a92334,#7e202d)}
+html.newyear-theme .hero{background-color:#17243a}
+html.newyear-theme .hero::after{background:radial-gradient(ellipse at 82% 16%,rgba(206,164,83,.22),transparent 38%),linear-gradient(100deg,rgba(24,31,48,.52),rgba(24,31,48,.08) 72%)}
+html.newyear-theme .hero>div[style*="linear-gradient(160deg"]{background:linear-gradient(90deg,rgba(25,30,45,.94),rgba(43,31,42,.77) 52%,rgba(54,35,41,.4))!important}
+html.newyear-theme .hero-brand span{color:#e8bd6a}
+html.newyear-theme .hero-pill{border-color:rgba(236,203,139,.5);background:rgba(115,35,47,.44);color:#fff8eb}
+html.newyear-theme .btn-hero-blue,html.newyear-theme .btn-p,html.newyear-theme .ev-book-btn{background:linear-gradient(120deg,#bd303e,#8f2531);box-shadow:0 6px 18px rgba(113,28,38,.24)}
+html.newyear-theme .btn-hero-blue:hover,html.newyear-theme .btn-p:hover,html.newyear-theme .ev-book-btn:hover{background:#7c202c}
+.newyear-art,.newyear-greeting{display:none}
+html.newyear-theme .newyear-art{display:flex;position:relative;z-index:2;align-items:center;justify-content:center;gap:15px;width:100%;height:64px;margin:0 auto 10px;overflow:visible;pointer-events:none}
+html.newyear-theme .newyear-art svg{position:relative;inset:auto;flex:none;width:auto;height:58px;filter:drop-shadow(0 3px 5px rgba(20,24,34,.23))}
+html.newyear-theme .newyear-art .ny-kadomatsu{height:61px;animation:newyear-sway 6s ease-in-out infinite}
+html.newyear-theme .newyear-art .ny-daruma{height:57px;animation:newyear-bob 4.8s ease-in-out infinite}
+html.newyear-theme .newyear-art .ny-ume{height:55px;animation:newyear-sway 5.6s ease-in-out infinite reverse}
+html.newyear-theme .newyear-art .ny-mochi{height:56px;animation:newyear-bob 5.2s ease-in-out infinite reverse}
+@keyframes newyear-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes newyear-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+html.newyear-theme .newyear-greeting{display:block;margin:0 0 14px;color:#f1d18a;font-size:11px;font-weight:900;letter-spacing:.2em;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+html.newyear-theme .newyear-greeting span{display:inline-block;margin-left:10px;color:#fff8ec;font-size:11px;font-weight:700;letter-spacing:.04em}
+html.newyear-theme .sub-hero{background:radial-gradient(ellipse at 88% 8%,rgba(203,161,79,.2),transparent 34%),linear-gradient(125deg,#17243a,#2b3045 58%,#572832);border-bottom:2px solid rgba(205,164,84,.62)}
+html.newyear-theme .sub-hero::after{opacity:.24;background:radial-gradient(3px 3px at 24px 34px,rgba(229,188,109,.72) 98%,transparent),repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,235,203,.07) 80px 81px);background-size:190px 200px,auto}
+html.newyear-theme .sub-hero h1,html.newyear-theme .sub-hero h2,html.newyear-theme .sub-hero p{color:#fffaf1}
+html.newyear-theme .sub-hero .sec-label,html.newyear-theme .sub-hero .sub-back{color:#f0cf86}
+html.newyear-theme .newyear-art{margin-bottom:3px}
+html.newyear-theme .section h2::after,html.newyear-theme .sec-title::after{background:linear-gradient(90deg,#b52c3a,#d0a24f)}
+html.newyear-theme .sec-label,html.newyear-theme .fc-ttl,html.newyear-theme .cf-ttl,html.newyear-theme .dt-ttl,html.newyear-theme .prow-lbl,html.newyear-theme .adm-h{color:#9e2c39}
+html.newyear-theme .ev-card-top,html.newyear-theme .check-card-top,html.newyear-theme .cal-hd,html.newyear-theme .btbl th{background:linear-gradient(105deg,#202b41,#7c3039)}
+html.newyear-theme .cal-wd,html.newyear-theme .ev-foot{background:#f4eee2;color:#5c5360}
+html.newyear-theme .cal-d.sat{color:#486b82}
+html.newyear-theme .cal-d.sun{color:#b52c3a}
+html.newyear-theme .about-card,html.newyear-theme .price-card,html.newyear-theme .sns-card,html.newyear-theme .ev-card,html.newyear-theme .rule-col,html.newyear-theme .faq-wrap,html.newyear-theme .fc,html.newyear-theme .cf-card,html.newyear-theme .dt-card,html.newyear-theme .rk-card,html.newyear-theme .check-search-box,html.newyear-theme .check-card,html.newyear-theme .check-empty,html.newyear-theme .stat-cell,html.newyear-theme .cal,html.newyear-theme .tm-card,html.newyear-theme .l-card{background-color:#fffdf8;border-color:#e6ddca;box-shadow:0 8px 24px rgba(70,45,34,.075)}
+html.newyear-theme .ev-card:hover,html.newyear-theme .about-card:hover,html.newyear-theme .sns-card:hover,html.newyear-theme .price-card:hover{border-color:#bd6a56;box-shadow:0 12px 30px rgba(70,45,34,.12)}
+html.newyear-theme .fi,html.newyear-theme .venue-inp{border-color:#d8c9aa;background:#fffdf8;color:#252a34}
+html.newyear-theme .fi:focus,html.newyear-theme .venue-inp:focus{border-color:#ad3942;box-shadow:0 0 0 3px rgba(181,44,58,.12)}
+html.newyear-theme .fi::placeholder{color:#8a8990}
+html.newyear-theme .email-benefit{border-color:#e2cf9d;border-left-color:#b52c3a;background:linear-gradient(120deg,#fff6e7,#fffdf8);color:#3d4148}
+html.newyear-theme .email-benefit-mark{background:#8f2733}
+html.newyear-theme .cta-sec,html.newyear-theme footer,html.newyear-theme .adm-bar{background:linear-gradient(120deg,#17243a,#5b2933);border-top-color:rgba(213,174,95,.5)}
+html.newyear-theme .section:nth-of-type(even)::before{border-color:rgba(154,94,65,.1);background:linear-gradient(90deg,transparent,rgba(202,157,73,.08),transparent)}
+@media(max-width:760px){
+  html.newyear-theme body{background-attachment:scroll;animation:newyear-petals 26s linear infinite}
+  html.newyear-theme .newyear-art{height:49px;gap:8px;margin-bottom:8px}
+  html.newyear-theme .newyear-art svg{height:45px}
+  html.newyear-theme .newyear-art .ny-kadomatsu{height:47px}
+  html.newyear-theme .newyear-art .ny-daruma{height:44px}
+  html.newyear-theme .newyear-art .ny-ume{height:43px}
+  html.newyear-theme .newyear-art .ny-mochi{height:44px}
+  html.newyear-theme .newyear-greeting{font-size:10px;letter-spacing:.14em;margin-bottom:12px}
+  html.newyear-theme .newyear-greeting span{display:block;margin:4px 0 0;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){html.newyear-theme body{animation:none}.newyear-art svg{animation:none!important}}
+/* ===== END TEMPORARY JAPANESE NEW YEAR THEME ===== */
