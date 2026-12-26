@@ -10,11 +10,12 @@
   const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const date=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
   const tokyoDate=`${date.year}-${date.month}-${date.day}`;
+  document.documentElement.dataset.tokyoDate=tokyoDate;
   if(tokyoDate>='2026-12-23'&&tokyoDate<'2026-12-26')document.documentElement.classList.add('christmas-theme');
   if(tokyoDate>='2026-12-28'&&tokyoDate<'2027-01-04')document.documentElement.classList.add('newyear-theme');
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
@@ -150,7 +151,7 @@
           <path d="M45 25q3-15 13-19l8 19z" fill="#e68b27"/><path d="M49 16q8 2 12 8" stroke="#427443" stroke-width="3" fill="none"/>
         </svg>
       </div>
-      <div class="newyear-greeting" aria-label="2027年の正月限定デザイン">HAPPY NEW YEAR <span>2027年も、岩手で一緒にボールを蹴ろう</span></div>
+      <div class="newyear-greeting" id="newyear-greeting" aria-label="2027年の正月限定デザイン"><span class="newyear-greeting-main" id="newyear-greeting-main">HAPPY NEW YEAR</span><span class="newyear-greeting-sub" id="newyear-greeting-sub">2027年も、岩手で一緒にボールを蹴ろう</span></div>
       <div class="hero-pill">Iwate Futsal &amp; Soccer Community</div>
       <div class="hero-brand">MORI<span>FUT</span></div>
       <div class="hero-tagline">Since 2026 — Iwate, Japan</div>
@@ -602,6 +603,25 @@
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
 <script src="app.js?v=35"></script>
+<script>
+(()=>{
+  const date=document.documentElement.dataset.tokyoDate||'';
+  const greeting=document.getElementById('newyear-greeting');
+  const main=document.getElementById('newyear-greeting-main');
+  const sub=document.getElementById('newyear-greeting-sub');
+  if(!greeting||!main||!sub)return;
+  if(date>='2026-12-30'&&date<'2027-01-01'){
+    main.textContent='今年もありがとうございました！';
+    sub.textContent='来年もMORIFUTをよろしくお願いします！';
+    greeting.setAttribute('aria-label','今年もありがとうございました！来年もMORIFUTをよろしくお願いします！');
+  }else if(date>='2027-01-01'&&date<'2027-01-04'){
+    main.textContent='今年もMORIFUTをよろしくお願いします！';
+    sub.textContent='';
+    sub.hidden=true;
+    greeting.setAttribute('aria-label','今年もMORIFUTをよろしくお願いします！');
+  }
+})();
+</script>
 <script>
 (()=>{
   if(!document.documentElement.classList.contains('christmas-theme'))return;
