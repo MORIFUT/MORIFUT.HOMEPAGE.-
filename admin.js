@@ -930,7 +930,13 @@ function tmGroups(){
     const keys=members.map(tmBookingKey);
     web.push({key:tmManualAssignKey(keys),refs:members.map(function(b){return{pub:b.pub,sec:b.sec};}),people:members.reduce(function(all,b){return all.concat(b.people.map(function(p){return{name:p.name,rank:Number(p.rank)||3,gender:p.gender,status:p.status};}));},[]),src:'運営グループ'});
   });
-  records.forEach(function(b){if(used[tmBookingKey(b)])return;const key=pubCounts[b.pub]>1?'booking_'+tmManualAssignKey([tmBookingKey(b)]):b.pub;web.push({key:key,refs:[{pub:b.pub,sec:b.sec}],people:b.people.map(function(p){return{name:p.name,rank:Number(p.rank)||3,gender:p.gender,status:p.status};}),src:'Web',cupTeamName:b.cupTeamName||''});});
+  records.forEach(function(b){if(used[tmBookingKey(b)])return;const key=pubCounts[b.pub]>1?'booking_'+tmManualAssignKey([tmBookingKey(b)]):b.pub;
+    if(!isCupEvent(events[tm.evId])&&b.sameTeamRequested===false&&b.people.length>1){
+      b.people.forEach(function(p,index){web.push({key:key+'_person_'+index,refs:[{pub:b.pub,sec:b.sec,personIndex:index}],people:[{name:p.name,rank:Number(p.rank)||3,gender:p.gender,status:p.status}],src:'Web',sameTeamRequested:false});});
+      return;
+    }
+    web.push({key:key,refs:[{pub:b.pub,sec:b.sec}],people:b.people.map(function(p){return{name:p.name,rank:Number(p.rank)||3,gender:p.gender,status:p.status};}),src:'Web',cupTeamName:b.cupTeamName||'',sameTeamRequested:b.sameTeamRequested===true});
+  });
   let g=web;if(document.getElementById('tm-bundle-solo').checked){const singles=web.filter(function(x){return x.src==='Web'&&x.people.length===1;}),others=web.filter(function(x){return x.src!=='Web'||x.people.length!==1;}),bundles=[];for(let i=0;i<singles.length;i+=2){const pair=singles.slice(i,i+2);bundles.push({key:'solo_'+pair.map(function(x){return x.key;}).join('_'),refs:pair.reduce(function(a,x){return a.concat(x.refs);},[]),people:pair.reduce(function(a,x){return a.concat(x.people);},[]),src:'個人参加まとめ'});}g=others.concat(bundles);}
   return g.concat(tmParseExtra(document.getElementById('tm-extra').value)).map(function(x){
     x.size=x.people.length;x.sum=x.people.reduce(function(s,p){return s+p.rank;},0);x.women=x.people.filter(function(p){return p.gender==='女性';}).length;return x;
@@ -1093,8 +1099,8 @@ function tmBuild(){
 }
 function tmGrpHTML(g,cur){
   const opts=tm.sizes.map(function(_,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+TM_NAMES[i]+'へ</option>';}).join('');
-  const groupLabel=g.src==='運営グループ'?'運営グループ '+g.size+'名':g.src==='個人参加まとめ'?'個人参加まとめ '+g.size+'名':'同時予約 '+g.size+'名';
-  return '<div class="tm-grp'+(g.size>1?' multi':'')+'"><div class="tm-ppl">'+(g.cupTeamName?'<div class="tm-tag" style="background:#fff7ed;color:#9a3412;">チーム：'+esc(g.cupTeamName)+'</div>':'')+(g.size>1?'<div class="tm-tag">'+groupLabel+'</div>':'')+
+  const groupLabel=g.sameTeamRequested?'同じチーム希望 '+g.size+'名':g.src==='運営グループ'?'運営グループ '+g.size+'名':g.src==='個人参加まとめ'?'個人参加まとめ '+g.size+'名':'同時予約 '+g.size+'名';
+  return '<div class="tm-grp'+(g.size>1?' multi':'')+'"><div class="tm-ppl">'+(g.cupTeamName?'<div class="tm-tag" style="background:#fff7ed;color:#9a3412;">チーム：'+esc(g.cupTeamName)+'</div>':'')+(g.size>1?'<div class="tm-tag"'+(g.sameTeamRequested?' style="background:#dcfce7;color:#166534;"':'')+'>'+groupLabel+'</div>':'')+
     g.people.map(function(p){const ri=rankOf(p.rank);return '<div class="tm-p">'+esc(p.name)+'<small style="background:'+ri.bg+';color:'+ri.col+';">R'+p.rank+'</small>'+(p.gender==='女性'?'<small style="background:#fdf2f8;color:#db2777;">女</small>':'')+(g.src==='追加'?'<small style="background:var(--bg2);color:var(--text3);">追加</small>':g.src==='個人参加まとめ'?'<small style="background:#e0f2fe;color:#0369a1;">個人まとめ</small>':'')+'</div>';}).join('')+
     '</div><select class="tm-mv" onchange="tmMove(\''+esc(g.key)+'\',this.value)">'+(cur===-1?'<option value="">未割当</option>':'')+opts+'</select></div>';
 }
@@ -1165,7 +1171,8 @@ async function tmSave(){
     const bib=TM_BIBS[Number(teamIndex)%TM_BIBS.length];
     (g.refs||[]).forEach(function(ref){
       const booking=bookings[ref.pub]&&bookings[ref.pub][ref.sec];if(!booking)return;
-      objToList(booking.people).forEach(function(_,i){updates['bookings/'+ref.pub+'/'+ref.sec+'/people/'+i+'/bibColor']=bib;});
+      if(Number.isInteger(ref.personIndex)){updates['bookings/'+ref.pub+'/'+ref.sec+'/people/'+ref.personIndex+'/bibColor']=bib;}
+      else objToList(booking.people).forEach(function(_,i){updates['bookings/'+ref.pub+'/'+ref.sec+'/people/'+i+'/bibColor']=bib;});
     });
   });
   try{await db.ref().update(updates);toast('チームを確定しました。セルフ受付後にビブス色を表示します');}catch(e){toast('保存できませんでした：'+e.message,true);}

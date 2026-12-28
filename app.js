@@ -314,6 +314,8 @@ function openBkForm(id){
   const cupBox=document.getElementById('bk-cup-info');if(cupBox){if(isCupEvent(ev)){cupBox.innerHTML=(ev.cupPhoto?'<img class="cup-detail-photo" src="'+esc(ev.cupPhoto)+'" alt="大会画像" loading="lazy">':'')+'<div class="dt-ttl">大会情報</div><div class="dt-text">'+richText(ev.cupDetail||'大会の詳細は順次お知らせします。')+'</div>'+cupTeamCountLabel(ev);cupBox.style.display='block';}else{cupBox.innerHTML='';cupBox.style.display='none';}}
   const cupChoice=document.getElementById('cup-entry-choice');if(cupChoice)cupChoice.style.display=isCupEvent(ev)?'block':'none';
   setCupEntryType('individual');
+  const sameTeamBox=document.getElementById('same-team-request');if(sameTeamBox)sameTeamBox.checked=false;
+  updateSameTeamPreference();
   renderSameDayBookingChoices();
   updateWaitlistFormHint();
   const schoolMapBox=document.getElementById('bk-school-map');
@@ -328,13 +330,24 @@ function updateBookingCountLive(){
   const note=document.getElementById('booking-count-live');if(!note)return;
   note.textContent='現在の予約人数：'+pCnt+'名';
 }
+function sameTeamPreferenceSelected(){
+  const ev=findEv(curEvId),box=document.getElementById('same-team-request');
+  return !!(pCnt>1&&ev&&!isCupEvent(ev)&&!waitlistActive()&&box&&box.checked);
+}
+function updateSameTeamPreference(){
+  const wrap=document.getElementById('same-team-request-wrap'),box=document.getElementById('same-team-request'),ev=findEv(curEvId);
+  if(!wrap)return;
+  const show=!!(pCnt>1&&ev&&!isCupEvent(ev)&&!waitlistActive());
+  wrap.style.display=show?'block':'none';
+  if(!show&&box)box.checked=false;
+}
 function chgCnt(d){
   const ev=findEv(curEvId),cup=isCupEvent(ev),limits=cup?cupTeamLimits(ev):null;
   if(cup&&cupEntryType==='individual'&&!isCupIndividualOnly(ev)){}else if(cup&&cupEntryType!=='team'&&!isCupIndividualOnly(ev))return;
   const min=cup&&!isCupIndividualOnly(ev)?Math.max(2,limits.min):1,max=cup&&!isCupIndividualOnly(ev)?limits.max:10;
   pCnt=Math.max(min,Math.min(max,pCnt+d));
   document.getElementById('cnt-v').textContent=pCnt;
-  renderPRows();updPP();updateBookingCountLive();renderSameDayBookingChoices();
+  renderPRows();updPP();updateBookingCountLive();updateSameTeamPreference();renderSameDayBookingChoices();
 }
 function setCupEntryType(type){
   const ev=findEv(curEvId),choice=document.getElementById('cup-entry-choice');
@@ -469,6 +482,7 @@ function goStep2(){
   let h='';
   if(bookingEvents.length>1){
     h+='<div class="fi-hint" style="margin-bottom:12px;">同じ参加者 '+pCnt+'名を、以下の開催すべてに登録します。料金・予約番号は開催ごとに別々です。</div>';
+    if(sameTeamPreferenceSelected())h+='<div class="fi-hint" style="margin-bottom:12px;color:#166534;font-weight:800;">チーム分け希望：予約メンバー全員を同じチームにします。</div>';
     let combinedTotal=0,bundleDiscountTotal=0;const bundleEvents=cupBundleDiscountEventIds(bookingEvents);
     bookingEvents.forEach(function(be){const bp=evPricing(be,settings),base=calcPrice(bp,curPeople()),bundleDiscount=bundleEvents.has(be.id)?200*pCnt:0,bc={disc:base.disc+bundleDiscount,total:Math.max(0,base.total-bundleDiscount)};combinedTotal+=bc.total;bundleDiscountTotal+=bundleDiscount;h+='<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;background:#fff;"><div style="font-weight:900;color:var(--navy);font-size:15px;margin-bottom:5px;">'+esc(be.name)+'</div><div style="font-size:12px;color:var(--text2);line-height:1.7;">'+fmtDate(be.date)+' '+esc(be.time)+'<br>'+esc(be.venue)+'</div>'+(isCupEvent(be)?'<div style="font-size:12px;margin-top:5px;">大会参加：'+(isCupIndividualOnly(be)?'個人参加（通常予約）':cupEntryType==='team'?'チーム参加（1チーム）':'個人参加')+(cupTeamName&&cupEntryType==='team'?' ／ '+esc(cupTeamName):'')+'</div>':'')+'<div style="font-size:12px;margin-top:8px;">参加 '+pCnt+'名　｜　料金 '+yen(bc.total)+(bc.disc>0?'（割引 −'+yen(bc.disc)+(bundleDiscount?'・うち大会同時予約割 '+yen(bundleDiscount):'')+'）':'')+'</div></div>';});
     if(bundleDiscountTotal)h+='<div class="fi-hint" style="color:#166534;font-weight:800;">大会を同時予約：各大会200円/人引き、合計 '+yen(bundleDiscountTotal)+' OFF</div>';
@@ -480,6 +494,7 @@ function goStep2(){
     (isCupEvent(ev)?'<div class="cf-row"><span class="cf-k">参加方法</span><span class="cf-v">'+(isCupIndividualOnly(ev)?'個人参加（通常予約）':cupEntryType==='team'?(cupWaitlistMode?'チーム参加（キャンセル待ち）':'チーム参加（1チーム）'):'個人参加（個人参加チームに合流）')+'</span></div>':'')+
     (cupTeamName?'<div class="cf-row"><span class="cf-k">チーム名・人数</span><span class="cf-v">'+esc(cupTeamName)+'（'+pCnt+'名）</span></div>':'')+
     '<div class="cf-row"><span class="cf-k">'+(cupEntryType==='team'?'チーム参加人数':'参加人数')+'</span><span class="cf-v">'+pCnt+'名</span></div>';
+    if(sameTeamPreferenceSelected())h+='<div class="cf-row"><span class="cf-k">チーム分け希望</span><span class="cf-v" style="color:#166534;font-weight:800;">予約メンバー全員を同じチーム</span></div>';
   }
   for(let i=0;i<pCnt;i++){
     const d=pData[i],ri=rankOf(d.rank);
@@ -538,6 +553,7 @@ async function doSubmit(){
       people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:isWaitlist?0:feeFor(pr,d.status)};}),
       cancelBefore:isWaitlist?8640000000000000:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
     };
+    if(pCnt>1&&!isCupEvent(ev))rec.sameTeamRequested=sameTeamPreferenceSelected();
     if(isCupEvent(ev))rec.cupEntryType=cupEntryType;
     if(isCupWaitlist)rec.cupWaitlist=true;
     else if(isGeneralWaitlist)rec.waitlist=true;
@@ -598,6 +614,7 @@ async function doSubmitMultiple(){
         people:people.map(function(d){return{name:d.name.trim(),gender:d.gender,status:d.status,area:d.area,rank:d.rank,fee:feeFor(pr,d.status)};}),
         cancelBefore:dayStartJST(ev.date),createdAt:firebase.database.ServerValue.TIMESTAMP
       };
+      if(pCnt>1&&!isCupEvent(ev))rec.sameTeamRequested=sameTeamPreferenceSelected();
       if(isCupEvent(ev))rec.cupEntryType=isCupIndividualOnly(ev)?'individual':cupEntryType;
       if(bundleDiscount)rec.bundleDiscountPerPerson=200;
       if(cupTeamName&&isCupEvent(ev)&&!isCupIndividualOnly(ev))rec.cupTeamName=cupTeamName;

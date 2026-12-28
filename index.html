@@ -474,6 +474,12 @@
             <div class="fi-hint" id="cup-count-hint" style="display:none;"></div>
           </div>
         </div>
+        <div class="fc" id="same-team-request-wrap" style="display:none;">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+            <input id="same-team-request" type="checkbox" style="width:20px;height:20px;flex:0 0 20px;margin-top:2px;accent-color:var(--navy);">
+            <span><strong style="color:var(--navy);">予約メンバー全員を同じチームにする</strong><br><span class="fi-hint">全員が希望する場合にチェックしてください。チェックがない場合は、運営が参加者ごとにチーム分けできます。</span></span>
+          </label>
+        </div>
         <div class="fc"><div class="fc-ttl">参加者情報</div><div id="prows"></div></div>
         <div class="fc">
           <div class="fc-ttl" id="bk-contact-title">連絡先（任意）</div>
@@ -611,7 +617,7 @@
 
 <script src="common.js?v=5"></script>
 <script src="assets/js/qrcode.min.js?v=1"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 <script>
 (()=>{
   const date=document.documentElement.dataset.tokyoDate||'';
