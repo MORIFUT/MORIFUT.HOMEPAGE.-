@@ -73,26 +73,32 @@ function selectedBookingEvents(){
   const ordered=[curEvId].concat(ids.filter(function(id){return id!==curEvId;})),seen={};
   return ordered.filter(function(id){if(!id||seen[id]||!events[id])return false;seen[id]=true;return true;}).map(function(id){return findEv(id);});
 }
-function cupBundleDiscountEventIds(bookingEvents){const cups=(bookingEvents||[]).filter(function(ev){return isCupEvent(ev);});return cups.length>=2?new Set(cups.map(function(ev){return ev.id;})):new Set();}
+function cupBundleDiscountEventIds(bookingEvents){const byDate={};(bookingEvents||[]).filter(function(ev){return isCupEvent(ev)&&ev.date;}).forEach(function(ev){(byDate[ev.date]||(byDate[ev.date]=[])).push(ev);});const ids=new Set();Object.keys(byDate).forEach(function(date){if(byDate[date].length>=2)byDate[date].forEach(function(ev){ids.add(ev.id);});});return ids;}
 function cupBundleDiscountFor(ev,bookingEvents,people){return cupBundleDiscountEventIds(bookingEvents).has(ev.id)?200*(people||[]).length:0;}
 function cupBundleNoticeHTML(ev){if(!isCupEvent(ev))return '';const partners=evList().filter(function(other){return other.id!==ev.id&&other.date===ev.date&&!other.closed&&isCupEvent(other);});if(!partners.length)return '';return '<div style="margin:10px 0 2px;padding:9px 11px;border:1px solid #fecaca;border-radius:9px;background:#fff1f2;color:#b91c1c;font-size:13px;font-weight:900;line-height:1.5;">2大会を同時予約すると、各大会200円OFF／人<br>合計400円OFF × 参加人数</div>';}
 function renderSameDayBookingChoices(){
   const box=document.getElementById('same-day-booking-box'),list=document.getElementById('same-day-booking-options'),main=findEv(curEvId);
   if(!box||!list)return;
-  const available=main&&!main.closed&&!waitlistActive()?visibleEvents().filter(function(ev){return ev.date===main.date&&ev.id!==main.id&&!ev.closed;}):[];
+  const available=main&&!main.closed&&!waitlistActive()?visibleEvents().filter(function(ev){return ev.id!==main.id&&!ev.closed;}):[];
   if(!available.length){box.style.display='none';return;}
   box.style.display='block';
-  list.innerHTML=available.map(function(ev){const checked=selectedBookingEventIds.indexOf(ev.id)>=0;return '<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin:7px 0;border:1px solid '+(checked?'#8bb9ed':'var(--border)')+';border-radius:9px;background:'+(checked?'#eff6ff':'#fff')+';cursor:pointer;"><input type="checkbox" style="width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:#1767c2;" '+(checked?'checked':'')+' onchange="toggleSameDayBooking(\''+esc(ev.id)+'\',this.checked)"><span><b style="display:block;color:var(--navy);font-size:14px;">'+esc(ev.name)+'</b><span style="display:block;margin-top:3px;color:var(--text2);font-size:12px;">'+esc(ev.time)+'　|　'+esc(ev.venue)+'</span><span style="display:block;margin-top:2px;color:var(--text3);font-size:11px;">'+tLabel(ev.type)+(isCupEvent(ev)?'・大会':'')+'</span></span></label>';}).join('');
+  list.innerHTML=available.map(function(ev){
+    const checked=selectedBookingEventIds.indexOf(ev.id)>=0,s=evState(ev),cup=isCupEvent(ev);
+    const teamFull=cup&&!isCupIndividualOnly(ev)&&cupEntryType==='team'&&Number(ev.cupMaxTeams)>0&&cupTeamSlotsUsed(ev)>=Number(ev.cupMaxTeams);
+    const spaceShort=(!cup||isCupIndividualOnly(ev))&&s.rem<pCnt,blocked=teamFull||spaceShort;
+    const status=teamFull?'チーム枠満員・選択不可':spaceShort?'空き '+s.rem+'名（必要 '+pCnt+'名）':s.closed?'受付終了':s.full?'満員・選択不可':'予約受付中';
+    return '<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin:7px 0;border:1px solid '+(checked?'#8bb9ed':'var(--border)')+';border-radius:9px;background:'+(checked?'#eff6ff':'#fff')+';cursor:pointer;"><input type="checkbox" style="width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:#1767c2;" '+(checked?'checked':'')+' '+(blocked&&!checked?'disabled':'')+' onchange="toggleSameDayBooking(\''+esc(ev.id)+'\',this.checked)"><span><b style="display:block;color:var(--navy);font-size:14px;">'+esc(ev.name)+'</b><span style="display:block;margin-top:3px;color:var(--text2);font-size:12px;">'+fmtDateLong(ev.date)+'　'+esc(ev.time)+'<br>'+esc(ev.venue)+'</span><span style="display:block;margin-top:2px;color:var(--text3);font-size:11px;">'+tLabel(ev.type)+(cup?'・大会':'')+'　／　'+status+'</span></span></label>';
+  }).join('');
 }
 function toggleSameDayBooking(id,on){
   const ev=events[id],main=findEv(curEvId);
-  if(!ev||!main||ev.date!==main.date||ev.closed){renderSameDayBookingChoices();return;}
+  if(!ev||!main||ev.date<todayStr()||ev.closed){renderSameDayBookingChoices();return;}
   if(on){if(selectedBookingEventIds.indexOf(id)<0)selectedBookingEventIds.push(id);}
   else selectedBookingEventIds=selectedBookingEventIds.filter(function(x){return x!==id;});
   renderSameDayBookingChoices();
 }
 function sameDayBookingEventError(ev,seatMap){
-  if(!ev||ev.date!==findEv(curEvId).date)return '選択した開催は同じ日ではありません。';
+  if(!ev)return '選択した開催が見つかりません。';
   if(ev.closed)return '「'+ev.name+'」は受付停止中です。';
   seatMap=seatMap||seats[ev.id]||{};
   const cup=isCupEvent(ev),individualOnly=cup&&isCupIndividualOnly(ev);
