@@ -89,11 +89,24 @@
     gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.8,now+.04);gain.gain.setValueAtTime(.8,now+1.5);gain.gain.exponentialRampToValueAtTime(.0001,now+1.75);
     osc.connect(gain);gain.connect(signalGain);osc.start(now);osc.stop(now+1.8);
   }
-  function countdownCue(second){
-    const step=5-second;
-    const frequency=780+step*75;
-    tone(frequency,.24,.88,'sine');
-    if(second===1)setTimeout(()=>tone(1480,.3,.9,'sine'),185);
+  function playShortWhistle(){
+    if(!audioContext||!signalGain)return;
+    if(!whistleBuffer){tone(2250,.18,.82,'triangle');return;}
+    const duration=.22;
+    const now=audioContext.currentTime;
+    const source=audioContext.createBufferSource();
+    const trim=audioContext.createGain();
+    source.buffer=whistleBuffer;
+    source.playbackRate.value=1.04;
+    trim.gain.setValueAtTime(.0001,now);
+    trim.gain.exponentialRampToValueAtTime(.92,now+.015);
+    trim.gain.setValueAtTime(.92,now+duration-.045);
+    trim.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    source.connect(trim);trim.connect(signalGain);
+    source.start(now,0,duration);
+  }
+  function countdownCue(){
+    playShortWhistle();
   }
   function render(){
     clockValue.textContent=formatTime(remainingMs);
