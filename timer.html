@@ -4,76 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="MORIFUTの試合・練習用タイマー。開始笛、終了5秒前の音カウント、ラストワンプレー音声に対応。">
+  <meta name="description" content="MORIFUT試合タイマー。実際のサッカーレフェリー笛、終了5秒前の音カウント、日本語ラストワンプレー音声、BGM同時再生に対応。">
   <title>MORIFUT MATCH TIMER</title>
-  <link rel="stylesheet" href="timer.css?v=1">
+  <link rel="stylesheet" href="timer.css?v=2">
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-lockup">
-        <img class="brand-logo" src="assets/timer/morifut-logo.jpg" alt="MORIFUT">
-        <div class="brand-copy">
-          <span class="brand-kicker">IWATE FOOTBALL COMMUNITY</span>
-          <h1>MATCH TIMER</h1>
-          <span class="brand-sub">試合・練習タイマー</span>
+    <section class="setup-screen" id="setup-screen" aria-labelledby="setup-title">
+      <header class="setup-topbar">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="assets/timer/morifut-logo.jpg" alt="MORIFUT">
+          <div class="brand-copy">
+            <span class="brand-kicker">IWATE FOOTBALL COMMUNITY</span>
+            <span class="brand-name">MORIFUT</span>
+          </div>
         </div>
-      </div>
-      <div class="top-tools">
-        <label class="volume-control" for="volume-range"><span aria-hidden="true">音量</span><input id="volume-range" type="range" min="0" max="1" step="0.05" value="0.78" aria-label="音量"></label>
-        <button class="tool-button" id="fullscreen-button" type="button" aria-label="全画面表示にする"><span aria-hidden="true">⛶</span><b>全画面</b></button>
-      </div>
-    </header>
+        <span class="orientation-note">タブレットは横向きでご利用ください</span>
+      </header>
 
-    <main class="timer-layout">
-      <section class="panel setup-panel" aria-labelledby="setup-heading">
-        <div class="section-label"><span class="section-number">01</span><span>SET THE TIME</span></div>
-        <h2 id="setup-heading">時間設定</h2>
-        <p class="panel-hint">試合時間を分で入力してください。</p>
-        <label class="minutes-field" for="minutes-input">
-          <span class="sr-only">タイマーの分数</span>
-          <input id="minutes-input" type="number" inputmode="decimal" min="0.1" step="0.5" value="7" autocomplete="off">
-          <span class="unit">分</span>
-        </label>
-        <div class="preset-label">QUICK SET</div>
-        <div class="presets" role="group" aria-label="時間プリセット">
-          <button type="button" data-minutes="3">3分</button>
-          <button type="button" data-minutes="5">5分</button>
-          <button type="button" data-minutes="7" class="selected">7分</button>
-          <button type="button" data-minutes="10">10分</button>
+      <main class="setup-main">
+        <div class="setup-heading">
+          <span class="eyebrow">MATCH DAY · TIMER CONTROL</span>
+          <h1 id="setup-title">試合タイマー設定</h1>
+          <p>時間と音量を設定し、「試合を開始」を押してください。開始後はタイマーだけの全画面になります。</p>
         </div>
-        <div class="setup-foot"><span class="dot"></span><span>カウントダウン中は時間を変更できません</span></div>
-      </section>
 
-      <section class="panel clock-panel" aria-label="残り時間">
-        <div class="clock-topline">
-          <span class="live-label"><i></i><span id="status-text">READY</span></span>
-          <span class="event-label">MORIFUT OFFICIAL TIMER</span>
-        </div>
-        <div class="clock-face" id="clock-face">
-          <div class="clock-value" id="clock-value" role="timer" aria-live="off">07:00</div>
-          <div class="final-call" id="final-call" aria-live="assertive">ラストワンプレー</div>
-        </div>
-        <div class="progress-area">
-          <div class="progress-meta"><span id="progress-caption">READY TO PLAY</span><span id="progress-percent">100%</span></div>
-          <div class="progress-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="progress-fill" id="progress-fill"></div></div>
-        </div>
-        <div class="sound-note"><span class="sound-symbol" aria-hidden="true">♫</span><span>終了5秒前から音でカウントダウン ／ 終了時に「ラストワンプレー」</span></div>
-      </section>
+        <div class="setup-grid">
+          <section class="setup-card duration-card" aria-labelledby="duration-title">
+            <div class="card-heading"><span class="card-number">01</span><div><span class="card-kicker">MATCH TIME</span><h2 id="duration-title">試合時間</h2></div></div>
+            <p class="panel-hint">分数を入力、またはクイック設定を選択</p>
+            <label class="minutes-field" for="minutes-input">
+              <span class="sr-only">タイマーの分数</span>
+              <input id="minutes-input" type="number" inputmode="decimal" min="0.1" step="0.5" value="7" autocomplete="off">
+              <span class="unit">分</span>
+            </label>
+            <div class="presets" role="group" aria-label="試合時間のクイック設定">
+              <button type="button" data-minutes="3">3分</button>
+              <button type="button" data-minutes="5">5分</button>
+              <button type="button" data-minutes="7" class="selected">7分</button>
+              <button type="button" data-minutes="10">10分</button>
+            </div>
+            <p class="card-note"><span class="note-dot"></span>1分未満の短いテスト時間も入力できます</p>
+          </section>
 
-      <section class="panel controls-panel" aria-labelledby="control-heading">
-        <div class="section-label"><span class="section-number">02</span><span>MATCH CONTROL</span></div>
-        <h2 id="control-heading">タイマー操作</h2>
-        <button class="action-button start-button" id="start-button" type="button"><span class="action-icon" aria-hidden="true">▶</span><span id="start-label">スタート</span></button>
-        <button class="action-button pause-button" id="pause-button" type="button" disabled><span class="action-icon" aria-hidden="true">Ⅱ</span><span id="pause-label">一時停止</span></button>
-        <button class="action-button reset-button" id="reset-button" type="button"><span class="action-icon" aria-hidden="true">↺</span><span>リセット</span></button>
-        <div class="control-tip"><b>START</b><span>開始と同時にサッカーの笛が鳴ります</span></div>
-      </section>
-    </main>
+          <section class="setup-card audio-card" aria-labelledby="audio-title">
+            <div class="card-heading"><span class="card-number">02</span><div><span class="card-kicker">SOUND & MUSIC</span><h2 id="audio-title">音量・BGM</h2></div></div>
+            <label class="range-row" for="signal-volume">
+              <span><b>タイマー合図音</b><small>笛・5秒カウント・アナウンス</small></span>
+              <input id="signal-volume" type="range" min="0" max="1" step="0.05" value="0.95" aria-label="タイマー合図音の音量">
+            </label>
+            <div class="music-picker">
+              <div class="music-picker-copy"><b>音楽を一緒に流す</b><small id="music-file-name">端末内の音楽ファイルを選択できます</small></div>
+              <div class="music-picker-actions">
+                <label class="file-picker-button" for="music-file">音楽を選ぶ</label>
+                <input class="sr-only" id="music-file" type="file" accept="audio/*">
+                <button id="music-toggle-button" class="music-toggle-button" type="button" disabled>BGM試聴</button>
+              </div>
+            </div>
+            <label class="range-row music-range-row" for="music-volume">
+              <span><b>BGM音量</b><small>合図時は少し自動で下がります</small></span>
+              <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.24" aria-label="BGMの音量">
+            </label>
+            <p class="card-note audio-note"><span class="note-dot"></span>端末内BGMと合図音は別音量でミックス。別アプリの音楽は端末・ブラウザにより併用できない場合があります。</p>
+          </section>
+        </div>
 
-    <footer class="footer-bar"><span>KEEP PLAYING. RESPECT EVERYONE.</span><span>© MORIFUT</span></footer>
+        <button class="start-button" id="start-button" type="button"><span class="start-icon" aria-hidden="true">▶</span><span>試合を開始</span><span class="start-arrow" aria-hidden="true">→</span></button>
+        <details class="source-credit">
+          <summary>笛音素材・クレジット</summary>
+          <p>サッカー主審の笛音：「referee-whistle.wav」Pablo-F / <a href="https://freesound.org/people/Pablo-F/sounds/90743/" target="_blank" rel="noopener noreferrer">Freesound #90743</a>（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>）。音声をタイマー用途に編集・使用しています。</p>
+        </details>
+      </main>
+      <footer class="setup-footer"><span>KEEP PLAYING. RESPECT EVERYONE.</span><span>© MORIFUT</span></footer>
+    </section>
+
+    <section class="timer-screen" id="timer-screen" aria-label="試合タイマー" hidden>
+      <header class="timer-topbar">
+        <div class="timer-brand"><img src="assets/timer/morifut-logo.jpg" alt=""><span>MORIFUT <small>OFFICIAL TIMER</small></span></div>
+        <span class="timer-status" id="status-text">READY</span>
+        <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="全画面表示を解除する"><span aria-hidden="true">⛶</span><b>全画面</b></button>
+      </header>
+
+      <main class="timer-main">
+        <div class="clock-value" id="clock-value" role="timer" aria-live="off">07:00</div>
+        <div class="final-call" id="final-call" aria-live="assertive">ラストワンプレー</div>
+        <div class="timer-progress" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-meta"><span id="progress-caption">試合準備完了</span><span id="progress-percent">100%</span></div>
+      </main>
+
+      <footer class="timer-controls">
+        <span class="music-state" id="music-state" aria-live="polite"></span>
+        <button class="control-button pause-button" id="pause-button" type="button" disabled><span aria-hidden="true">Ⅱ</span><b id="pause-label">一時停止</b></button>
+        <button class="control-button reset-button" id="reset-button" type="button"><span aria-hidden="true">↺</span><b>設定に戻る</b></button>
+      </footer>
+    </section>
+
+    <audio id="music-audio" loop playsinline preload="none"></audio>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
-  <script src="timer.js?v=2"></script>
+  <script src="timer.js?v=3"></script>
 </body>
 </html>
