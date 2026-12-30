@@ -29,6 +29,8 @@
   let lastCountdownSecond=null;
   let wakeLock=null;
   let toastTimer=null;
+  let lastPlayBuffer=null;
+  const lastPlayAssetBytes=fetch('assets/timer/last-one-play.wav').then(response=>response.ok?response.arrayBuffer():null).catch(()=>null);
 
   function currentVolume(){return Math.max(0,Math.min(1,Number(volumeRange.value)||0));}
   function showToast(text){
@@ -66,7 +68,7 @@
     progressCaption.textContent=state==='running'?(remainingMs<=5000?'FINAL COUNTDOWN':'MATCH IN PROGRESS'):state==='paused'?'TIMER PAUSED':state==='finished'?'FINAL PLAY':'READY TO PLAY';
     $('start-button').setAttribute('aria-label',startLabel.textContent+' タイマー');
   }
-  function ensureAudio(){
+  async function ensureAudio(){
     const Context=window.AudioContext||window.webkitAudioContext;
     if(!Context)throw new Error('このブラウザはタイマー音に対応していません');
     if(!audioContext){
@@ -75,8 +77,12 @@
       masterGain.gain.value=currentVolume();
       masterGain.connect(audioContext.destination);
     }
-    if(audioContext.state==='suspended')return audioContext.resume();
-    return Promise.resolve();
+    const unlock=audioContext.state==='suspended'?audioContext.resume():Promise.resolve();
+    const loadClip=lastPlayBuffer?Promise.resolve():lastPlayAssetBytes.then(bytes=>{
+      if(!bytes||lastPlayBuffer)return;
+      return audioContext.decodeAudioData(bytes.slice(0)).then(buffer=>{lastPlayBuffer=buffer;});
+    }).catch(()=>{});
+    await Promise.all([unlock,loadClip]);
   }
   function tone(frequency,duration,volume,shape){
     if(!audioContext||!masterGain)return;
@@ -119,6 +125,13 @@
     if(second===1)setTimeout(()=>tone(1530,.17,.8,'triangle'),145);
   }
   function speakLastPlay(){
+    if(lastPlayBuffer&&audioContext&&masterGain){
+      const source=audioContext.createBufferSource();
+      source.buffer=lastPlayBuffer;
+      source.connect(masterGain);
+      source.start();
+      return;
+    }
     if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
       tone(980,.24,.8,'triangle');setTimeout(()=>tone(1220,.24,.8,'triangle'),290);setTimeout(()=>tone(1580,.52,.85,'triangle'),580);
       showToast('音声合成に非対応のため、終了合図音でお知らせしました');
